@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Vue Template vs JSX 对比笔记 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="Vue Template vs JSX 对比笔记 整理时间：2026-04-01来源：Vue官方文档、社区讨论、实践经验  一、基本概念Template（模板）Vue 推荐在绝大多数情况下使用模板来构建应用。Template是基于HTML的声明式语法，使用特殊的指令（如 v-if、v-for）来扩展HTML的能力。 JSXJSX是JavaScript的XML-like扩展语法，允许我们在JavaS">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Vue Template vs JSX 对比笔记">
+<meta property="og:url" content="https://bestarming.github.io/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/Vue%20Template%20vs%20JSX%20%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="Vue Template vs JSX 对比笔记 整理时间：2026-04-01来源：Vue官方文档、社区讨论、实践经验  一、基本概念Template（模板）Vue 推荐在绝大多数情况下使用模板来构建应用。Template是基于HTML的声明式语法，使用特殊的指令（如 v-if、v-for）来扩展HTML的能力。 JSXJSX是JavaScript的XML-like扩展语法，允许我们在JavaS">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-03-31T18:49:40.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.807Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Vue Template vs JSX 对比笔记",
+  "url": "https://bestarming.github.io/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/Vue%20Template%20vs%20JSX%20%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-03-31T18:49:40.000Z",
+  "dateModified": "2026-12-31T09:38:53.807Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/Vue%20Template%20vs%20JSX%20%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Vue Template vs JSX 对比笔记',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">Vue Template vs JSX 对比笔记</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Vue Template vs JSX 对比笔记</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-31T18:49:40.000Z" title="发表于 2026-04-01 02:49:40">2026-04-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.807Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/">vue</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Vue-Template-vs-JSX-对比笔记"><a href="#Vue-Template-vs-JSX-对比笔记" class="headerlink" title="Vue Template vs JSX 对比笔记"></a>Vue Template vs JSX 对比笔记</h1><blockquote>
+<p>整理时间：2026-04-01<br>来源：Vue官方文档、社区讨论、实践经验</p>
+</blockquote>
+<h2 id="一、基本概念"><a href="#一、基本概念" class="headerlink" title="一、基本概念"></a>一、基本概念</h2><h3 id="Template（模板）"><a href="#Template（模板）" class="headerlink" title="Template（模板）"></a>Template（模板）</h3><p>Vue <strong>推荐</strong>在绝大多数情况下使用模板来构建应用。Template是基于HTML的声明式语法，使用特殊的指令（如 <code>v-if</code>、<code>v-for</code>）来扩展HTML的能力。</p>
+<h3 id="JSX"><a href="#JSX" class="headerlink" title="JSX"></a>JSX</h3><p>JSX是JavaScript的XML-like扩展语法，允许我们在JavaScript中编写类似HTML的代码。虽然JSX最早由React引入，但Vue也支持使用JSX，通过 <code>h()</code> 函数（hyperscript）创建虚拟节点（vnodes）。</p>
+<hr>
+<h2 id="二、核心区别对比"><a href="#二、核心区别对比" class="headerlink" title="二、核心区别对比"></a>二、核心区别对比</h2><h3 id="1-语法风格"><a href="#1-语法风格" class="headerlink" title="1. 语法风格"></a>1. 语法风格</h3><h4 id="Template-HTML风格"><a href="#Template-HTML风格" class="headerlink" title="Template - HTML风格"></a>Template - HTML风格</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div&gt;</span><br><span class="line">    &lt;div v-if=&quot;ok&quot;&gt;yes&lt;/div&gt;</span><br><span class="line">    &lt;span v-else&gt;no&lt;/span&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h4 id="JSX-JavaScript风格"><a href="#JSX-JavaScript风格" class="headerlink" title="JSX - JavaScript风格"></a>JSX - JavaScript风格</h4><figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">&lt;div&gt;</span><br><span class="line">  &#123;ok.<span class="property">value</span> ? <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>yes<span class="tag">&lt;/<span class="name">div</span>&gt;</span></span> : <span class="language-xml"><span class="tag">&lt;<span class="name">span</span>&gt;</span>no<span class="tag">&lt;/<span class="name">span</span>&gt;</span></span>&#125;</span><br><span class="line">&lt;/div&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>关键差异：</strong></p>
+<ul>
+<li>Template：HTML为中心，更接近传统Web开发</li>
+<li>JSX：JavaScript为中心，更接近编程思维</li>
+</ul>
+<hr>
+<h3 id="2-编译机制"><a href="#2-编译机制" class="headerlink" title="2. 编译机制"></a>2. 编译机制</h3><h4 id="Template编译"><a href="#Template编译" class="headerlink" title="Template编译"></a>Template编译</h4><ul>
+<li>Vue模板会被编译器进行<strong>静态分析</strong>和优化</li>
+<li>编译器能识别静态内容和动态内容</li>
+<li>生成优化的渲染函数，仅对需要变化的部分进行diff</li>
+</ul>
+<h4 id="JSX编译"><a href="#JSX编译" class="headerlink" title="JSX编译"></a>JSX编译</h4><ul>
+<li>JSX被编译为 <code>h()</code> 函数调用</li>
+<li>整个虚拟DOM树在每次重渲染时都需要完整diff</li>
+<li><strong>无法像Template那样进行静态优化</strong></li>
+</ul>
+<p><strong>性能影响：</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Template → 优化编译 → 静态提升 → 更高效的渲染</span><br><span class="line">JSX → 基础编译 → 全量diff → 性能稍逊</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="3-性能对比（重要！）"><a href="#3-性能对比（重要！）" class="headerlink" title="3. 性能对比（重要！）"></a>3. 性能对比（重要！）</h3><p>根据Vue核心团队成员的说明：</p>
+<blockquote>
+<p><strong>Template比JSX性能更好</strong>，因为编译器可以从模板的静态分析中进行大量优化。</p>
+</blockquote>
+<p>具体差异：</p>
+<ul>
+<li><strong>Template</strong>：编译器创建优化后的渲染函数，明确知道哪些部分可能改变需要diff，哪些部分稳定可以跳过</li>
+<li><strong>JSX</strong>：每次组件重渲染时，整个VDOM都需要被diff</li>
+</ul>
+<p><strong>实际影响：</strong></p>
+<ul>
+<li>在大多数应用中，性能差异<strong>不明显</strong></li>
+<li>只有在极端复杂的UI场景下，Template的性能优势才会显著体现</li>
+<li>日常开发中很少遇到因JSX导致的性能瓶颈</li>
+</ul>
+<hr>
+<h3 id="4-类型安全"><a href="#4-类型安全" class="headerlink" title="4. 类型安全"></a>4. 类型安全</h3><h4 id="Template"><a href="#Template" class="headerlink" title="Template"></a>Template</h4><ul>
+<li>Vue 3 + TypeScript提供良好的类型支持</li>
+<li>但模板内的类型检查<strong>不如JSX严格</strong></li>
+<li>需要依赖Volar等工具进行类型推断</li>
+</ul>
+<h4 id="JSX-TSX"><a href="#JSX-TSX" class="headerlink" title="JSX &#x2F; TSX"></a>JSX &#x2F; TSX</h4><ul>
+<li><strong>TypeScript原生支持</strong>，类型推断更准确</li>
+<li>TSX提供完整的类型检查能力</li>
+<li>Props、事件、插槽都能精确类型化</li>
+</ul>
+<figure class="highlight tsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// TSX示例 - 完整类型检查</span></span><br><span class="line"><span class="keyword">import</span> <span class="keyword">type</span> &#123; <span class="title class_">FunctionalComponent</span> &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> <span class="title class_">Props</span> = &#123;</span><br><span class="line">  <span class="attr">message</span>: <span class="built_in">string</span></span><br><span class="line">  <span class="attr">count</span>: <span class="built_in">number</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> <span class="title class_">MyComponent</span>: <span class="title class_">FunctionalComponent</span>&lt;<span class="title class_">Props</span>&gt; = <span class="function">(<span class="params">props</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>&#123;props.message&#125;<span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="5-灵活性与控制力"><a href="#5-灵活性与控制力" class="headerlink" title="5. 灵活性与控制力"></a>5. 灵活性与控制力</h3><h4 id="Template-受限但简单"><a href="#Template-受限但简单" class="headerlink" title="Template - 受限但简单"></a>Template - 受限但简单</h4><ul>
+<li>提供固定指令集（v-if、v-for、v-on等）</li>
+<li>适合<strong>标准化的UI模式</strong></li>
+<li>不适合复杂的动态渲染逻辑</li>
+</ul>
+<h4 id="JSX-灵活但复杂"><a href="#JSX-灵活但复杂" class="headerlink" title="JSX - 灵活但复杂"></a>JSX - 灵活但复杂</h4><ul>
+<li>可以使用<strong>完整的JavaScript能力</strong></li>
+<li>适合需要动态控制渲染的场景</li>
+<li>可以轻松实现复杂的组件逻辑</li>
+</ul>
+<p><strong>JSX适用的特殊场景：</strong></p>
+<ul>
+<li>根据复杂条件动态选择组件类型</li>
+<li>需要JavaScript计算才能决定渲染结构</li>
+<li>构建高度可配置的组件库</li>
+<li>编写函数式组件</li>
+</ul>
+<hr>
+<h2 id="三、功能对比映射表"><a href="#三、功能对比映射表" class="headerlink" title="三、功能对比映射表"></a>三、功能对比映射表</h2><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Template语法</th>
+<th>JSX&#x2F;h()语法</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>条件渲染</strong></td>
+<td><code>v-if</code> &#x2F; <code>v-else</code></td>
+<td>三元运算符 <code>? :</code></td>
+<td>JSX无内置指令</td>
+</tr>
+<tr>
+<td><strong>列表渲染</strong></td>
+<td><code>v-for</code></td>
+<td><code>.map()</code></td>
+<td>JSX需手动处理</td>
+</tr>
+<tr>
+<td><strong>事件绑定</strong></td>
+<td><code>@click</code></td>
+<td><code>onClick</code></td>
+<td>JSX使用驼峰命名</td>
+</tr>
+<tr>
+<td><strong>属性绑定</strong></td>
+<td><code>:class</code></td>
+<td><code>class</code></td>
+<td>JSX直接使用HTML属性名</td>
+</tr>
+<tr>
+<td><strong>双向绑定</strong></td>
+<td><code>v-model</code></td>
+<td>手动实现</td>
+<td>JSX需拆解为props+事件</td>
+</tr>
+<tr>
+<td><strong>插槽</strong></td>
+<td><code>&lt;slot&gt;</code></td>
+<td><code>slots.xxx()</code></td>
+<td>JSX通过函数调用</td>
+</tr>
+<tr>
+<td><strong>指令</strong></td>
+<td><code>v-xxx</code></td>
+<td><code>withDirectives()</code></td>
+<td>JSX需手动调用</td>
+</tr>
+<tr>
+<td><strong>样式绑定</strong></td>
+<td><code>:style</code></td>
+<td><code>style=&#123;...&#125;</code></td>
+<td>JSX使用对象&#x2F;数组</td>
+</tr>
+<tr>
+<td><strong>事件修饰符</strong></td>
+<td><code>.passive</code>等</td>
+<td><code>onClickCapture</code>等</td>
+<td>JSX用驼峰拼接</td>
+</tr>
+<tr>
+<td><strong>ref引用</strong></td>
+<td><code>ref=&quot;xxx&quot;</code></td>
+<td><code>ref=&#123;refValue&#125;</code></td>
+<td>JSX传入ref对象</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="四、代码示例对比"><a href="#四、代码示例对比" class="headerlink" title="四、代码示例对比"></a>四、代码示例对比</h2><h3 id="示例1：条件渲染"><a href="#示例1：条件渲染" class="headerlink" title="示例1：条件渲染"></a>示例1：条件渲染</h3><p><strong>Template:</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div&gt;</span><br><span class="line">    &lt;div v-if=&quot;ok&quot;&gt;yes&lt;/div&gt;</span><br><span class="line">    &lt;span v-else&gt;no&lt;/span&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>JSX:</strong></p>
+<figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> &#123;</span><br><span class="line">  <span class="title function_">setup</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> ok = <span class="title function_">ref</span>(<span class="literal">true</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="function">() =&gt;</span> (</span><br><span class="line">      <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">        &#123;ok.value ? <span class="tag">&lt;<span class="name">div</span>&gt;</span>yes<span class="tag">&lt;/<span class="name">div</span>&gt;</span> : <span class="tag">&lt;<span class="name">span</span>&gt;</span>no<span class="tag">&lt;/<span class="name">span</span>&gt;</span>&#125;</span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br><span class="line">    )</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="示例2：列表渲染"><a href="#示例2：列表渲染" class="headerlink" title="示例2：列表渲染"></a>示例2：列表渲染</h3><p><strong>Template:</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;ul&gt;</span><br><span class="line">    &lt;li v-for=&quot;&#123; id, text &#125; in items&quot; :key=&quot;id&quot;&gt;</span><br><span class="line">      &#123;&#123; text &#125;&#125;</span><br><span class="line">    &lt;/li&gt;</span><br><span class="line">  &lt;/ul&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>JSX:</strong></p>
+<figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> &#123;</span><br><span class="line">  <span class="title function_">setup</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> items = <span class="title function_">ref</span>([&#123;<span class="attr">id</span>: <span class="number">1</span>, <span class="attr">text</span>: <span class="string">&#x27;foo&#x27;</span>&#125;, &#123;<span class="attr">id</span>: <span class="number">2</span>, <span class="attr">text</span>: <span class="string">&#x27;bar&#x27;</span>&#125;])</span><br><span class="line">    <span class="keyword">return</span> <span class="function">() =&gt;</span> (</span><br><span class="line">      <span class="language-xml"><span class="tag">&lt;<span class="name">ul</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">        &#123;items.value.map((&#123; id, text &#125;) =&gt; (</span></span><br><span class="line"><span class="language-xml">          <span class="tag">&lt;<span class="name">li</span> <span class="attr">key</span>=<span class="string">&#123;id&#125;</span>&gt;</span>&#123;text&#125;<span class="tag">&lt;/<span class="name">li</span>&gt;</span></span></span><br><span class="line"><span class="language-xml">        ))&#125;</span></span><br><span class="line"><span class="language-xml">      <span class="tag">&lt;/<span class="name">ul</span>&gt;</span></span></span><br><span class="line">    )</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="示例3：组件与插槽"><a href="#示例3：组件与插槽" class="headerlink" title="示例3：组件与插槽"></a>示例3：组件与插槽</h3><p><strong>Template:</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;MyComponent&gt;</span><br><span class="line">    &lt;template #default&gt;</span><br><span class="line">      Default slot content</span><br><span class="line">    &lt;/template&gt;</span><br><span class="line">    &lt;template #footer=&quot;&#123; text &#125;&quot;&gt;</span><br><span class="line">      Footer: &#123;&#123; text &#125;&#125;</span><br><span class="line">    &lt;/template&gt;</span><br><span class="line">  &lt;/MyComponent&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>JSX:</strong></p>
+<figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">&lt;<span class="title class_">MyComponent</span>&gt;</span><br><span class="line">  &#123;&#123;</span><br><span class="line">    <span class="attr">default</span>: <span class="function">() =&gt;</span> <span class="string">&#x27;Default slot content&#x27;</span>,</span><br><span class="line">    <span class="attr">footer</span>: <span class="function">(<span class="params">&#123; text &#125;</span>) =&gt;</span> <span class="language-xml"><span class="tag">&lt;<span class="name">div</span>&gt;</span>Footer: &#123;text&#125;<span class="tag">&lt;/<span class="name">div</span>&gt;</span></span></span><br><span class="line">  &#125;&#125;</span><br><span class="line">&lt;/<span class="title class_">MyComponent</span>&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="示例4：事件处理"><a href="#示例4：事件处理" class="headerlink" title="示例4：事件处理"></a>示例4：事件处理</h3><p><strong>Template:</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;button @click=&quot;handleClick&quot;&gt;Click&lt;/button&gt;</span><br><span class="line">  &lt;input @keyup.enter=&quot;submit&quot; /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>JSX:</strong></p>
+<figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&lt;button onClick=&#123;handleClick&#125;&gt;<span class="title class_">Click</span>&lt;/button&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 需使用withModifiers处理修饰符</span></span><br><span class="line"><span class="keyword">import</span> &#123; withModifiers &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line">&lt;input onKeyup=&#123;<span class="title function_">withModifiers</span>(submit, [<span class="string">&#x27;enter&#x27;</span>])&#125; /&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="五、使用场景建议"><a href="#五、使用场景建议" class="headerlink" title="五、使用场景建议"></a>五、使用场景建议</h2><h3 id="何时选择Template？"><a href="#何时选择Template？" class="headerlink" title="何时选择Template？"></a>何时选择Template？</h3><p>✅ <strong>推荐场景：</strong></p>
+<ul>
+<li><strong>绝大多数应用开发</strong>（Vue官方推荐）</li>
+<li>团队中有传统HTML&#x2F;Web开发背景的成员</li>
+<li>需要快速原型开发</li>
+<li>标准化的表单、列表、表格等UI</li>
+<li>与传统CMS系统集成</li>
+<li>追求最佳性能的应用</li>
+</ul>
+<p><strong>优势：</strong></p>
+<ul>
+<li>学习曲线平缓，更易上手</li>
+<li>更好的性能（静态优化）</li>
+<li>语法直观，便于设计师理解</li>
+<li>Vue DevTools支持更好</li>
+<li>社区资源丰富，示例多</li>
+</ul>
+<hr>
+<h3 id="何时选择JSX？"><a href="#何时选择JSX？" class="headerlink" title="何时选择JSX？"></a>何时选择JSX？</h3><p>✅ <strong>推荐场景：</strong></p>
+<ul>
+<li>需要<strong>高度动态的渲染逻辑</strong></li>
+<li>构建组件库或UI框架</li>
+<li>从React迁移过来的团队</li>
+<li>需要TypeScript严格类型检查</li>
+<li>实现复杂的状态驱动渲染</li>
+<li>函数式组件大量使用</li>
+</ul>
+<p><strong>优势：</strong></p>
+<ul>
+<li>JavaScript完整编程能力</li>
+<li>TypeScript原生支持，类型更严格</li>
+<li>灵活性更高，适合复杂场景</li>
+<li>动态组件切换更直观</li>
+<li>React开发者更容易适应</li>
+</ul>
+<hr>
+<h2 id="六、优缺点总结表"><a href="#六、优缺点总结表" class="headerlink" title="六、优缺点总结表"></a>六、优缺点总结表</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Template</th>
+<th>JSX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>学习难度</strong></td>
+<td>⭐⭐ 简单</td>
+<td>⭐⭐⭐⭐ 较难</td>
+</tr>
+<tr>
+<td><strong>性能</strong></td>
+<td>⭐⭐⭐⭐⭐ 最优</td>
+<td>⭐⭐⭐⭐ 较优</td>
+</tr>
+<tr>
+<td><strong>灵活性</strong></td>
+<td>⭐⭐⭐ 中等</td>
+<td>⭐⭐⭐⭐⭐ 最高</td>
+</tr>
+<tr>
+<td><strong>类型安全</strong></td>
+<td>⭐⭐⭐⭐ 良好</td>
+<td>⭐⭐⭐⭐⭐ 最佳</td>
+</tr>
+<tr>
+<td><strong>工具支持</strong></td>
+<td>⭐⭐⭐⭐⭐ Volar完善</td>
+<td>⭐⭐⭐⭐ 基础支持</td>
+</tr>
+<tr>
+<td><strong>代码可读性</strong></td>
+<td>⭐⭐⭐⭐⭐ 清晰</td>
+<td>⭐⭐⭐ 需要JS功底</td>
+</tr>
+<tr>
+<td><strong>调试体验</strong></td>
+<td>⭐⭐⭐⭐⭐ DevTools友好</td>
+<td>⭐⭐⭐⭐ 较好</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="七、混合使用策略"><a href="#七、混合使用策略" class="headerlink" title="七、混合使用策略"></a>七、混合使用策略</h2><p>Vue支持在同一项目中混合使用Template和JSX：</p>
+<h3 id="推荐方案："><a href="#推荐方案：" class="headerlink" title="推荐方案："></a>推荐方案：</h3><ul>
+<li><strong>90%组件使用Template</strong> - 利用性能优势和易用性</li>
+<li><strong>10%复杂组件使用JSX</strong> - 处理特殊动态需求</li>
+</ul>
+<h3 id="示例场景："><a href="#示例场景：" class="headerlink" title="示例场景："></a>示例场景：</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">&lt;!-- 普通页面组件 - 使用Template --&gt;</span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div class=&quot;page&quot;&gt;</span><br><span class="line">    &lt;Header /&gt;</span><br><span class="line">    &lt;Content /&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br><span class="line"></span><br><span class="line">&lt;!-- 高级动态组件 - 使用JSX --&gt;</span><br><span class="line">&lt;script lang=&quot;tsx&quot;&gt;</span><br><span class="line">// 根据配置动态渲染不同组件类型</span><br><span class="line">export default &#123;</span><br><span class="line">  setup(props) &#123;</span><br><span class="line">    const componentType = computed(() =&gt; &#123;</span><br><span class="line">      return props.config.type === &#x27;table&#x27; ? TableComponent </span><br><span class="line">           : props.config.type === &#x27;chart&#x27; ? ChartComponent </span><br><span class="line">           : DefaultComponent</span><br><span class="line">    &#125;)</span><br><span class="line">    </span><br><span class="line">    return () =&gt; h(componentType.value, props.config)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="八、常见误区澄清"><a href="#八、常见误区澄清" class="headerlink" title="八、常见误区澄清"></a>八、常见误区澄清</h2><h3 id="❌-误区1：”JSX性能很差”"><a href="#❌-误区1：”JSX性能很差”" class="headerlink" title="❌ 误区1：”JSX性能很差”"></a>❌ 误区1：”JSX性能很差”</h3><p><strong>事实：</strong> </p>
+<ul>
+<li>JSX性能只是稍逊于Template</li>
+<li>大多数应用不会感受到差异</li>
+<li>只有极端场景才会出现瓶颈</li>
+</ul>
+<h3 id="❌-误区2：”Vue会转向JSX”"><a href="#❌-误区2：”Vue会转向JSX”" class="headerlink" title="❌ 误区2：”Vue会转向JSX”"></a>❌ 误区2：”Vue会转向JSX”</h3><p><strong>事实：</strong> </p>
+<ul>
+<li>Vue官方明确：<strong>Template是首选方案</strong></li>
+<li>JSX是补充选项，不是替代方向</li>
+<li>Template的性能优化是Vue核心优势</li>
+</ul>
+<h3 id="❌-误区3：”JSX不能使用指令”"><a href="#❌-误区3：”JSX不能使用指令”" class="headerlink" title="❌ 误区3：”JSX不能使用指令”"></a>❌ 误区3：”JSX不能使用指令”</h3><p><strong>事实：</strong> </p>
+<ul>
+<li>JSX可以通过 <code>withDirectives()</code> 使用指令</li>
+<li>只是不像Template那样语法简洁</li>
+<li>编程式使用反而更灵活</li>
+</ul>
+<h3 id="❌-误区4：”JSX只适合React迁移者”"><a href="#❌-误区4：”JSX只适合React迁移者”" class="headerlink" title="❌ 误区4：”JSX只适合React迁移者”"></a>❌ 误区4：”JSX只适合React迁移者”</h3><p><strong>事实：</strong> </p>
+<ul>
+<li>JSX在复杂动态场景下有独特价值</li>
+<li>组件库开发常需要JSX灵活性</li>
+<li>TypeScript重度用户也能受益</li>
+</ul>
+<hr>
+<h2 id="九、配置指南"><a href="#九、配置指南" class="headerlink" title="九、配置指南"></a>九、配置指南</h2><h3 id="JSX项目配置"><a href="#JSX项目配置" class="headerlink" title="JSX项目配置"></a>JSX项目配置</h3><h4 id="1-Vite项目配置"><a href="#1-Vite项目配置" class="headerlink" title="1. Vite项目配置"></a>1. Vite项目配置</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">npm create vue@latest</span><br><span class="line"><span class="comment"># 选择 JSX support 选项</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="2-手动配置"><a href="#2-手动配置" class="headerlink" title="2. 手动配置"></a>2. 手动配置</h4><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// tsconfig.json</span></span><br><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;compilerOptions&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;jsx&quot;</span><span class="punctuation">:</span> <span class="string">&quot;preserve&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;jsxImportSource&quot;</span><span class="punctuation">:</span> <span class="string">&quot;vue&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="3-Babel配置"><a href="#3-Babel配置" class="headerlink" title="3. Babel配置"></a>3. Babel配置</h4><figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// babel.config.js</span></span><br><span class="line"><span class="variable language_">module</span>.<span class="property">exports</span> = &#123;</span><br><span class="line">  <span class="attr">presets</span>: [<span class="string">&#x27;@vue/babel-preset-jsx&#x27;</span>]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="文件命名约定"><a href="#文件命名约定" class="headerlink" title="文件命名约定"></a>文件命名约定</h3><ul>
+<li>Template组件：<code>.vue</code></li>
+<li>JSX组件：<code>.jsx</code> 或 <code>.tsx</code></li>
+</ul>
+<hr>
+<h2 id="十、最佳实践建议"><a href="#十、最佳实践建议" class="headerlink" title="十、最佳实践建议"></a>十、最佳实践建议</h2><h3 id="1-选择原则"><a href="#1-选择原则" class="headerlink" title="1. 选择原则"></a>1. 选择原则</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">默认 → Template</span><br><span class="line">特殊需求 → JSX</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-性能优化"><a href="#2-性能优化" class="headerlink" title="2. 性能优化"></a>2. 性能优化</h3><ul>
+<li>Template：利用静态内容优势</li>
+<li>JSX：合理使用 <code>memo</code> 和缓存</li>
+</ul>
+<h3 id="3-团队协作"><a href="#3-团队协作" class="headerlink" title="3. 团队协作"></a>3. 团队协作</h3><ul>
+<li>建立明确的组件规范</li>
+<li>统一选择策略，避免混乱</li>
+<li>文档说明选择理由</li>
+</ul>
+<h3 id="4-渐进迁移"><a href="#4-渐进迁移" class="headerlink" title="4. 渐进迁移"></a>4. 渐进迁移</h3><ul>
+<li>新项目：优先Template</li>
+<li>React迁移项目：可先用JSX过渡</li>
+<li>老项目：保持一致性</li>
+</ul>
+<hr>
+<h2 id="十一、官方文档参考"><a href="#十一、官方文档参考" class="headerlink" title="十一、官方文档参考"></a>十一、官方文档参考</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://vuejs.org/guide/extras/render-function">Vue官方：Render Functions &amp; JSX</a></li>
+<li><a target="_blank" rel="noopener" href="https://vuejs.org/guide/extras/rendering-mechanism">Vue官方：Rendering Mechanism</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/vuejs/core/discussions/9918">GitHub讨论：Template vs JSX性能</a></li>
+</ul>
+<hr>
+<h2 id="十二、总结"><a href="#十二、总结" class="headerlink" title="十二、总结"></a>十二、总结</h2><p><strong>一句话概括：</strong></p>
+<blockquote>
+<p>Template是Vue的<strong>首选方案</strong>，性能最优、易用性强；JSX是<strong>补充方案</strong>，适合复杂动态场景，提供完整JavaScript编程能力。</p>
+</blockquote>
+<p><strong>选择决策树：</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">开始决策</span><br><span class="line">  ├─ 是否需要高度动态渲染逻辑？</span><br><span class="line">  │   ├─ YES → 考虑JSX</span><br><span class="line">  │   └─ NO → 是否追求最佳性能？</span><br><span class="line">  │       ├─ YES → 使用Template</span><br><span class="line">  │       └─ NO → 是否需要严格TypeScript类型？</span><br><span class="line">  │           ├─ YES → 考虑TSX</span><br><span class="line">  │           └─ NO → 使用Template</span><br><span class="line">  └─ 结束：默认选择Template</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="附录：快速参考卡片"><a href="#附录：快速参考卡片" class="headerlink" title="附录：快速参考卡片"></a>附录：快速参考卡片</h2><h3 id="Template常用指令速查"><a href="#Template常用指令速查" class="headerlink" title="Template常用指令速查"></a>Template常用指令速查</h3><table>
+<thead>
+<tr>
+<th>指令</th>
+<th>用途</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v-if</code></td>
+<td>条件渲染</td>
+<td><code>&lt;div v-if=&quot;show&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-else</code></td>
+<td>否则分支</td>
+<td><code>&lt;div v-else&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-for</code></td>
+<td>循环渲染</td>
+<td><code>&lt;li v-for=&quot;item in list&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-bind</code></td>
+<td>属性绑定</td>
+<td><code>&lt;div :class=&quot;cls&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-on</code></td>
+<td>事件绑定</td>
+<td><code>&lt;button @click=&quot;fn&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-model</code></td>
+<td>双向绑定</td>
+<td><code>&lt;input v-model=&quot;val&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-show</code></td>
+<td>显示切换</td>
+<td><code>&lt;div v-show=&quot;visible&quot;&gt;</code></td>
+</tr>
+<tr>
+<td><code>v-slot</code></td>
+<td>插槽定义</td>
+<td><code>&lt;template #slot&gt;</code></td>
+</tr>
+</tbody></table>
+<h3 id="JSX常用模式速查"><a href="#JSX常用模式速查" class="headerlink" title="JSX常用模式速查"></a>JSX常用模式速查</h3><figure class="highlight jsx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 条件渲染</span></span><br><span class="line">&#123;condition ? <span class="language-xml"><span class="tag">&lt;<span class="name">A</span> /&gt;</span></span> : <span class="language-xml"><span class="tag">&lt;<span class="name">B</span> /&gt;</span></span>&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 循环渲染</span></span><br><span class="line">&#123;list.<span class="title function_">map</span>(<span class="function"><span class="params">item</span> =&gt;</span> <span class="language-xml"><span class="tag">&lt;<span class="name">Item</span> <span class="attr">key</span>=<span class="string">&#123;item.id&#125;</span> /&gt;</span></span>)&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 事件绑定</span></span><br><span class="line">&lt;button onClick=&#123;handler&#125; /&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 属性绑定</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">div</span> <span class="attr">class</span>=<span class="string">&#123;className&#125;</span> <span class="attr">style</span>=<span class="string">&#123;&#123;color:</span> &#x27;<span class="attr">red</span>&#x27;&#125;&#125; /&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 插槽</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">MyComp</span>&gt;</span>&#123;&#123; default: () =&gt; <span class="tag">&lt;<span class="name">Child</span> /&gt;</span> &#125;&#125;<span class="tag">&lt;/<span class="name">MyComp</span>&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 动态组件</span></span><br><span class="line"><span class="title function_">h</span>(componentType, props)</span><br></pre></td></tr></table></figure>
+
+<hr>
+<p><strong>文档版本：</strong> v1.0<br><strong>最后更新：</strong> 2026-04-01</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/Vue%20Template%20vs%20JSX%20%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0/">https://bestarming.github.io/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/Vue%20Template%20vs%20JSX%20%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vue/%E7%BB%84%E4%BB%B6%E5%9C%BA%E6%99%AF%E4%B8%8BJSX%E7%9A%84%E4%BC%98%E5%8A%BF%E5%88%86%E6%9E%90/" title="组件场景下JSX的优势分析"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">组件场景下JSX的优势分析</div></div><div class="info-2"><div class="info-item-1">组件场景下JSX的优势分析 整理时间：2026-04-01核心观点：Template虽然接近原生HTML开发体验好，但对于高内聚、高灵活性的组件场景，JSX是更合适的方案  一、核心论点Template的优势场景 ✅ 接近原生HTML语法，开发体验友好 ✅ 适合页面级开发，结构清晰直观 ✅ 学习曲线平缓，团队协作容易  Template的局限性（组件场景） ❌ TypeScript类型支持不够完善 ❌ 复杂条件判断&#x2F;结构赋值不够直观 ❌ 高灵活性的组件逻辑表达困难  JSX更适合组件场景的原因 ✅ TypeScript原生支持，类型推断完整 ✅ JavaScript完整编程能力，逻辑表达灵活 ✅ 高内聚组件开发更自然   二、问题实例1：TypeScript类型支持不完善问题描述Template中的类型推断依赖Volar等工具，但以下场景类型支持不足：  模板内表达式类型检查不严格 插槽props类型推断困难 动态属性绑定类型校验弱  实例对比场景：带类型检查的组件PropsTemplate方案 - 需要额外类型定义 12345678910111213141516171...</div></div></div></a><a class="pagination-related" href="/2026/04/01/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/" title="JavaScript 正则表达式完全指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">JavaScript 正则表达式完全指南</div></div><div class="info-2"><div class="info-item-1">JavaScript 正则表达式完全指南一、创建正则表达式1234567// 方式1: 字面量 (推荐)const regex1 = /pattern/flags;// 方式2: RegExp构造函数 (动态模式时使用)const regex2 = new RegExp(&#x27;pattern&#x27;, &#x27;flags&#x27;);const dynamicPattern = &#x27;abc&#x27;;const regex3 = new RegExp(dynamicPattern, &#x27;gi&#x27;);   二、常用修饰符   修饰符 含义    g 全局匹配（找所有匹配项，而非只找第一个）   i 忽略大小写   m 多行模式（^和$匹配每行开头结尾）   s dotAll模式（.匹配包括换行符）   u Unicode模式（正确处理Unicode字符）   123/hello/gi      // 全局 + 忽略大小写/^test/m       // 多行模式/😊/u          // Unicode模式   三、RegExp ...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Vue-Template-vs-JSX-%E5%AF%B9%E6%AF%94%E7%AC%94%E8%AE%B0"><span class="toc-number">1.</span> <span class="toc-text">Vue Template vs JSX 对比笔记</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.1.</span> <span class="toc-text">一、基本概念</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Template%EF%BC%88%E6%A8%A1%E6%9D%BF%EF%BC%89"><span class="toc-number">1.1.1.</span> <span class="toc-text">Template（模板）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#JSX"><span class="toc-number">1.1.2.</span> <span class="toc-text">JSX</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB%E5%AF%B9%E6%AF%94"><span class="toc-number">1.2.</span> <span class="toc-text">二、核心区别对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%AF%AD%E6%B3%95%E9%A3%8E%E6%A0%BC"><span class="toc-number">1.2.1.</span> <span class="toc-text">1. 语法风格</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Template-HTML%E9%A3%8E%E6%A0%BC"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">Template - HTML风格</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#JSX-JavaScript%E9%A3%8E%E6%A0%BC"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">JSX - JavaScript风格</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E7%BC%96%E8%AF%91%E6%9C%BA%E5%88%B6"><span class="toc-number">1.2.2.</span> <span class="toc-text">2. 编译机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Template%E7%BC%96%E8%AF%91"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">Template编译</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#JSX%E7%BC%96%E8%AF%91"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">JSX编译</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94%EF%BC%88%E9%87%8D%E8%A6%81%EF%BC%81%EF%BC%89"><span class="toc-number">1.2.3.</span> <span class="toc-text">3. 性能对比（重要！）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E7%B1%BB%E5%9E%8B%E5%AE%89%E5%85%A8"><span class="toc-number">1.2.4.</span> <span class="toc-text">4. 类型安全</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Template"><span class="toc-number">1.2.4.1.</span> <span class="toc-text">Template</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#JSX-TSX"><span class="toc-number">1.2.4.2.</span> <span class="toc-text">JSX &#x2F; TSX</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E7%81%B5%E6%B4%BB%E6%80%A7%E4%B8%8E%E6%8E%A7%E5%88%B6%E5%8A%9B"><span class="toc-number">1.2.5.</span> <span class="toc-text">5. 灵活性与控制力</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Template-%E5%8F%97%E9%99%90%E4%BD%86%E7%AE%80%E5%8D%95"><span class="toc-number">1.2.5.1.</span> <span class="toc-text">Template - 受限但简单</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#JSX-%E7%81%B5%E6%B4%BB%E4%BD%86%E5%A4%8D%E6%9D%82"><span class="toc-number">1.2.5.2.</span> <span class="toc-text">JSX - 灵活但复杂</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%8A%9F%E8%83%BD%E5%AF%B9%E6%AF%94%E6%98%A0%E5%B0%84%E8%A1%A8"><span class="toc-number">1.3.</span> <span class="toc-text">三、功能对比映射表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E4%BB%A3%E7%A0%81%E7%A4%BA%E4%BE%8B%E5%AF%B9%E6%AF%94"><span class="toc-number">1.4.</span> <span class="toc-text">四、代码示例对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B1%EF%BC%9A%E6%9D%A1%E4%BB%B6%E6%B8%B2%E6%9F%93"><span class="toc-number">1.4.1.</span> <span class="toc-text">示例1：条件渲染</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B2%EF%BC%9A%E5%88%97%E8%A1%A8%E6%B8%B2%E6%9F%93"><span class="toc-number">1.4.2.</span> <span class="toc-text">示例2：列表渲染</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B3%EF%BC%9A%E7%BB%84%E4%BB%B6%E4%B8%8E%E6%8F%92%E6%A7%BD"><span class="toc-number">1.4.3.</span> <span class="toc-text">示例3：组件与插槽</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B4%EF%BC%9A%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86"><span class="toc-number">1.4.4.</span> <span class="toc-text">示例4：事件处理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF%E5%BB%BA%E8%AE%AE"><span class="toc-number">1.5.</span> <span class="toc-text">五、使用场景建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E6%97%B6%E9%80%89%E6%8B%A9Template%EF%BC%9F"><span class="toc-number">1.5.1.</span> <span class="toc-text">何时选择Template？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%95%E6%97%B6%E9%80%89%E6%8B%A9JSX%EF%BC%9F"><span class="toc-number">1.5.2.</span> <span class="toc-text">何时选择JSX？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%BC%98%E7%BC%BA%E7%82%B9%E6%80%BB%E7%BB%93%E8%A1%A8"><span class="toc-number">1.6.</span> <span class="toc-text">六、优缺点总结表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E6%B7%B7%E5%90%88%E4%BD%BF%E7%94%A8%E7%AD%96%E7%95%A5"><span class="toc-number">1.7.</span> <span class="toc-text">七、混合使用策略</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E6%96%B9%E6%A1%88%EF%BC%9A"><span class="toc-number">1.7.1.</span> <span class="toc-text">推荐方案：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E5%9C%BA%E6%99%AF%EF%BC%9A"><span class="toc-number">1.7.2.</span> <span class="toc-text">示例场景：</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E6%BE%84%E6%B8%85"><span class="toc-number">1.8.</span> <span class="toc-text">八、常见误区澄清</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%8C-%E8%AF%AF%E5%8C%BA1%EF%BC%9A%E2%80%9DJSX%E6%80%A7%E8%83%BD%E5%BE%88%E5%B7%AE%E2%80%9D"><span class="toc-number">1.8.1.</span> <span class="toc-text">❌ 误区1：”JSX性能很差”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%8C-%E8%AF%AF%E5%8C%BA2%EF%BC%9A%E2%80%9DVue%E4%BC%9A%E8%BD%AC%E5%90%91JSX%E2%80%9D"><span class="toc-number">1.8.2.</span> <span class="toc-text">❌ 误区2：”Vue会转向JSX”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%8C-%E8%AF%AF%E5%8C%BA3%EF%BC%9A%E2%80%9DJSX%E4%B8%8D%E8%83%BD%E4%BD%BF%E7%94%A8%E6%8C%87%E4%BB%A4%E2%80%9D"><span class="toc-number">1.8.3.</span> <span class="toc-text">❌ 误区3：”JSX不能使用指令”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%8C-%E8%AF%AF%E5%8C%BA4%EF%BC%9A%E2%80%9DJSX%E5%8F%AA%E9%80%82%E5%90%88React%E8%BF%81%E7%A7%BB%E8%80%85%E2%80%9D"><span class="toc-number">1.8.4.</span> <span class="toc-text">❌ 误区4：”JSX只适合React迁移者”</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97"><span class="toc-number">1.9.</span> <span class="toc-text">九、配置指南</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#JSX%E9%A1%B9%E7%9B%AE%E9%85%8D%E7%BD%AE"><span class="toc-number">1.9.1.</span> <span class="toc-text">JSX项目配置</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-Vite%E9%A1%B9%E7%9B%AE%E9%85%8D%E7%BD%AE"><span class="toc-number">1.9.1.1.</span> <span class="toc-text">1. Vite项目配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE"><span class="toc-number">1.9.1.2.</span> <span class="toc-text">2. 手动配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-Babel%E9%85%8D%E7%BD%AE"><span class="toc-number">1.9.1.3.</span> <span class="toc-text">3. Babel配置</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%91%BD%E5%90%8D%E7%BA%A6%E5%AE%9A"><span class="toc-number">1.9.2.</span> <span class="toc-text">文件命名约定</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E5%BB%BA%E8%AE%AE"><span class="toc-number">1.10.</span> <span class="toc-text">十、最佳实践建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%80%89%E6%8B%A9%E5%8E%9F%E5%88%99"><span class="toc-number">1.10.1.</span> <span class="toc-text">1. 选择原则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96"><span class="toc-number">1.10.2.</span> <span class="toc-text">2. 性能优化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9B%A2%E9%98%9F%E5%8D%8F%E4%BD%9C"><span class="toc-number">1.10.3.</span> <span class="toc-text">3. 团队协作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E6%B8%90%E8%BF%9B%E8%BF%81%E7%A7%BB"><span class="toc-number">1.10.4.</span> <span class="toc-text">4. 渐进迁移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3%E5%8F%82%E8%80%83"><span class="toc-number">1.11.</span> <span class="toc-text">十一、官方文档参考</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%80%BB%E7%BB%93"><span class="toc-number">1.12.</span> <span class="toc-text">十二、总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E5%BF%AB%E9%80%9F%E5%8F%82%E8%80%83%E5%8D%A1%E7%89%87"><span class="toc-number">1.13.</span> <span class="toc-text">附录：快速参考卡片</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Template%E5%B8%B8%E7%94%A8%E6%8C%87%E4%BB%A4%E9%80%9F%E6%9F%A5"><span class="toc-number">1.13.1.</span> <span class="toc-text">Template常用指令速查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#JSX%E5%B8%B8%E7%94%A8%E6%A8%A1%E5%BC%8F%E9%80%9F%E6%9F%A5"><span class="toc-number">1.13.2.</span> <span class="toc-text">JSX常用模式速查</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

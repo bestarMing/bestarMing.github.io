@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>ApiComponent 组件分析 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="ApiComponent 组件分析一、组件概述ApiComponent 是一个高阶组件（HOC），用于包装其他表单组件，为其提供异步数据加载能力。它可以将任何支持 options 数据的组件转换为支持异步 API 加载的组件。 源码位置: packages&#x2F;effects&#x2F;common-ui&#x2F;src&#x2F;components&#x2F;api-component&#x2F;api-component.vue 二、核心功能">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ApiComponent 组件分析">
+<meta property="og:url" content="https://bestarming.github.io/2026/03/13/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/ApiComponent%20%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="ApiComponent 组件分析一、组件概述ApiComponent 是一个高阶组件（HOC），用于包装其他表单组件，为其提供异步数据加载能力。它可以将任何支持 options 数据的组件转换为支持异步 API 加载的组件。 源码位置: packages&#x2F;effects&#x2F;common-ui&#x2F;src&#x2F;components&#x2F;api-component&#x2F;api-component.vue 二、核心功能">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-03-12T19:38:57.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.772Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ApiComponent 组件分析",
+  "url": "https://bestarming.github.io/2026/03/13/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/ApiComponent%20%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-03-12T19:38:57.000Z",
+  "dateModified": "2026-12-31T09:38:53.772Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/03/13/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/ApiComponent%20%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'ApiComponent 组件分析',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">ApiComponent 组件分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">ApiComponent 组件分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-12T19:38:57.000Z" title="发表于 2026-03-13 03:38:57">2026-03-13</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.772Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/">vben组件</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="ApiComponent-组件分析"><a href="#ApiComponent-组件分析" class="headerlink" title="ApiComponent 组件分析"></a>ApiComponent 组件分析</h1><h2 id="一、组件概述"><a href="#一、组件概述" class="headerlink" title="一、组件概述"></a>一、组件概述</h2><p><code>ApiComponent</code> 是一个高阶组件（HOC），用于包装其他表单组件，为其提供异步数据加载能力。它可以将任何支持 options 数据的组件转换为支持异步 API 加载的组件。</p>
+<p><strong>源码位置</strong>: <code>packages/effects/common-ui/src/components/api-component/api-component.vue</code></p>
+<h2 id="二、核心功能"><a href="#二、核心功能" class="headerlink" title="二、核心功能"></a>二、核心功能</h2><h3 id="1-异步数据加载"><a href="#1-异步数据加载" class="headerlink" title="1. 异步数据加载"></a>1. 异步数据加载</h3><ul>
+<li>通过 <code>api</code> 属性传入异步函数获取选项数据</li>
+<li>支持 <code>beforeFetch</code> 和 <code>afterFetch</code> 钩子进行数据处理</li>
+<li>支持 <code>resultField</code> 从嵌套结构中提取数据</li>
+</ul>
+<h3 id="2-字段映射"><a href="#2-字段映射" class="headerlink" title="2. 字段映射"></a>2. 字段映射</h3><ul>
+<li>支持自定义 <code>label</code>、<code>value</code>、<code>disabled</code>、<code>children</code> 字段名</li>
+<li>支持 <code>numberToString</code> 将数字值转为字符串</li>
+</ul>
+<h3 id="3-加载策略"><a href="#3-加载策略" class="headerlink" title="3. 加载策略"></a>3. 加载策略</h3><ul>
+<li><code>immediate</code>: 立即加载数据</li>
+<li><code>visibleEvent</code>: 指定触发加载的事件（如展开下拉框时）</li>
+<li><code>alwaysLoad</code>: 每次触发事件都重新请求</li>
+</ul>
+<h3 id="4-自动选择"><a href="#4-自动选择" class="headerlink" title="4. 自动选择"></a>4. 自动选择</h3><ul>
+<li><code>first</code>: 自动选择第一个选项</li>
+<li><code>last</code>: 自动选择最后一个选项</li>
+<li><code>one</code>: 仅当只有一个选项时自动选择</li>
+<li>自定义函数: 提供完全自定义的选择逻辑</li>
+</ul>
+<h3 id="5-其他特性"><a href="#5-其他特性" class="headerlink" title="5. 其他特性"></a>5. 其他特性</h3><ul>
+<li>完整的插槽透传</li>
+<li>加载状态显示</li>
+<li>参数动态更新</li>
+<li>防重复请求</li>
+</ul>
+<h2 id="三、Props-详细说明"><a href="#三、Props-详细说明" class="headerlink" title="三、Props 详细说明"></a>三、Props 详细说明</h2><table>
+<thead>
+<tr>
+<th>属性名</th>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>component</code></td>
+<td><code>Component</code></td>
+<td>-</td>
+<td><strong>必填</strong>，要包装的组件</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td><code>(arg?: any) =&gt; Promise&lt;OptionsItem[] | Record&lt;string, any&gt;&gt;</code></td>
+<td><code>undefined</code></td>
+<td>获取 options 数据的异步函数</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td><code>Record&lt;string, any&gt;</code></td>
+<td><code>&#123;&#125;</code></td>
+<td>传递给 api 的参数</td>
+</tr>
+<tr>
+<td><code>resultField</code></td>
+<td><code>string</code></td>
+<td><code>&#39;&#39;</code></td>
+<td>从 api 返回结果中提取 options 的字段路径</td>
+</tr>
+<tr>
+<td><code>labelField</code></td>
+<td><code>string</code></td>
+<td><code>&#39;label&#39;</code></td>
+<td>label 字段名</td>
+</tr>
+<tr>
+<td><code>valueField</code></td>
+<td><code>string</code></td>
+<td><code>&#39;value&#39;</code></td>
+<td>value 字段名</td>
+</tr>
+<tr>
+<td><code>disabledField</code></td>
+<td><code>string</code></td>
+<td><code>&#39;disabled&#39;</code></td>
+<td>disabled 字段名</td>
+</tr>
+<tr>
+<td><code>childrenField</code></td>
+<td><code>string</code></td>
+<td><code>&#39;&#39;</code></td>
+<td>children 字段名，用于树形数据</td>
+</tr>
+<tr>
+<td><code>optionsPropName</code></td>
+<td><code>string</code></td>
+<td><code>&#39;options&#39;</code></td>
+<td>组件接收 options 数据的属性名</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>OptionsItem[]</code></td>
+<td><code>[]</code></td>
+<td>直接传入选项数据，也作为后备数据</td>
+</tr>
+<tr>
+<td><code>immediate</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>是否立即调用 api</td>
+</tr>
+<tr>
+<td><code>alwaysLoad</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>每次 visibleEvent 触发时是否重新请求</td>
+</tr>
+<tr>
+<td><code>visibleEvent</code></td>
+<td><code>string</code></td>
+<td><code>&#39;&#39;</code></td>
+<td>触发 api 请求的事件名</td>
+</tr>
+<tr>
+<td><code>beforeFetch</code></td>
+<td><code>AnyPromiseFunction&lt;any, any&gt;</code></td>
+<td><code>undefined</code></td>
+<td>api 请求前的回调</td>
+</tr>
+<tr>
+<td><code>afterFetch</code></td>
+<td><code>AnyPromiseFunction&lt;any, any&gt;</code></td>
+<td><code>undefined</code></td>
+<td>api 请求后的回调</td>
+</tr>
+<tr>
+<td><code>loadingSlot</code></td>
+<td><code>string</code></td>
+<td><code>&#39;&#39;</code></td>
+<td>显示加载图标的插槽名</td>
+</tr>
+<tr>
+<td><code>modelPropName</code></td>
+<td><code>string</code></td>
+<td><code>&#39;modelValue&#39;</code></td>
+<td>v-model 属性名</td>
+</tr>
+<tr>
+<td><code>numberToString</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>是否将 value 从数字转为字符串</td>
+</tr>
+<tr>
+<td><code>autoSelect</code></td>
+<td><code>&#39;first&#39; | &#39;last&#39; | &#39;one&#39; | ((items: OptionsItem[]) =&gt; OptionsItem) | false</code></td>
+<td><code>false</code></td>
+<td>自动选择策略</td>
+</tr>
+</tbody></table>
+<h2 id="四、Events"><a href="#四、Events" class="headerlink" title="四、Events"></a>四、Events</h2><table>
+<thead>
+<tr>
+<th>事件名</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>optionsChange</code></td>
+<td><code>OptionsItem[]</code></td>
+<td>options 数据变化时触发</td>
+</tr>
+</tbody></table>
+<h2 id="五、Slots"><a href="#五、Slots" class="headerlink" title="五、Slots"></a>五、Slots</h2><ul>
+<li><strong>透传插槽</strong>: 通过动态插槽机制，支持透传所有插槽到被包装组件</li>
+<li><strong>加载插槽</strong>: 通过 <code>loadingSlot</code> 指定显示加载图标的插槽位置</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">&lt;template v-for=&quot;item in Object.keys($slots)&quot; #[item]=&quot;data&quot;&gt;</span><br><span class="line">  &lt;slot :name=&quot;item&quot; v-bind=&quot;data || &#123;&#125;&quot;&gt;&lt;/slot&gt;</span><br><span class="line">&lt;/template&gt;</span><br><span class="line">&lt;template v-if=&quot;loadingSlot &amp;&amp; loading&quot; #[loadingSlot]&gt;</span><br><span class="line">  &lt;LoaderCircle class=&quot;animate-spin&quot; /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h2 id="六、Expose-方法"><a href="#六、Expose-方法" class="headerlink" title="六、Expose 方法"></a>六、Expose 方法</h2><table>
+<thead>
+<tr>
+<th>方法名</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getOptions()</code></td>
+<td><code>OptionsItem[]</code></td>
+<td>获取当前 options 数据</td>
+</tr>
+<tr>
+<td><code>getValue()</code></td>
+<td><code>any</code></td>
+<td>获取当前选中值</td>
+</tr>
+<tr>
+<td><code>getComponentRef&lt;T&gt;()</code></td>
+<td><code>T</code></td>
+<td>获取被包装组件的实例</td>
+</tr>
+<tr>
+<td><code>updateParam(newParams)</code></td>
+<td><code>void</code></td>
+<td>更新 api 参数并触发重新请求</td>
+</tr>
+</tbody></table>
+<h2 id="七、使用示例"><a href="#七、使用示例" class="headerlink" title="七、使用示例"></a>七、使用示例</h2><h3 id="基础用法"><a href="#基础用法" class="headerlink" title="基础用法"></a>基础用法</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">&lt;script lang=&quot;ts&quot; setup&gt;</span><br><span class="line">import &#123; ApiComponent &#125; from &#x27;@vben/common-ui&#x27;;</span><br><span class="line">import &#123; Select &#125; from &#x27;ant-design-vue&#x27;;</span><br><span class="line"></span><br><span class="line">// 模拟 API 请求</span><br><span class="line">async function fetchOptions() &#123;</span><br><span class="line">  const res = await fetch(&#x27;/api/options&#x27;);</span><br><span class="line">  return res.json();</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;ApiComponent</span><br><span class="line">    :api=&quot;fetchOptions&quot;</span><br><span class="line">    :component=&quot;Select&quot;</span><br><span class="line">    label-field=&quot;name&quot;</span><br><span class="line">    value-field=&quot;id&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="级联选择器示例"><a href="#级联选择器示例" class="headerlink" title="级联选择器示例"></a>级联选择器示例</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line">&lt;script lang=&quot;ts&quot; setup&gt;</span><br><span class="line">import &#123; ApiComponent &#125; from &#x27;@vben/common-ui&#x27;;</span><br><span class="line">import &#123; Cascader &#125; from &#x27;ant-design-vue&#x27;;</span><br><span class="line"></span><br><span class="line">// 模拟树形数据</span><br><span class="line">const treeData = [</span><br><span class="line">  &#123;</span><br><span class="line">    label: &#x27;浙江&#x27;,</span><br><span class="line">    value: &#x27;zhejiang&#x27;,</span><br><span class="line">    children: [</span><br><span class="line">      &#123; value: &#x27;hangzhou&#x27;, label: &#x27;杭州&#x27;, children: [...] &#125;,</span><br><span class="line">      &#123; value: &#x27;jiaxing&#x27;, label: &#x27;嘉兴&#x27;, children: [...] &#125;,</span><br><span class="line">    ],</span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    label: &#x27;江苏&#x27;,</span><br><span class="line">    value: &#x27;jiangsu&#x27;,</span><br><span class="line">    children: [...],</span><br><span class="line">  &#125;,</span><br><span class="line">];</span><br><span class="line"></span><br><span class="line">function fetchApi() &#123;</span><br><span class="line">  return new Promise((resolve) =&gt; &#123;</span><br><span class="line">    setTimeout(() =&gt; resolve(treeData), 1000);</span><br><span class="line">  &#125;);</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;ApiComponent</span><br><span class="line">    :api=&quot;fetchApi&quot;</span><br><span class="line">    :component=&quot;Cascader&quot;</span><br><span class="line">    :immediate=&quot;false&quot;</span><br><span class="line">    children-field=&quot;children&quot;</span><br><span class="line">    loading-slot=&quot;suffixIcon&quot;</span><br><span class="line">    visible-event=&quot;onDropdownVisibleChange&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="使用-beforeFetch-和-afterFetch"><a href="#使用-beforeFetch-和-afterFetch" class="headerlink" title="使用 beforeFetch 和 afterFetch"></a>使用 beforeFetch 和 afterFetch</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">&lt;script lang=&quot;ts&quot; setup&gt;</span><br><span class="line">async function beforeFetch(params) &#123;</span><br><span class="line">  // 添加默认参数</span><br><span class="line">  return &#123; ...params, pageSize: 100 &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">async function afterFetch(data) &#123;</span><br><span class="line">  // 转换数据格式</span><br><span class="line">  return data.map(item =&gt; (&#123;</span><br><span class="line">    label: item.name,</span><br><span class="line">    value: item.id,</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;ApiComponent</span><br><span class="line">    :api=&quot;fetchApi&quot;</span><br><span class="line">    :before-fetch=&quot;beforeFetch&quot;</span><br><span class="line">    :after-fetch=&quot;afterFetch&quot;</span><br><span class="line">    :component=&quot;Select&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="自动选择第一个选项"><a href="#自动选择第一个选项" class="headerlink" title="自动选择第一个选项"></a>自动选择第一个选项</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;ApiComponent</span><br><span class="line">    :api=&quot;fetchApi&quot;</span><br><span class="line">    :component=&quot;Select&quot;</span><br><span class="line">    auto-select=&quot;first&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="从嵌套结构提取数据"><a href="#从嵌套结构提取数据" class="headerlink" title="从嵌套结构提取数据"></a>从嵌套结构提取数据</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;!-- API 返回格式: &#123; data: &#123; list: [...] &#125; &#125; --&gt;</span><br><span class="line">  &lt;ApiComponent</span><br><span class="line">    :api=&quot;fetchApi&quot;</span><br><span class="line">    :component=&quot;Select&quot;</span><br><span class="line">    result-field=&quot;data.list&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h2 id="八、实现细节"><a href="#八、实现细节" class="headerlink" title="八、实现细节"></a>八、实现细节</h2><h3 id="数据转换流程"><a href="#数据转换流程" class="headerlink" title="数据转换流程"></a>数据转换流程</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">API 响应 → beforeFetch(可选) → api调用 → afterFetch(可选) → 字段映射转换 → options</span><br></pre></td></tr></table></figure>
+
+<h3 id="字段映射实现"><a href="#字段映射实现" class="headerlink" title="字段映射实现"></a>字段映射实现</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">transformData</span>(<span class="params">data: OptionsItem[]</span>): <span class="title class_">OptionsItem</span>[] &#123;</span><br><span class="line">  <span class="keyword">return</span> data.<span class="title function_">map</span>(<span class="function">(<span class="params">item</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> value = <span class="title function_">get</span>(item, valueField);</span><br><span class="line">    <span class="keyword">const</span> disabled = <span class="title function_">get</span>(item, disabledField);</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">      ...<span class="title function_">objectOmit</span>(item, [labelField, valueField, disabled, childrenField]),</span><br><span class="line">      <span class="attr">label</span>: <span class="title function_">get</span>(item, labelField),</span><br><span class="line">      <span class="attr">value</span>: numberToString ? <span class="string">`<span class="subst">$&#123;value&#125;</span>`</span> : value,</span><br><span class="line">      <span class="attr">disabled</span>: <span class="title function_">get</span>(item, disabledField),</span><br><span class="line">      ...(childrenField &amp;&amp; item[childrenField]</span><br><span class="line">        ? &#123; <span class="attr">children</span>: <span class="title function_">transformData</span>(item[childrenField]) &#125;</span><br><span class="line">        : &#123;&#125;),</span><br><span class="line">    &#125;;</span><br><span class="line">  &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="防重复请求机制"><a href="#防重复请求机制" class="headerlink" title="防重复请求机制"></a>防重复请求机制</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 如果正在加载，标记有待处理的请求并返回</span></span><br><span class="line"><span class="keyword">if</span> (loading.<span class="property">value</span>) &#123;</span><br><span class="line">  hasPendingRequest.<span class="property">value</span> = <span class="literal">true</span>;</span><br><span class="line">  <span class="keyword">return</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// finally 中处理待处理请求</span></span><br><span class="line"><span class="keyword">finally</span> &#123;</span><br><span class="line">  loading.<span class="property">value</span> = <span class="literal">false</span>;</span><br><span class="line">  <span class="keyword">if</span> (hasPendingRequest.<span class="property">value</span>) &#123;</span><br><span class="line">    hasPendingRequest.<span class="property">value</span> = <span class="literal">false</span>;</span><br><span class="line">    <span class="keyword">await</span> <span class="title function_">nextTick</span>();</span><br><span class="line">    <span class="title function_">fetchApi</span>();</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="参数监听与自动刷新"><a href="#参数监听与自动刷新" class="headerlink" title="参数监听与自动刷新"></a>参数监听与自动刷新</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">watch</span>(</span><br><span class="line">  mergedParams,</span><br><span class="line">  <span class="function">(<span class="params">value, oldValue</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="keyword">if</span> (<span class="title function_">isEqual</span>(value, oldValue)) <span class="keyword">return</span>;</span><br><span class="line">    <span class="title function_">fetchApi</span>();</span><br><span class="line">  &#125;,</span><br><span class="line">  &#123; <span class="attr">deep</span>: <span class="literal">true</span>, <span class="attr">immediate</span>: props.<span class="property">immediate</span> &#125;,</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h2 id="九、适用场景"><a href="#九、适用场景" class="headerlink" title="九、适用场景"></a>九、适用场景</h2><ol>
+<li><strong>下拉选择器</strong>: Select、TreeSelect、Cascader 等</li>
+<li><strong>动态选项加载</strong>: 需要从 API 获取选项列表的表单项</li>
+<li><strong>条件加载</strong>: 根据用户交互（如展开下拉框）时才加载数据</li>
+<li><strong>数据转换</strong>: API 返回格式与组件需要格式不一致时</li>
+<li><strong>自动选择</strong>: 需要根据规则自动选中默认值</li>
+</ol>
+<h2 id="十、注意事项"><a href="#十、注意事项" class="headerlink" title="十、注意事项"></a>十、注意事项</h2><ol>
+<li><code>component</code> 属性是必填的，必须传入一个有效的 Vue 组件</li>
+<li>如果使用 <code>visibleEvent</code>，需要了解被包装组件的事件名称</li>
+<li><code>loadingSlot</code> 需要与被包装组件支持的插槽名匹配</li>
+<li><code>modelPropName</code> 对于某些组件可能是 <code>value</code> 而非 <code>modelValue</code></li>
+<li>使用 <code>updateParam</code> 更新参数会触发重新请求</li>
+</ol>
+<h2 id="十一、相关组件"><a href="#十一、相关组件" class="headerlink" title="十一、相关组件"></a>十一、相关组件</h2><ul>
+<li><code>ApiSelect</code>: 基于 ApiComponent 封装的选择器组件</li>
+<li><code>ApiTree</code>: 基于 ApiComponent 封装的树组件</li>
+</ul>
+<h2 id="十二、类型定义"><a href="#十二、类型定义" class="headerlink" title="十二、类型定义"></a>十二、类型定义</h2><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> <span class="title class_">OptionsItem</span> = &#123;</span><br><span class="line">  [<span class="attr">name</span>: <span class="built_in">string</span>]: <span class="built_in">any</span>;</span><br><span class="line">  children?: <span class="title class_">OptionsItem</span>[];</span><br><span class="line">  disabled?: <span class="built_in">boolean</span>;</span><br><span class="line">  label?: <span class="built_in">string</span>;</span><br><span class="line">  value?: <span class="built_in">string</span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">Props</span> &#123;</span><br><span class="line">  <span class="attr">component</span>: <span class="title class_">Component</span>;</span><br><span class="line">  numberToString?: <span class="built_in">boolean</span>;</span><br><span class="line">  api?: <span class="function">(<span class="params">arg?: <span class="built_in">any</span></span>) =&gt;</span> <span class="title class_">Promise</span>&lt;<span class="title class_">OptionsItem</span>[] | <span class="title class_">Record</span>&lt;<span class="built_in">string</span>, <span class="built_in">any</span>&gt;&gt;;</span><br><span class="line">  params?: <span class="title class_">Record</span>&lt;<span class="built_in">string</span>, <span class="built_in">any</span>&gt;;</span><br><span class="line">  resultField?: <span class="built_in">string</span>;</span><br><span class="line">  labelField?: <span class="built_in">string</span>;</span><br><span class="line">  childrenField?: <span class="built_in">string</span>;</span><br><span class="line">  valueField?: <span class="built_in">string</span>;</span><br><span class="line">  disabledField?: <span class="built_in">string</span>;</span><br><span class="line">  optionsPropName?: <span class="built_in">string</span>;</span><br><span class="line">  immediate?: <span class="built_in">boolean</span>;</span><br><span class="line">  alwaysLoad?: <span class="built_in">boolean</span>;</span><br><span class="line">  beforeFetch?: <span class="title class_">AnyPromiseFunction</span>&lt;<span class="built_in">any</span>, <span class="built_in">any</span>&gt;;</span><br><span class="line">  afterFetch?: <span class="title class_">AnyPromiseFunction</span>&lt;<span class="built_in">any</span>, <span class="built_in">any</span>&gt;;</span><br><span class="line">  options?: <span class="title class_">OptionsItem</span>[];</span><br><span class="line">  loadingSlot?: <span class="built_in">string</span>;</span><br><span class="line">  visibleEvent?: <span class="built_in">string</span>;</span><br><span class="line">  modelPropName?: <span class="built_in">string</span>;</span><br><span class="line">  autoSelect?: <span class="string">&#x27;first&#x27;</span> | <span class="string">&#x27;last&#x27;</span> | <span class="string">&#x27;one&#x27;</span> | (<span class="function">(<span class="params">item: OptionsItem[]</span>) =&gt;</span> <span class="title class_">OptionsItem</span>) | <span class="literal">false</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/03/13/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/ApiComponent%20%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90/">https://bestarming.github.io/2026/03/13/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/ApiComponent%20%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/03/19/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/%E4%B8%AD%E9%97%B4%E4%BB%B6%E5%87%BD%E6%95%B0%E7%BB%84%E5%90%88%E5%92%8Cstream%E8%BD%ACpromise/" title="中间件函数组合和 stream 转 promise"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">中间件函数组合和 stream 转 promise</div></div><div class="info-2"><div class="info-item-1">中间件函数组合和 stream 转 promise前言mx-design-cli 这次重构，有两个非常实用的 JavaScript 函数技巧分享给大家！（如果你需要或者想学习打包 React 组件库或者业务代码的 webpack 和 gulp 配置如何沉淀为一个基础命令行库，可以一起交流，微信：a2298613245，github 地址：mx-design-cli，readme 有中英文的源码解读。） 顺便自吹一下，这种工具类似阿里的 ant 有，字节的 arco 也有，但是整体代码质量，我的会更好一些。如果你想学习类似工具的写法，真的值得一看。  高级技巧 1：插件式，可插拔的函数组合器这个技巧参考了 gulp 库的 series 源码、release-it 库的 core 实现、popper-core 库的中间件实现原理、koa 库 compose 源码实现，所以算是一个比较普及的开源库的写法，掌握思想更重要，代码是其次。 大家平时如果想要一个插件式、可插拔的函数组合器，可以拿来用。 写函数之前，我们想想如何实现一个可插拔的函数组合器。 第一版最简单的就是 koa 的 com...</div></div></div></a><a class="pagination-related" href="/2026/03/12/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/Modal%20%E7%BB%84%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3/" title="Modal 组件架构设计文档"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Modal 组件架构设计文档</div></div><div class="info-2"><div class="info-item-1">Modal 组件架构设计文档概述Vben Admin 的 Modal 组件采用了 API 驱动 的架构模式，将弹窗的状态管理和 UI 渲染解耦。核心设计理念是通过 ModalApi 类作为状态管理中心，结合 Vue 3 的 Composition API 和 provide/inject 机制实现组件间通信。 文件结构1234567packages/@core/ui-kit/popup-ui/src/modal/├── index.ts              # 导出入口├── modal.ts              # 类型定义├── modal-api.ts          # 核心 API 类，状态管理├── modal.vue             # UI 组件实现├── use-modal.ts          # 核心 Hook，组件创建与连接└── use-modal-draggable.ts # 拖拽功能 Hook   核心架构设计1. 三层架构模式12345678910111213141516171819202122232425262728293...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#ApiComponent-%E7%BB%84%E4%BB%B6%E5%88%86%E6%9E%90"><span class="toc-number">1.</span> <span class="toc-text">ApiComponent 组件分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%BB%84%E4%BB%B6%E6%A6%82%E8%BF%B0"><span class="toc-number">1.1.</span> <span class="toc-text">一、组件概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD"><span class="toc-number">1.2.</span> <span class="toc-text">二、核心功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%BC%82%E6%AD%A5%E6%95%B0%E6%8D%AE%E5%8A%A0%E8%BD%BD"><span class="toc-number">1.2.1.</span> <span class="toc-text">1. 异步数据加载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%AD%97%E6%AE%B5%E6%98%A0%E5%B0%84"><span class="toc-number">1.2.2.</span> <span class="toc-text">2. 字段映射</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8A%A0%E8%BD%BD%E7%AD%96%E7%95%A5"><span class="toc-number">1.2.3.</span> <span class="toc-text">3. 加载策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E8%87%AA%E5%8A%A8%E9%80%89%E6%8B%A9"><span class="toc-number">1.2.4.</span> <span class="toc-text">4. 自动选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E5%85%B6%E4%BB%96%E7%89%B9%E6%80%A7"><span class="toc-number">1.2.5.</span> <span class="toc-text">5. 其他特性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81Props-%E8%AF%A6%E7%BB%86%E8%AF%B4%E6%98%8E"><span class="toc-number">1.3.</span> <span class="toc-text">三、Props 详细说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81Events"><span class="toc-number">1.4.</span> <span class="toc-text">四、Events</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81Slots"><span class="toc-number">1.5.</span> <span class="toc-text">五、Slots</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81Expose-%E6%96%B9%E6%B3%95"><span class="toc-number">1.6.</span> <span class="toc-text">六、Expose 方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.7.</span> <span class="toc-text">七、使用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="toc-number">1.7.1.</span> <span class="toc-text">基础用法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%A7%E8%81%94%E9%80%89%E6%8B%A9%E5%99%A8%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.7.2.</span> <span class="toc-text">级联选择器示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-beforeFetch-%E5%92%8C-afterFetch"><span class="toc-number">1.7.3.</span> <span class="toc-text">使用 beforeFetch 和 afterFetch</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E9%80%89%E6%8B%A9%E7%AC%AC%E4%B8%80%E4%B8%AA%E9%80%89%E9%A1%B9"><span class="toc-number">1.7.4.</span> <span class="toc-text">自动选择第一个选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%B5%8C%E5%A5%97%E7%BB%93%E6%9E%84%E6%8F%90%E5%8F%96%E6%95%B0%E6%8D%AE"><span class="toc-number">1.7.5.</span> <span class="toc-text">从嵌套结构提取数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82"><span class="toc-number">1.8.</span> <span class="toc-text">八、实现细节</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E8%BD%AC%E6%8D%A2%E6%B5%81%E7%A8%8B"><span class="toc-number">1.8.1.</span> <span class="toc-text">数据转换流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%97%E6%AE%B5%E6%98%A0%E5%B0%84%E5%AE%9E%E7%8E%B0"><span class="toc-number">1.8.2.</span> <span class="toc-text">字段映射实现</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%98%B2%E9%87%8D%E5%A4%8D%E8%AF%B7%E6%B1%82%E6%9C%BA%E5%88%B6"><span class="toc-number">1.8.3.</span> <span class="toc-text">防重复请求机制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E7%9B%91%E5%90%AC%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%88%B7%E6%96%B0"><span class="toc-number">1.8.4.</span> <span class="toc-text">参数监听与自动刷新</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">1.9.</span> <span class="toc-text">九、适用场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-number">1.10.</span> <span class="toc-text">十、注意事项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%9B%B8%E5%85%B3%E7%BB%84%E4%BB%B6"><span class="toc-number">1.11.</span> <span class="toc-text">十一、相关组件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%B1%BB%E5%9E%8B%E5%AE%9A%E4%B9%89"><span class="toc-number">1.12.</span> <span class="toc-text">十二、类型定义</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

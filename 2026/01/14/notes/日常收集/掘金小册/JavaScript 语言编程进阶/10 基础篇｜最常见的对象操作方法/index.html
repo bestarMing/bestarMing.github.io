@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>10 基础篇｜最常见的对象操作方法 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="前面我们已经了解了对象和属性的基本结构，以及原型链&#x2F;继承的原理。 基于这些基础知识，本章节我们来学习对象的各种常见操作，涉及对类型判断、对象锁定、对象合并、对象比较等等，是日常非常常用的。 类型判断我们判断一个对象 o 是否是类 C 的实例，通常会用到 instanceof 运算符： 1o instanceof C  它具体是怎么工作的呢？随着 ECMAScript 的版本迭代，inst">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10 基础篇｜最常见的对象操作方法">
+<meta property="og:url" content="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="前面我们已经了解了对象和属性的基本结构，以及原型链&#x2F;继承的原理。 基于这些基础知识，本章节我们来学习对象的各种常见操作，涉及对类型判断、对象锁定、对象合并、对象比较等等，是日常非常常用的。 类型判断我们判断一个对象 o 是否是类 C 的实例，通常会用到 instanceof 运算符： 1o instanceof C  它具体是怎么工作的呢？随着 ECMAScript 的版本迭代，inst">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-01-13T23:41:45.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.857Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "10 基础篇｜最常见的对象操作方法",
+  "url": "https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-01-13T23:41:45.000Z",
+  "dateModified": "2026-12-31T09:38:53.857Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '10 基础篇｜最常见的对象操作方法',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">10 基础篇｜最常见的对象操作方法</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">10 基础篇｜最常见的对象操作方法</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.857Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>前面我们已经了解了对象和属性的基本结构，以及原型链&#x2F;继承的原理。</p>
+<p>基于这些基础知识，本章节我们来学习对象的各种常见操作，涉及对类型判断、对象锁定、对象合并、对象比较等等，是日常非常常用的。</p>
+<h2 id="类型判断"><a href="#类型判断" class="headerlink" title="类型判断"></a>类型判断</h2><p>我们判断一个对象 o 是否是类 C 的实例，通常会用到 <code>instanceof</code> 运算符：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">o <span class="keyword">instanceof</span> C</span><br></pre></td></tr></table></figure>
+
+<p>它具体是怎么工作的呢？随着 ECMAScript 的版本迭代，<code>instanceof</code> 的逻辑也在逐渐趋于复杂，不过总体上来看还是分成了 <code>Symbol.hasInstance</code> 和<code>原型链</code>两个分支。</p>
+<p><code>Symbol.hasInstance</code> 是一个预定义的 Symbol 常量，我们之前提到过，但是没有讲它是怎么使用的。今天才轮到它上场。</p>
+<p>第一步，判断 C 是否有 <code>[Symbol.hasInstance]</code> 这个函数，注意，它应该定义在构造函数本身上，而不是实例上：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyString</span> &#123;</span><br><span class="line">    <span class="keyword">static</span> [<span class="title class_">Symbol</span>.<span class="property">hasInstance</span>](instance) &#123;</span><br><span class="line">      <span class="keyword">return</span> <span class="string">&#x27;string&#x27;</span> === <span class="keyword">typeof</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">  </span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;abc&#x27;</span> <span class="keyword">instanceof</span> <span class="title class_">MyString</span>); <span class="comment">// true</span></span><br></pre></td></tr></table></figure>
+
+<p>如果存在这个函数，那么调用它，传入 <code>instanceof</code> 左边的值。像上面那样，我们声明了一个自定义类型，在 <code>instanceof</code> 下成功利用 <code>Symbol.hasInstance</code> 把字符串伪装成了其实例。</p>
+<p>有同学可能认为这样做也太草率了，岂不是很容易实现类型攻击。我之前也这样想，但是在充分掌握了类型结构的知识后，大家不觉得，在 JavaScript 中，对象和构造函数之间的关系不是本来就很脆弱么？</p>
+<p>如果不认同，我们继续往下看在引入 <code>Symbol</code> 之前的 <code>instanceof</code> 工作方式。</p>
+<p>第二步，先来判断 C 是不是一个 <code>bind</code> 之后的函数，像这样 <code>C = Foo.bind(ko)</code>。这一步怎么实现的呢？我们前面提到过，一个函数在经过 <code>bind</code> 后，它的 <code>name</code> 属性会有 <code>bound</code> 字样：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">Foo</span>(<span class="params"></span>) &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> C = <span class="title class_">Foo</span>.<span class="title function_">bind</span>(<span class="string">&quot;this&quot;</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>);</span><br><span class="line">C.<span class="property">name</span> <span class="comment">// &quot;bound Foo&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>但是却无法获取原始函数。对于规范来说却并非难事。<code>bind</code> 后的函数会把原始函数记录在 <code>[[BoundTargetFunction]]</code> 内部属性中，也有其他属性，其结构大概是这样：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// C 的额外内部属性</span></span><br><span class="line">&#123;</span><br><span class="line">    [[<span class="title class_">BoundTargetFunction</span>]]: <span class="title class_">Foo</span>,</span><br><span class="line">    [[<span class="title class_">BoundThis</span>]]: <span class="string">&quot;this&quot;</span>,</span><br><span class="line">    [[<span class="title class_">BoundArguments</span>]]: [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>拿到原始函数 F 后，问题就转化为 <code>o instanceof F</code> 了，接下来就是<code>原型链</code>的舞场了，一句话概括就是，<code>顺着 o 的原型链查找，如果能找到 F.prototype，就返回 true，否则 false</code>。</p>
+<p><img src="https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/46d217a4436f4a5c81623c0440a81fd8~tplv-k3u1fbpfcp-watermark.image" alt="image.png"></p>
+<p>用一行伪代码表示就是：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">o.<span class="property">__proto__</span>.<span class="property">__proto__</span>.<span class="property">__proto__</span>... === F.<span class="property"><span class="keyword">prototype</span></span></span><br></pre></td></tr></table></figure>
+
+<p>甚至我们真的可以写出能运行的 <code>instanceof</code> 实现：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">myInstanceof</span>(<span class="params">o, C</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> current  = o;</span><br><span class="line">    <span class="keyword">while</span>(current)</span><br><span class="line">        <span class="keyword">const</span> proto = <span class="title class_">Object</span>.<span class="title function_">getPrototypeOf</span>(current);</span><br><span class="line">        <span class="keyword">if</span> (proto &amp;&amp; proto === C.<span class="property"><span class="keyword">prototype</span></span>) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        current = proto;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>其实就是一个递归的过程，逻辑并不复杂。不过需要注意一些边界条件：</p>
+<ol>
+<li>C 如果不是对象，会抛出异常，这里的对象指的是非 Primitive 类型，像 null、undefined、true、5、”abc”、Symbol(“x”) 都不允许；</li>
+<li>除非命中 <code>[Symbol.hasInstance]</code> 逻辑，否则 C 还必须是一个函数；</li>
+<li>如果 o 不是对象，返回 false，这里的对象也指的是非 Primitive 类型，比如 <code>&quot;string&quot; instanceof String === false</code>；</li>
+<li>如果 C 没有对象类型的 <code>prototype</code>，抛出异常。</li>
+</ol>
+<p>根据以上规则，下列 instanceof 表达式都会抛出异常：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="literal">null</span></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="literal">undefined</span></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="literal">true</span></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="number">5</span></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="string">&quot;abc&quot;</span></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="title class_">Symbol</span>()</span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> &#123;&#125;</span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">Foo</span> ()&#123;&#125;</span><br><span class="line">  </span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">defineProperty</span>(<span class="title class_">Foo</span>, <span class="string">&#x27;prototype&#x27;</span>, &#123;</span><br><span class="line">    <span class="attr">value</span>: <span class="number">6</span>, <span class="comment">// 非对象格式</span></span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line">(&#123;&#125;) <span class="keyword">instanceof</span> <span class="title class_">Foo</span></span><br></pre></td></tr></table></figure>
+
+<p>以上就是 <code>instanceof</code> 的全部工作原理。大家有没有发现什么呢？因为原型链本身就是易被操控的，因此 <code>instanceof</code> 的结果严格来讲也不能客观反映对象 o 和构造函数 C 之间的关系。即便不使用 <code>Symbol.hasInstance</code> 这种后门，我们也可以通过简单的操作，让 o 看上去是 C 的实例：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> o = &#123;&#125;;</span><br><span class="line"><span class="keyword">function</span> <span class="title function_">Foo</span>(<span class="params"></span>) &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">setPrototypeOf</span>(o, <span class="title class_">Foo</span>.<span class="property"><span class="keyword">prototype</span></span>);</span><br><span class="line"></span><br><span class="line">o <span class="keyword">instanceof</span> <span class="title class_">Foo</span> <span class="comment">// true</span></span><br></pre></td></tr></table></figure>
+
+<p>因此，<code>instanceof</code> 代表的只是一种判定规则，并不能真的就代表对象 o 就是 C 的实例。而关于这句<code>对象 o 是 C 的实例</code>本身，其实也是一种伪命题，没有触及问题的本质，我们将在后面的章节中深入讲解。</p>
+<h2 id="对象的结构锁定"><a href="#对象的结构锁定" class="headerlink" title="对象的结构锁定"></a>对象的结构锁定</h2><p>在上一章节的属性结构学习中，我们了解到使用 <code>configurable</code> 配合 <code>writable</code> 可以在一定程度上锁定对象的结构。但是操作麻烦，并且也有一定的漏洞，比如不能阻止新增属性。</p>
+<p>因此，ECMAScript 还提供了另外三个静态函数，<code>Object.preventExtensions()</code>、<code>Object.seal()</code>、<code>Object.freeze()</code>，用于提供不同级别的对象锁定能力。</p>
+<h3 id="阻止对象扩展"><a href="#阻止对象扩展" class="headerlink" title="阻止对象扩展"></a>阻止对象扩展</h3><p><code>Object.preventExtensions()</code> 用于禁止给对象新增属性。它的本质是在调用对象内部的 <code>[[PreventExtensions]]</code> 函数，这个我们讲过。因此，具体效果是由对象自身来决定的。</p>
+<p>JavaScript 普通对象的 <code>[[PreventExtensions]]</code> 逻辑，仅仅是讲对象内部的 <code>[[Extensible]]</code> 标志位设成 true。</p>
+<p>这个属性我们之前没有涉及过，但是提到过 <code>[[IsExtensible]]</code> 函数，这个函数返回的就是 <code>[[Extensible]]</code> 的值。</p>
+<p><code>[[Extensible]]</code> 影响到多种操作的结构，以下这些行为都是不允许的：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> o = &#123;&#125;;</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">preventExtensions</span>(o);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不允许设置原型</span></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">setPrototypeOf</span>(o, <span class="literal">null</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不允许定义新属性</span></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">defineProperty</span>(o, <span class="string">&#x27;foo&#x27;</span>, &#123;</span><br><span class="line">    <span class="attr">value</span>: <span class="number">2</span></span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不允许创建新属性</span></span><br><span class="line">o.<span class="property">bar</span> = <span class="number">3</span></span><br></pre></td></tr></table></figure>
+
+<p>是不是这样就不能让对象访问到新的属性了呢？并不是，我们有原型啊，原型对象如果没有被 <code>preventExtensions</code> 的话，可以在原型对象上新增属性，也算是个投机的办法。</p>
+<p>判断一个对象是否可扩展，可以使用 <code>Object.isExtensible(o)</code> 静态函数。</p>
+<h3 id="密封对象"><a href="#密封对象" class="headerlink" title="密封对象"></a>密封对象</h3><p><code>Object.seal()</code> 用来密封对象。什么是密封呢？就是不可扩展的升级版，除了不能新增属性之外，所有现有属性都需要变成不可配置的。</p>
+<p>所以，<code>Object.seal()</code> 的执行原理可以分成两步：</p>
+<ol>
+<li>执行 <code>preventExtensions</code>；</li>
+<li>遍历所有属性，修改 <code>configurable</code> 为 false。</li>
+</ol>
+<p>判断一个对象是否被密封，可以使用 <code>Object.isSealed(o)</code> 静态函数。</p>
+<h3 id="冻结对象"><a href="#冻结对象" class="headerlink" title="冻结对象"></a>冻结对象</h3><p><code>Object.freeze()</code> 用来冻结对象。冻结又密封的升级版，除了不能新增属性、现有属性都需要变成不可配置之外，对于数据属性，<code>writable</code> 还需要变成 false。</p>
+<p>判断一个对象是否被密封，可以使用 <code>Object.isFrozen(o)</code> 静态函数。</p>
+<p>所以，我们总结一下这三种对象锁定操作，层级逐渐加深，限制逐渐增多，可以用下面这张表格来形容：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>状态判断</th>
+<th>可新增属性</th>
+<th>现有属性可配置</th>
+<th>数据属性可写</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>preventExtensions</td>
+<td>isExtensible()</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>seal</td>
+<td>isSealed()</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>freeze</td>
+<td>isFrozen()</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 大家需要注意一个事实，即便最严格的 <code>freeze</code> 操作，在面对存取器属性时，也无法让属性变成“只读”。</p>
+</blockquote>
+<p>对象的 <code>isExtensible</code>、<code>isSealed</code>、<code>isFrozen</code> 状态会让我们的对象操作变得更不安全。但归根到底，<code>isSealed</code> 和 <code>isFrozen</code> 对于存量属性的影响仍然只是<code>属性描述符</code>层面的，并无其他参量需要考量。对于新属性，除了属性描述符（一定是 undefined）之外，还必须额外关注 <code>isExtensible</code> 的状态，增加了判断的成本。</p>
+<p><code>isExtensible</code>、<code>isSealed</code>、<code>isFrozen</code> 依次是子集-超集的关系，也就是说，当你调用 <code>freeze</code> 后，<code>isExtensible</code> 一定返回 false，<code>isSealed</code> 一定返回 true；当你只调用 seal 后，<code>isExtensible</code> 也会是 false。</p>
+<p>从原理上来看，<code>isExtensible</code> 由于只是获取对象的一个内部属性，成本很小，但是对于 <code>isSealed</code> 和 <code>isFrozen</code> 来说，需要遍历所有属性的描述符，判断参数，成本可能会比较高，大家注意这一点。</p>
+<h2 id="对象合并"><a href="#对象合并" class="headerlink" title="对象合并"></a>对象合并</h2><p>对象是属性的集合，那么就一定存在集合的合并操作。我把这一部分放在对象锁定之后，是因为锁定会明显影响到合并能否成功。</p>
+<p>严格来讲，从熟悉完了对象的属性结构之后，我们完全可以自行实现任意规则的对象合并。但一般来讲，用现成的 API 和语法就能满足绝大部分需求。我们这节来聊一聊 <code>Object.assign()</code> 和 <code>Object Spread（对象展开）</code> 这两种方式。</p>
+<p>我相信很大部分同学会把这两种做通用处理，使用哪一种，很多时候取决于个人习惯。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">System</span> &#123;</span><br><span class="line">    #options = &#123;&#125;;</span><br><span class="line">    <span class="title function_">constructor</span>(<span class="params">options</span>) &#123;</span><br><span class="line">        <span class="comment">// this.#options = Object.assign(this.#options, options);</span></span><br><span class="line">        <span class="variable language_">this</span>.#options = &#123;</span><br><span class="line">            ...<span class="variable language_">this</span>.#options,</span><br><span class="line">            ...options,</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>然而事实上，它们的原理完全不同，在某些情况下，也会产生不一样的结果。一句话描述就是：<code>Object.assign 以 set 的方式赋值属性，而 Object Spread 以 defineProperty 的方式定义属性</code>。可能用代码模拟更能说明问题：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">assign</span>(<span class="params">dest, src</span>) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> key <span class="keyword">in</span> src) &#123;</span><br><span class="line">        <span class="comment">// 跳过非自身属性</span></span><br><span class="line">        <span class="keyword">if</span> (!src.<span class="title function_">hasOwnProperty</span>(key)) <span class="keyword">continue</span>;</span><br><span class="line">        <span class="comment">// set</span></span><br><span class="line">        dest[key] = src[key];</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">spread</span>(<span class="params">dest, src</span>) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> key <span class="keyword">in</span> src) &#123;</span><br><span class="line">        <span class="comment">// 跳过非自身属性</span></span><br><span class="line">        <span class="keyword">if</span> (!src.<span class="title function_">hasOwnProperty</span>(key)) <span class="keyword">continue</span>;</span><br><span class="line">        <span class="comment">// defineProperty</span></span><br><span class="line">        <span class="title class_">Object</span>.<span class="title function_">defineProperty</span>(dest, key, &#123;</span><br><span class="line">            <span class="attr">value</span>: src[key],</span><br><span class="line">            <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">        &#125;)</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的 <code>set</code>，并非指一定要调用属性的 set 方法，毕竟属性也不都是存取器属性。这里指的是<code>赋值</code>操作，在 ECMAScript 规范中叫做 <code>PutValue</code>，在语法上有 <code>foo.bar</code> 和 <code>foo[&quot;bar&quot;]</code> 两种。看上去非常普通的操作，其实也不见得所有同学都掌握了细节。</p>
+<p>注意，虽然读取 bar 会遍历 foo 的原型链，但是如果是<code>赋值</code>的话，并不一定会修改 foo 的原型对象的属性值，要看原型对象上的属性类型。如果是存取器类型，那么确实会调用其 set；如果是数据，那么则会折返到 foo 对象上创建新属性。</p>
+<p><code>Object.assign()</code> 将源对象的可枚举属性都取出来，直接赋值给目标对象；<code>Object Spread</code> 语法也是将源对象的可枚举属性都取出来，不过是在目标对象上定义一个数据属性。</p>
+<p>这里面体现出了几个细节，需要特别说明：</p>
+<ol>
+<li><code>Object.assign()</code> 可能会将数据赋值到目标对象的原型上，如果原型上有这个 key 的<code>存取器属性</code>的话；</li>
+<li><code>Object Spread</code> 抛弃了源对象属性的描述符，无论它是数据属性还是存取器属性，无论是可配置的还是不可配置的，也无论是可枚举的还是不可枚举的，<code>最终都转换为目标对象上的一个可枚举、可配置、可写的数据属性</code>。</li>
+</ol>
+<p>我们写几个例子验证一下：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> _name = <span class="literal">null</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> dest = <span class="title class_">Object</span>.<span class="title function_">create</span>(&#123;</span><br><span class="line">    <span class="keyword">set</span> <span class="title function_">name</span>(<span class="params">n</span>)&#123;</span><br><span class="line">        _name = n;</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="keyword">get</span> <span class="title function_">name</span>()&#123;</span><br><span class="line">        <span class="keyword">return</span> _name;</span><br><span class="line">    &#125;,</span><br><span class="line"></span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">assign</span>(dest, &#123;</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&#x27;bar&#x27;</span></span><br><span class="line">&#125;);</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(dest.<span class="property">name</span>); <span class="comment">// &quot;bar&quot;</span></span><br><span class="line"><span class="comment">// Object.assign 赋值到了对象的原型上而非对象本身</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">Object</span>.<span class="title function_">getOwnPropertyDescriptor</span>(dest, <span class="string">&#x27;name&#x27;</span>)); <span class="comment">// undefined</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> source = <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>, &#123;</span><br><span class="line">    <span class="attr">name</span>: &#123;</span><br><span class="line">        <span class="title function_">get</span>(<span class="params"></span>) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="string">&#x27;foo&#x27;</span>;</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="title function_">set</span>(<span class="params"></span>)&#123;&#125;,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">configurable</span>: <span class="literal">false</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> dest = &#123; ...source &#125;;</span><br><span class="line"><span class="comment">// Object Spread 在目标对象上定义可配置的数据属性</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">Object</span>.<span class="title function_">getOwnPropertyDescriptor</span>(dest, <span class="string">&#x27;name&#x27;</span>)); <span class="comment">// &#123; value: &#x27;foo&#x27;, writable: true, enumerable: true, configurable: true &#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>既然我们了解到了这两种写法的原理，那么就能在适当的时机判断该使用哪一种，一般来说，只操作简单的对象的话，没什么差异。如果你的合并对象目标是未知来源，你需要知道可能引起报错的场景：</p>
+<ol>
+<li>如果目标对象现存属性是只读的，Object 可能会失败；</li>
+<li>如果目标对象现存属性是不可配置的，或者对象不可扩展，那么 Object Spread 可能会失败。</li>
+</ol>
+<p>这两种方法都是操作批量属性的，如果其中某一属性合并失败，那么之前已经合并的属性会保留，不会回滚，因此，<code>合并失败是可能产生未知的对象污染的</code>。举一个例子：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> dest = <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>, &#123;</span><br><span class="line">    <span class="attr">a</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;a&#x27;</span>,</span><br><span class="line">        <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="attr">b</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;b&#x27;</span>,</span><br><span class="line">        <span class="comment">// 合并b会报错</span></span><br><span class="line">        <span class="attr">writable</span>: <span class="literal">false</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="title class_">Object</span>.<span class="title function_">assign</span>(dest, &#123;</span><br><span class="line">        <span class="attr">a</span>: <span class="string">&#x27;aa&#x27;</span>,</span><br><span class="line">        <span class="attr">b</span>: <span class="string">&#x27;bb&#x27;</span></span><br><span class="line">    &#125;);</span><br><span class="line">&#125; <span class="keyword">catch</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(dest.<span class="property">a</span>, dest.<span class="property">b</span>); <span class="comment">// aa b</span></span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>这一章我们着重讨论了 <code>instanceof</code> 的原理、不同对象锁定级别的方法和两种对象合并方法。</p>
+<p>从本质上来讲，<code>各种对象操作只不过是针对属性和原型链的元操作的封装</code>。只要掌握了属性和原型这两个概念，就可以应对各种需求。比如，<code>instanceof</code> 就是原型链查找算法；对象锁定是对内部属性 <code>[[Extensible]]</code> 和自定义属性描述符的状态追踪；而对象合并也不过是不同的属性的复制而已。</p>
+<p>然而我们日常使用时不可能每次都从最基础的<code>元操作</code>开始，那样太过于低效和繁琐，因此才有这样或那样的封装实现。仍然需要我们记住常用操作的原理和特例。</p>
+<p>给大家留一个小作业，写一个拷贝指定属性的函数，要求前后属性的各种特征完全一致：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">copyProperties</span>(<span class="params">obj, properties</span>) &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="title function_">copyProperties</span>(&#123; <span class="attr">a</span>: <span class="number">1</span>, <span class="attr">b</span>: <span class="number">2</span>, <span class="attr">c</span>: <span class="number">3</span> &#125;, [<span class="string">&#x27;a&#x27;</span>, <span class="string">&#x27;c&#x27;</span>]);</span><br></pre></td></tr></table></figure>
+
+<p>下一讲，我们将主攻对象的遍历操作，但它仍然主要由基本的属性、原型操作所组成。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/">https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/" title="11 基础篇｜对象遍历的不同方法和适用场景"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">11 基础篇｜对象遍历的不同方法和适用场景</div></div><div class="info-2"><div class="info-item-1">属性和原型链操作是对象操作中最为关键的组成部分，但只有补齐遍历这一环才能实现对象的完整访问能力。大家可以这样理解，对象就像一个拥有很多把锁的黑盒，你用相应的钥匙（key）就能打开相应的锁（value），但是你连用哪些钥匙都不知道，那么只能俩眼一抹黑，啥也做不了。 单纯依靠暴露出来的属性访问语法和 API，我们是无法遍历对象的，只有引擎的底层才知道对象的结构。前面曾经提到过对象的内部属性中有这么一个 [[OwnPropertyKeys]]，它可理解为一个数组，记录了对象的所有键（key）。 对象的遍历实际上是对键的遍历，因此都离不开对 [[OwnPropertyKeys]] 的访问，只不过策略有所不同。 我们把遍历需求分为 4 个层次：      遍历对象自身的可枚举数据Object.keys、Object.values 和 Object.entries 是遍历对象自身属性的常用方法。原型链上的属性不会被纳入最终结果： 1234567891011const obj = Object.create(&#123;    // 原型链不会被遍历    age: 12&#125;, &#1...</div></div></div></a><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/1%20%E5%BC%80%E7%AF%87%EF%BD%9C%E4%BD%A0%E7%9C%9F%E7%9A%84%E7%86%9F%E6%82%89%20JavaScript%20%E5%90%97%EF%BC%9F/" title="1 开篇｜你真的熟悉 JavaScript 吗？"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">1 开篇｜你真的熟悉 JavaScript 吗？</div></div><div class="info-2"><div class="info-item-1"> 任何能够用 JavaScript 实现的应用系统，最终都必将用 JavaScript 实现。 —— Atwood 定律  近十年来，JavaScript 语言早已逃离出 Web 前端的束缚，广泛应用在各个领域。我们不但可以用来写前端页面，也可以利用 Node.js 写后端服务，还可以利用 Electron 写桌面应用，亦或是用 React Native、NativeScript 来写移动客户端，甚至我们还可以为嵌入式设备编写应用。 JavaScript 不但是有志于成为前端工程师的同学的必备技能，也越来越成为其他领域工程师的第二技能，比如客户端工程师学习 JavaScript 来编写跨端应用，在开发效率上更上一层楼；再比如服务端工程师学习 JavaScript 来搭建简单的后台系统，从而减轻对前端工程师的依赖。 可以说，JavaScript 已经成为了跨领域开发的首选语言，越来越成为了衡量工程师综合素质能力的标尺。正如那条著名的 Atwood 定律：任何能够用 JavaScript 实现的应用系统，最终都必将用 JavaScript 实现。 不过，要学习好 JavaScript...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B%E5%88%A4%E6%96%AD"><span class="toc-number">1.</span> <span class="toc-text">类型判断</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%B1%A1%E7%9A%84%E7%BB%93%E6%9E%84%E9%94%81%E5%AE%9A"><span class="toc-number">2.</span> <span class="toc-text">对象的结构锁定</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%98%BB%E6%AD%A2%E5%AF%B9%E8%B1%A1%E6%89%A9%E5%B1%95"><span class="toc-number">2.1.</span> <span class="toc-text">阻止对象扩展</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%86%E5%B0%81%E5%AF%B9%E8%B1%A1"><span class="toc-number">2.2.</span> <span class="toc-text">密封对象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%BB%E7%BB%93%E5%AF%B9%E8%B1%A1"><span class="toc-number">2.3.</span> <span class="toc-text">冻结对象</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%B1%A1%E5%90%88%E5%B9%B6"><span class="toc-number">3.</span> <span class="toc-text">对象合并</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-number">4.</span> <span class="toc-text">小结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

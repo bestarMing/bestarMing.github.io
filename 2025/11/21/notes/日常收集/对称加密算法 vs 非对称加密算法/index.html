@@ -1,0 +1,444 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>对称加密算法 vs 非对称加密算法 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="我来为您整理一份关于对称加密、非对称加密和国密算法的详细对比，采用易于记忆的方式进行组织。 对称加密算法 vs 非对称加密算法对称加密算法（私钥加密）核心特点：  🔑 一把钥匙：加密和解密使用同一个密钥  ⚡ 速度极快：比非对称加密快1000倍以上  📊 适合大量数据：大文件、数据库加密  🔒 密钥管理复杂：需要安全通道传输密钥   **记忆口诀：*”一锁一钥，速度快，密钥分发是难题”* 常">
+<meta property="og:type" content="article">
+<meta property="og:title" content="对称加密算法 vs 非对称加密算法">
+<meta property="og:url" content="https://bestarming.github.io/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%20vs%20%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="我来为您整理一份关于对称加密、非对称加密和国密算法的详细对比，采用易于记忆的方式进行组织。 对称加密算法 vs 非对称加密算法对称加密算法（私钥加密）核心特点：  🔑 一把钥匙：加密和解密使用同一个密钥  ⚡ 速度极快：比非对称加密快1000倍以上  📊 适合大量数据：大文件、数据库加密  🔒 密钥管理复杂：需要安全通道传输密钥   **记忆口诀：*”一锁一钥，速度快，密钥分发是难题”* 常">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2025-11-20T18:28:14.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.832Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "对称加密算法 vs 非对称加密算法",
+  "url": "https://bestarming.github.io/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%20vs%20%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2025-11-20T18:28:14.000Z",
+  "dateModified": "2026-12-31T09:38:53.832Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%20vs%20%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '对称加密算法 vs 非对称加密算法',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">对称加密算法 vs 非对称加密算法</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">对称加密算法 vs 非对称加密算法</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-11-20T18:28:14.000Z" title="发表于 2025-11-21 02:28:14">2025-11-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.832Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>我来为您整理一份关于对称加密、非对称加密和国密算法的详细对比，采用易于记忆的方式进行组织。</p>
+<h2 id="对称加密算法-vs-非对称加密算法"><a href="#对称加密算法-vs-非对称加密算法" class="headerlink" title="对称加密算法 vs 非对称加密算法"></a>对称加密算法 vs 非对称加密算法</h2><h3 id="对称加密算法（私钥加密）"><a href="#对称加密算法（私钥加密）" class="headerlink" title="对称加密算法（私钥加密）"></a>对称加密算法（私钥加密）</h3><p><strong>核心特点：</strong></p>
+<ul>
+<li><p>🔑 <strong>一把钥匙</strong>：加密和解密使用同一个密钥</p>
+</li>
+<li><p>⚡ <strong>速度极快</strong>：比非对称加密快1000倍以上</p>
+</li>
+<li><p>📊 <strong>适合大量数据</strong>：大文件、数据库加密</p>
+</li>
+<li><p>🔒 <strong>密钥管理复杂</strong>：需要安全通道传输密钥</p>
+</li>
+</ul>
+<p>**记忆口诀：*”一锁一钥，速度快，密钥分发是难题”*</p>
+<p><strong>常见算法：</strong></p>
+<ul>
+<li><p>AES（高级加密标准）- 目前最安全</p>
+</li>
+<li><p>DES&#x2F;3DES（已过时）</p>
+</li>
+<li><p>RC4、Blowfish、Twofish</p>
+</li>
+</ul>
+<hr>
+<h3 id="非对称加密算法（公钥加密）"><a href="#非对称加密算法（公钥加密）" class="headerlink" title="非对称加密算法（公钥加密）"></a>非对称加密算法（公钥加密）</h3><p><strong>核心特点：</strong></p>
+<ul>
+<li><p>🔑🔑 <strong>两把钥匙</strong>：公钥加密，私钥解密</p>
+</li>
+<li><p>🐌 <strong>速度较慢</strong>：计算复杂，耗时长</p>
+</li>
+<li><p>📬 <strong>适合小数据</strong>：密钥交换、数字签名</p>
+</li>
+<li><p>🔐 <strong>密钥管理简单</strong>：公钥可公开传输</p>
+</li>
+</ul>
+<p>**记忆口诀：*”一公一私，公钥大家有，私钥自己留”*</p>
+<p><strong>常见算法：</strong></p>
+<ul>
+<li><p>RSA（最常用）</p>
+</li>
+<li><p>ECC（椭圆曲线加密）</p>
+</li>
+<li><p>DSA、ElGamal</p>
+</li>
+</ul>
+<hr>
+<h2 id="对比表格（便于记忆）"><a href="#对比表格（便于记忆）" class="headerlink" title="对比表格（便于记忆）"></a>对比表格（便于记忆）</h2><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>对称加密</th>
+<th>非对称加密</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>密钥数量</strong></td>
+<td>1个</td>
+<td>2个（公钥+私钥）</td>
+</tr>
+<tr>
+<td><strong>速度</strong></td>
+<td>⚡⚡⚡ 快</td>
+<td>⚡ 慢</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>大量数据加密</td>
+<td>密钥交换、数字签名</td>
+</tr>
+<tr>
+<td><strong>安全性</strong></td>
+<td>依赖密钥保密</td>
+<td>基于数学难题</td>
+</tr>
+<tr>
+<td><strong>密钥管理</strong></td>
+<td>😰 复杂</td>
+<td>🙂 简单</td>
+</tr>
+<tr>
+<td><strong>典型代表</strong></td>
+<td>AES</td>
+<td>RSA</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="国密算法知识点（中国密码标准）"><a href="#国密算法知识点（中国密码标准）" class="headerlink" title="国密算法知识点（中国密码标准）"></a>国密算法知识点（中国密码标准）</h2><h3 id="记忆框架：-”两密一杂三哈希”"><a href="#记忆框架：-”两密一杂三哈希”" class="headerlink" title="记忆框架：**”两密一杂三哈希”**"></a>记忆框架：**”两密一杂三哈希”**</h3><h4 id="🔐-两大对称加密算法"><a href="#🔐-两大对称加密算法" class="headerlink" title="🔐 两大对称加密算法"></a>🔐 两大对称加密算法</h4><ol>
+<li><strong>SM1</strong> - 分组密码算法</li>
+</ol>
+<ul>
+<li><p>128位分组，128位密钥</p>
+</li>
+<li><p>硬件实现为主（不公开算法）</p>
+</li>
+<li><p>用途：金融、政务等敏感领域</p>
+</li>
+</ul>
+<ol start="2">
+<li><strong>SM4</strong> - 分组密码算法</li>
+</ol>
+<ul>
+<li><p>128位分组，128位密钥</p>
+</li>
+<li><p>算法公开，软件实现</p>
+</li>
+<li><p>用途：无线局域网、物联网</p>
+</li>
+</ul>
+<h4 id="🔑-两大非对称加密算法"><a href="#🔑-两大非对称加密算法" class="headerlink" title="🔑 两大非对称加密算法"></a>🔑 两大非对称加密算法</h4><ol start="3">
+<li><strong>SM2</strong> - 椭圆曲线公钥密码</li>
+</ol>
+<ul>
+<li><p>基于ECC，安全性高</p>
+</li>
+<li><p>包含加密、签名、密钥交换</p>
+</li>
+<li><p>用途：数字证书、电子签名</p>
+</li>
+</ul>
+<ol start="4">
+<li><strong>SM9</strong> - 基于身份的密码算法</li>
+</ol>
+<ul>
+<li><p>无需数字证书</p>
+</li>
+<li><p>用公钥信息（如手机号、邮箱）作为公钥</p>
+</li>
+<li><p>用途：云存储、物联网认证</p>
+</li>
+</ul>
+<h4 id="🎲-杂凑算法"><a href="#🎲-杂凑算法" class="headerlink" title="🎲 杂凑算法"></a>🎲 杂凑算法</h4><ol start="5">
+<li><strong>SM3</strong> - 密码杂凑算法</li>
+</ol>
+<ul>
+<li><p>256位输出</p>
+</li>
+<li><p>安全性优于SHA-256</p>
+</li>
+<li><p>用途：数字签名、消息认证</p>
+</li>
+</ul>
+<h4 id="📝-扩展哈希算法"><a href="#📝-扩展哈希算法" class="headerlink" title="📝 扩展哈希算法"></a>📝 扩展哈希算法</h4><ol start="6">
+<li><p><strong>SM3-MAC</strong> - 消息认证码</p>
+</li>
+<li><p><strong>SM3-KDF</strong> - 密钥派生函数</p>
+</li>
+<li><p><strong>SM3-HMAC</strong> - 基于哈希的消息认证码</p>
+</li>
+</ol>
+<hr>
+<h2 id="国密算法记忆口诀"><a href="#国密算法记忆口诀" class="headerlink" title="国密算法记忆口诀"></a>国密算法记忆口诀</h2><p><strong>“SM1锁金库，SM4锁万物”</strong></p>
+<ul>
+<li><p>SM1用于高安全场景（金融、政务）</p>
+</li>
+<li><p>SM4用于普通场景（无线、物联网）</p>
+</li>
+</ul>
+<p><strong>“SM2签合同，SM9认身份”</strong></p>
+<ul>
+<li><p>SM2用于数字签名、证书</p>
+</li>
+<li><p>SM9用于身份认证、无需证书</p>
+</li>
+</ul>
+<p><strong>“SM3验真伪，一哈定乾坤”</strong></p>
+<ul>
+<li>SM3用于完整性校验、数字指纹</li>
+</ul>
+<hr>
+<h2 id="实际应用场景"><a href="#实际应用场景" class="headerlink" title="实际应用场景"></a>实际应用场景</h2><h3 id="混合加密模式（最佳实践）"><a href="#混合加密模式（最佳实践）" class="headerlink" title="混合加密模式（最佳实践）"></a>混合加密模式（最佳实践）</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">数据传输流程：</span><br><span class="line">1. 非对称加密 → 交换对称密钥（RSA/SM2）</span><br><span class="line">2. 对称加密 → 加密实际数据（AES/SM4）  </span><br><span class="line">3. 哈希算法 → 验证数据完整性（SHA/SM3）</span><br></pre></td></tr></table></figure>
+
+<p>**记忆口诀：*”非对称换钥匙，对称传数据，哈希验完整”*</p>
+<h3 id="国密应用场景"><a href="#国密应用场景" class="headerlink" title="国密应用场景"></a>国密应用场景</h3><ul>
+<li><p><strong>金融领域</strong>：网上银行、移动支付（SM1&#x2F;SM2&#x2F;SM3&#x2F;SM4）</p>
+</li>
+<li><p><strong>政务系统</strong>：电子政务、数字证书（全系列国密）</p>
+</li>
+<li><p><strong>物联网</strong>：设备认证、数据传输（SM4&#x2F;SM9）</p>
+</li>
+<li><p><strong>区块链</strong>：智能合约、数字签名（SM2&#x2F;SM3）</p>
+</li>
+</ul>
+<hr>
+<h2 id="安全等级对比"><a href="#安全等级对比" class="headerlink" title="安全等级对比"></a>安全等级对比</h2><table>
+<thead>
+<tr>
+<th>算法类型</th>
+<th>国际标准</th>
+<th>国密标准</th>
+<th>安全级别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对称加密</td>
+<td>AES-128</td>
+<td>SM4</td>
+<td>相当</td>
+</tr>
+<tr>
+<td>非对称加密</td>
+<td>RSA-2048</td>
+<td>SM2</td>
+<td>相当</td>
+</tr>
+<tr>
+<td>哈希算法</td>
+<td>SHA-256</td>
+<td>SM3</td>
+<td>优于</td>
+</tr>
+</tbody></table>
+<hr>
+<p>这样整理的知识点既全面又容易记忆，通过口诀和表格的形式帮助您快速掌握加密算法的核心概念和国密标准。建议您先理解基本概念，然后通过实际代码实现来加深理解。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%20vs%20%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95/">https://bestarming.github.io/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%20vs%20%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2025/11/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/electron/Electron%20IPC%20%E9%80%9A%E4%BF%A1%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/" title="Electron IPC 通信完全指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Electron IPC 通信完全指南</div></div><div class="info-2"><div class="info-item-1">我来为您创建一份关于Electron IPC通信的详细易懂指南。 Electron IPC 通信完全指南🎯 什么是 IPC 通信？IPC（Inter-Process Communication）是 Electron 中主进程和渲染进程之间通信的机制。就像两个人需要通过信件交流一样，Electron 的不同进程也需要通过 IPC 来传递信息。 🏗️ Electron 架构基础123456789┌─────────────────┐    IPC 通信    ┌─────────────────┐│    主进程        │ ◄──────────► │   渲染进程       ││  (Main Process)  │               │(Renderer Process)││                 │               │                 ││ • 应用生命周期   │               │ • 用户界面       ││ • 窗口管理       │               │ • DOM 操作     ...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95-vs-%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95"><span class="toc-number">1.</span> <span class="toc-text">对称加密算法 vs 非对称加密算法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%EF%BC%88%E7%A7%81%E9%92%A5%E5%8A%A0%E5%AF%86%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">对称加密算法（私钥加密）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95%EF%BC%88%E5%85%AC%E9%92%A5%E5%8A%A0%E5%AF%86%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">非对称加密算法（公钥加密）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E6%AF%94%E8%A1%A8%E6%A0%BC%EF%BC%88%E4%BE%BF%E4%BA%8E%E8%AE%B0%E5%BF%86%EF%BC%89"><span class="toc-number">2.</span> <span class="toc-text">对比表格（便于记忆）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BD%E5%AF%86%E7%AE%97%E6%B3%95%E7%9F%A5%E8%AF%86%E7%82%B9%EF%BC%88%E4%B8%AD%E5%9B%BD%E5%AF%86%E7%A0%81%E6%A0%87%E5%87%86%EF%BC%89"><span class="toc-number">3.</span> <span class="toc-text">国密算法知识点（中国密码标准）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%B0%E5%BF%86%E6%A1%86%E6%9E%B6%EF%BC%9A-%E2%80%9D%E4%B8%A4%E5%AF%86%E4%B8%80%E6%9D%82%E4%B8%89%E5%93%88%E5%B8%8C%E2%80%9D"><span class="toc-number">3.1.</span> <span class="toc-text">记忆框架：**”两密一杂三哈希”**</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%90-%E4%B8%A4%E5%A4%A7%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95"><span class="toc-number">3.1.1.</span> <span class="toc-text">🔐 两大对称加密算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%91-%E4%B8%A4%E5%A4%A7%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E7%AE%97%E6%B3%95"><span class="toc-number">3.1.2.</span> <span class="toc-text">🔑 两大非对称加密算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8E%B2-%E6%9D%82%E5%87%91%E7%AE%97%E6%B3%95"><span class="toc-number">3.1.3.</span> <span class="toc-text">🎲 杂凑算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%9D-%E6%89%A9%E5%B1%95%E5%93%88%E5%B8%8C%E7%AE%97%E6%B3%95"><span class="toc-number">3.1.4.</span> <span class="toc-text">📝 扩展哈希算法</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BD%E5%AF%86%E7%AE%97%E6%B3%95%E8%AE%B0%E5%BF%86%E5%8F%A3%E8%AF%80"><span class="toc-number">4.</span> <span class="toc-text">国密算法记忆口诀</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">5.</span> <span class="toc-text">实际应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%B7%E5%90%88%E5%8A%A0%E5%AF%86%E6%A8%A1%E5%BC%8F%EF%BC%88%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%EF%BC%89"><span class="toc-number">5.1.</span> <span class="toc-text">混合加密模式（最佳实践）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BD%E5%AF%86%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">5.2.</span> <span class="toc-text">国密应用场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E5%85%A8%E7%AD%89%E7%BA%A7%E5%AF%B9%E6%AF%94"><span class="toc-number">6.</span> <span class="toc-text">安全等级对比</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

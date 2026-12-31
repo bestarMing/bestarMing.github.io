@@ -1,0 +1,666 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>@tanstack/vue-store 完整指南 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="@tanstack&#x2F;vue-store 完整指南 框架无关的类型安全状态管理库，提供 Vue 适配器当前版本：v0.9.1 (Alpha 阶段)最后更新：2026 年 3 月   📑 目录 简介 核心特性 安装 快速开始 核心 API createStore useStore shallow   高级用法 派生状态 [原子（Atoms）](#原子 atoms) 批量更新   实战示例">
+<meta property="og:type" content="article">
+<meta property="og:title" content="@tanstack&#x2F;vue-store 完整指南">
+<meta property="og:url" content="https://bestarming.github.io/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/@tanstack-vue-store/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="@tanstack&#x2F;vue-store 完整指南 框架无关的类型安全状态管理库，提供 Vue 适配器当前版本：v0.9.1 (Alpha 阶段)最后更新：2026 年 3 月   📑 目录 简介 核心特性 安装 快速开始 核心 API createStore useStore shallow   高级用法 派生状态 [原子（Atoms）](#原子 atoms) 批量更新   实战示例">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-03-05T18:24:10.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.992Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "@tanstack/vue-store 完整指南",
+  "url": "https://bestarming.github.io/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/@tanstack-vue-store/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-03-05T18:24:10.000Z",
+  "dateModified": "2026-12-31T09:38:53.992Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/@tanstack-vue-store/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '@tanstack/vue-store 完整指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">@tanstack/vue-store 完整指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">@tanstack/vue-store 完整指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-05T18:24:10.000Z" title="发表于 2026-03-06 02:24:10">2026-03-06</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.992Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/">流行库</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="tanstack-vue-store-完整指南"><a href="#tanstack-vue-store-完整指南" class="headerlink" title="@tanstack&#x2F;vue-store 完整指南"></a>@tanstack&#x2F;vue-store 完整指南</h1><blockquote>
+<p>框架无关的类型安全状态管理库，提供 Vue 适配器<br>当前版本：<strong>v0.9.1</strong> (Alpha 阶段)<br>最后更新：2026 年 3 月</p>
+</blockquote>
+<hr>
+<h2 id="📑-目录"><a href="#📑-目录" class="headerlink" title="📑 目录"></a>📑 目录</h2><ul>
+<li><a href="#%E7%AE%80%E4%BB%8B">简介</a></li>
+<li><a href="#%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7">核心特性</a></li>
+<li><a href="#%E5%AE%89%E8%A3%85">安装</a></li>
+<li><a href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B">快速开始</a></li>
+<li><a href="#%E6%A0%B8%E5%BF%83-api">核心 API</a><ul>
+<li><a href="#createstore">createStore</a></li>
+<li><a href="#usestore">useStore</a></li>
+<li><a href="#shallow">shallow</a></li>
+</ul>
+</li>
+<li><a href="#%E9%AB%98%E7%BA%A7%E7%94%A8%E6%B3%95">高级用法</a><ul>
+<li><a href="#%E6%B4%BE%E7%94%9F%E7%8A%B6%E6%80%81">派生状态</a></li>
+<li>[原子（Atoms）](#原子 atoms)</li>
+<li><a href="#%E6%89%B9%E9%87%8F%E6%9B%B4%E6%96%B0">批量更新</a></li>
+</ul>
+</li>
+<li><a href="#%E5%AE%9E%E6%88%98%E7%A4%BA%E4%BE%8B">实战示例</a></li>
+<li><a href="#%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5">最佳实践</a></li>
+<li><a href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98">常见问题</a></li>
+<li><a href="#%E4%B8%8E%E5%85%B6%E4%BB%96%E5%BA%93%E5%AF%B9%E6%AF%94">与其他库对比</a></li>
+</ul>
+<hr>
+<h2 id="简介"><a href="#简介" class="headerlink" title="简介"></a>简介</h2><p><strong>TanStack Store</strong> 是一个框架无关（Framework Agnostic）的数据状态管理库，为 React、Solid、Vue、Angular 和 Svelte 等主流框架提供专用适配器。</p>
+<p><code>@tanstack/vue-store</code> 是 TanStack Store 的 Vue 适配器，它：</p>
+<ul>
+<li>提供与 Vue 响应式系统的深度集成</li>
+<li>支持 Vue 2.7+ 和 Vue 3.x（通过 vue-demi）</li>
+<li>完全使用 TypeScript 编写，提供完整的类型推断</li>
+<li>支持细粒度的响应式更新，避免不必要的组件重渲染</li>
+</ul>
+<blockquote>
+<p>💡 <strong>主要用途</strong>：TanStack Store 主要用于 TanStack 系列库（如 TanStack Router、TanStack Form）的内部状态管理，但也可以作为独立的状态管理库使用。</p>
+</blockquote>
+<hr>
+<h2 id="核心特性"><a href="#核心特性" class="headerlink" title="核心特性"></a>核心特性</h2><h3 id="✨-特性概览"><a href="#✨-特性概览" class="headerlink" title="✨ 特性概览"></a>✨ 特性概览</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>框架无关</strong></td>
+<td>核心逻辑与框架解耦，支持多框架</td>
+</tr>
+<tr>
+<td><strong>类型安全</strong></td>
+<td>完整的 TypeScript 类型推断，无需任何类型断言</td>
+</tr>
+<tr>
+<td><strong>细粒度更新</strong></td>
+<td>只有被选择的子状态变化时才触发组件更新</td>
+</tr>
+<tr>
+<td><strong>零配置</strong></td>
+<td>开箱即用，无需复杂的配置</td>
+</tr>
+<tr>
+<td><strong>轻量级</strong></td>
+<td>核心库体积极小，无额外依赖负担</td>
+</tr>
+<tr>
+<td><strong>开发者工具</strong></td>
+<td>支持调试和时间旅行（开发中）</td>
+</tr>
+</tbody></table>
+<h3 id="🎯-适用场景"><a href="#🎯-适用场景" class="headerlink" title="🎯 适用场景"></a>🎯 适用场景</h3><p>✅ <strong>推荐使用</strong>：</p>
+<ul>
+<li>TanStack 生态项目（Router、Form 等）</li>
+<li>需要细粒度状态更新的应用</li>
+<li>TypeScript 项目</li>
+<li>需要跨框架共享状态逻辑</li>
+</ul>
+<p>❌ <strong>不推荐</strong>：</p>
+<ul>
+<li>简单的表单状态（建议使用本地状态）</li>
+<li>需要持久化的全局状态（考虑 Pinia + persist）</li>
+<li>Vue 2.5 以下版本</li>
+</ul>
+<hr>
+<h2 id="安装"><a href="#安装" class="headerlink" title="安装"></a>安装</h2><h3 id="NPM"><a href="#NPM" class="headerlink" title="NPM"></a>NPM</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install @tanstack/vue-store</span><br></pre></td></tr></table></figure>
+
+<h3 id="PNPM"><a href="#PNPM" class="headerlink" title="PNPM"></a>PNPM</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pnpm add @tanstack/vue-store</span><br></pre></td></tr></table></figure>
+
+<h3 id="Yarn"><a href="#Yarn" class="headerlink" title="Yarn"></a>Yarn</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">yarn add @tanstack/vue-store</span><br></pre></td></tr></table></figure>
+
+<h3 id="环境要求"><a href="#环境要求" class="headerlink" title="环境要求"></a>环境要求</h3><ul>
+<li><strong>Vue</strong>: ^2.5.0 || ^3.0.0</li>
+<li><strong>@vue&#x2F;composition-api</strong>: ^1.2.1 (Vue 2.5-2.6 必需)</li>
+<li><strong>TypeScript</strong>: 推荐 4.9+</li>
+</ul>
+<hr>
+<h2 id="快速开始"><a href="#快速开始" class="headerlink" title="快速开始"></a>快速开始</h2><h3 id="1-创建-Store"><a href="#1-创建-Store" class="headerlink" title="1. 创建 Store"></a>1. 创建 Store</h3><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// store.ts</span></span><br><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 定义初始状态</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> store = <span class="title function_">createStore</span>(&#123;</span><br><span class="line">  <span class="attr">count</span>: <span class="number">0</span>,</span><br><span class="line">  <span class="attr">name</span>: <span class="string">&#x27;TanStack Vue Store&#x27;</span>,</span><br><span class="line">  <span class="attr">items</span>: [] <span class="keyword">as</span> <span class="built_in">string</span>[],</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-在组件中使用"><a href="#2-在组件中使用" class="headerlink" title="2. 在组件中使用"></a>2. 在组件中使用</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">&lt;!-- Counter.vue --&gt;</span><br><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">import &#123; useStore &#125; from &#x27;@tanstack/vue-store&#x27;;</span><br><span class="line">import &#123; store &#125; from &#x27;./store&#x27;;</span><br><span class="line"></span><br><span class="line">// 选择需要的子状态</span><br><span class="line">const count = useStore(store, (state) =&gt; state.count);</span><br><span class="line">const name = useStore(store, (state) =&gt; state.name);</span><br><span class="line"></span><br><span class="line">// 更新状态</span><br><span class="line">function increment() &#123;</span><br><span class="line">  store.setState((prev) =&gt; (&#123;</span><br><span class="line">    ...prev,</span><br><span class="line">    count: prev.count + 1,</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div&gt;</span><br><span class="line">    &lt;h1&gt;&#123;&#123; name &#125;&#125;&lt;/h1&gt;</span><br><span class="line">    &lt;p&gt;Count: &#123;&#123; count &#125;&#125;&lt;/p&gt;</span><br><span class="line">    &lt;button @click=&quot;increment&quot;&gt;+1&lt;/button&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-外部更新状态"><a href="#3-外部更新状态" class="headerlink" title="3. 外部更新状态"></a>3. 外部更新状态</h3><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// actions.ts</span></span><br><span class="line"><span class="keyword">import</span> &#123; store &#125; <span class="keyword">from</span> <span class="string">&#x27;./store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">addItem</span>(<span class="params">item: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    <span class="attr">items</span>: [...state.<span class="property">items</span>, item],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">clearItems</span>(<span class="params"></span>) &#123;</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    <span class="attr">items</span>: [],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="核心-API"><a href="#核心-API" class="headerlink" title="核心 API"></a>核心 API</h2><h3 id="createStore"><a href="#createStore" class="headerlink" title="createStore"></a>createStore</h3><p>创建状态管理 Store 的核心函数。</p>
+<h4 id="语法"><a href="#语法" class="headerlink" title="语法"></a>语法</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方式 1：传入初始值</span></span><br><span class="line"><span class="keyword">function</span> createStore&lt;T&gt;(<span class="attr">initialValue</span>: T): <span class="title class_">Store</span>&lt;T&gt;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 2：传入 getter 函数（派生状态）</span></span><br><span class="line"><span class="keyword">function</span> createStore&lt;T&gt;(<span class="attr">getValue</span>: <span class="function">(<span class="params">prev?: T</span>) =&gt;</span> T): <span class="title class_">ReadonlyStore</span>&lt;T&gt;;</span><br></pre></td></tr></table></figure>
+
+<h4 id="参数"><a href="#参数" class="headerlink" title="参数"></a>参数</h4><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>initialValue</code></td>
+<td><code>T</code></td>
+<td>初始状态值</td>
+</tr>
+<tr>
+<td><code>getValue</code></td>
+<td><code>(prev?: T) =&gt; T</code></td>
+<td>getter 函数，用于创建派生状态</td>
+</tr>
+</tbody></table>
+<h4 id="返回值"><a href="#返回值" class="headerlink" title="返回值"></a>返回值</h4><table>
+<thead>
+<tr>
+<th>返回值</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Store</code></td>
+<td><code>Store&lt;T&gt;</code></td>
+<td>可写的 Store 实例</td>
+</tr>
+<tr>
+<td><code>ReadonlyStore</code></td>
+<td><code>ReadonlyStore&lt;T&gt;</code></td>
+<td>只读的 Store 实例</td>
+</tr>
+</tbody></table>
+<h4 id="Store-实例方法"><a href="#Store-实例方法" class="headerlink" title="Store 实例方法"></a>Store 实例方法</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">Store</span>&lt;T&gt; &#123;</span><br><span class="line">  <span class="comment">// 获取当前状态</span></span><br><span class="line">  <span class="keyword">get</span> <span class="title function_">state</span>(): T;</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 设置新状态</span></span><br><span class="line">  <span class="title function_">setState</span>(<span class="attr">updater</span>: <span class="function">(<span class="params">prev: T</span>) =&gt;</span> T): <span class="built_in">void</span>;</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 订阅状态变化</span></span><br><span class="line">  <span class="title function_">subscribe</span>(<span class="attr">callback</span>: <span class="function">() =&gt;</span> <span class="built_in">void</span>): <span class="function">() =&gt;</span> <span class="built_in">void</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="使用示例"><a href="#使用示例" class="headerlink" title="使用示例"></a>使用示例</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 基础 Store</span></span><br><span class="line"><span class="keyword">const</span> countStore = <span class="title function_">createStore</span>(&#123; <span class="attr">count</span>: <span class="number">0</span> &#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 更新状态</span></span><br><span class="line">countStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123;</span><br><span class="line">  <span class="attr">count</span>: prev.<span class="property">count</span> + <span class="number">1</span>,</span><br><span class="line">&#125;));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 订阅变化</span></span><br><span class="line"><span class="keyword">const</span> unsubscribe = countStore.<span class="title function_">subscribe</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;状态已更新:&#x27;</span>, countStore.<span class="property">state</span>);</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 取消订阅</span></span><br><span class="line"><span class="title function_">unsubscribe</span>();</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="useStore"><a href="#useStore" class="headerlink" title="useStore"></a>useStore</h3><p>Vue Composable 函数，用于在组件中响应式地读取 Store 状态。</p>
+<h4 id="语法-1"><a href="#语法-1" class="headerlink" title="语法"></a>语法</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> useStore&lt;<span class="title class_">TState</span>, <span class="title class_">TSelected</span>&gt;(</span><br><span class="line">  <span class="attr">store</span>: <span class="title class_">Atom</span>&lt;<span class="title class_">TState</span>&gt; | <span class="title class_">ReadonlyAtom</span>&lt;<span class="title class_">TState</span>&gt;,</span><br><span class="line">  <span class="attr">selector</span>: <span class="function">(<span class="params">state: TState</span>) =&gt;</span> <span class="title class_">TSelected</span>,</span><br><span class="line">  options?: <span class="title class_">UseStoreOptions</span>&lt;<span class="title class_">TSelected</span>&gt;</span><br><span class="line">): <span class="title class_">Readonly</span>&lt;<span class="title class_">Ref</span>&lt;<span class="title class_">TSelected</span>&gt;&gt;;</span><br></pre></td></tr></table></figure>
+
+<h4 id="参数-1"><a href="#参数-1" class="headerlink" title="参数"></a>参数</h4><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>store</code></td>
+<td><code>Atom&lt;TState&gt; | ReadonlyAtom&lt;TState&gt;</code></td>
+<td>-</td>
+<td>Store 实例</td>
+</tr>
+<tr>
+<td><code>selector</code></td>
+<td><code>(state: TState) =&gt; TSelected</code></td>
+<td>-</td>
+<td>选择器函数，返回需要的子状态</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>UseStoreOptions&lt;TSelected&gt;</code></td>
+<td><code>&#123;&#125;</code></td>
+<td>可选配置</td>
+</tr>
+</tbody></table>
+<h4 id="返回值-1"><a href="#返回值-1" class="headerlink" title="返回值"></a>返回值</h4><p><code>Readonly&lt;Ref&lt;TSelected&gt;&gt;</code> - 只读的响应式引用</p>
+<h4 id="关键特性"><a href="#关键特性" class="headerlink" title="关键特性"></a>关键特性</h4><p><strong>细粒度更新</strong>：只有当 selector 返回的值发生变化时，组件才会重新渲染。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">import &#123; useStore &#125; from &#x27;@tanstack/vue-store&#x27;;</span><br><span class="line">import &#123; store &#125; from &#x27;./store&#x27;;</span><br><span class="line"></span><br><span class="line">// 只订阅 count 字段</span><br><span class="line">const count = useStore(store, (state) =&gt; state.count);</span><br><span class="line"></span><br><span class="line">// 只订阅 name 字段</span><br><span class="line">const name = useStore(store, (state) =&gt; state.name);</span><br><span class="line"></span><br><span class="line">// 当 state.items 变化时，这个组件不会重新渲染</span><br><span class="line">// 只有 state.count 变化时才会触发更新</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<h4 id="选项"><a href="#选项" class="headerlink" title="选项"></a>选项</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">UseStoreOptions</span>&lt;<span class="title class_">TSelected</span>&gt; &#123;</span><br><span class="line">  <span class="comment">// 深度比较（默认 false）</span></span><br><span class="line">  deep?: <span class="built_in">boolean</span>;</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 自定义相等性检查</span></span><br><span class="line">  equalityFn?: <span class="function">(<span class="params">a: TSelected, b: TSelected</span>) =&gt;</span> <span class="built_in">boolean</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="shallow"><a href="#shallow" class="headerlink" title="shallow"></a>shallow</h3><p>浅比较工具函数，用于判断两个对象是否相等。</p>
+<h4 id="语法-2"><a href="#语法-2" class="headerlink" title="语法"></a>语法</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> shallow&lt;T&gt;(<span class="attr">objA</span>: T, <span class="attr">objB</span>: T): <span class="built_in">boolean</span>;</span><br></pre></td></tr></table></figure>
+
+<h4 id="用途"><a href="#用途" class="headerlink" title="用途"></a>用途</h4><p>主要用于性能优化，避免不必要的深度比较。</p>
+<hr>
+<h2 id="高级用法"><a href="#高级用法" class="headerlink" title="高级用法"></a>高级用法</h2><h3 id="派生状态"><a href="#派生状态" class="headerlink" title="派生状态"></a>派生状态</h3><p>派生状态是基于其他 Store 计算得到的状态，类似于 Vue 的 computed。</p>
+<h4 id="基础示例"><a href="#基础示例" class="headerlink" title="基础示例"></a>基础示例</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 基础 Store</span></span><br><span class="line"><span class="keyword">const</span> countStore = <span class="title function_">createStore</span>(&#123; <span class="attr">count</span>: <span class="number">0</span> &#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 派生 Store（双倍计数）</span></span><br><span class="line"><span class="keyword">const</span> doubleStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> countStore.<span class="property">state</span>.<span class="property">count</span> * <span class="number">2</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(doubleStore.<span class="property">state</span>); <span class="comment">// 0</span></span><br><span class="line"></span><br><span class="line">countStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; <span class="attr">count</span>: prev.<span class="property">count</span> + <span class="number">1</span> &#125;));</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(doubleStore.<span class="property">state</span>); <span class="comment">// 2（自动更新）</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="多-Store-派生"><a href="#多-Store-派生" class="headerlink" title="多 Store 派生"></a>多 Store 派生</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> priceStore = <span class="title function_">createStore</span>(&#123; <span class="attr">price</span>: <span class="number">100</span> &#125;);</span><br><span class="line"><span class="keyword">const</span> quantityStore = <span class="title function_">createStore</span>(&#123; <span class="attr">quantity</span>: <span class="number">5</span> &#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 总价 = 单价 × 数量</span></span><br><span class="line"><span class="keyword">const</span> totalStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> priceStore.<span class="property">state</span>.<span class="property">price</span> * quantityStore.<span class="property">state</span>.<span class="property">quantity</span>;</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(totalStore.<span class="property">state</span>); <span class="comment">// 500</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="复杂派生逻辑"><a href="#复杂派生逻辑" class="headerlink" title="复杂派生逻辑"></a>复杂派生逻辑</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">Todo</span> &#123;</span><br><span class="line">  <span class="attr">id</span>: <span class="built_in">number</span>;</span><br><span class="line">  <span class="attr">text</span>: <span class="built_in">string</span>;</span><br><span class="line">  <span class="attr">completed</span>: <span class="built_in">boolean</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> todosStore = createStore&lt;<span class="title class_">Todo</span>[]&gt;([]);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 派生：未完成的待办事项</span></span><br><span class="line"><span class="keyword">const</span> pendingTodosStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> todosStore.<span class="property">state</span>.<span class="title function_">filter</span>(<span class="function"><span class="params">todo</span> =&gt;</span> !todo.<span class="property">completed</span>);</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 派生：待办事项统计</span></span><br><span class="line"><span class="keyword">const</span> statsStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">return</span> &#123;</span><br><span class="line">    <span class="attr">total</span>: todosStore.<span class="property">state</span>.<span class="property">length</span>,</span><br><span class="line">    <span class="attr">pending</span>: pendingTodosStore.<span class="property">state</span>.<span class="property">length</span>,</span><br><span class="line">    <span class="attr">completed</span>: todosStore.<span class="property">state</span>.<span class="property">length</span> - pendingTodosStore.<span class="property">state</span>.<span class="property">length</span>,</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="原子（Atoms）"><a href="#原子（Atoms）" class="headerlink" title="原子（Atoms）"></a>原子（Atoms）</h3><p>原子是 TanStack Store 的细粒度状态单元，类似于信号（Signals）。</p>
+<h4 id="createAtom"><a href="#createAtom" class="headerlink" title="createAtom"></a>createAtom</h4><p>创建可写的原子。</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createAtom &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 创建原子</span></span><br><span class="line"><span class="keyword">const</span> countAtom = <span class="title function_">createAtom</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 读取值</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(countAtom.<span class="title function_">get</span>()); <span class="comment">// 0</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 更新值</span></span><br><span class="line">countAtom.<span class="title function_">set</span>(<span class="number">10</span>);</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(countAtom.<span class="title function_">get</span>()); <span class="comment">// 10</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用 updater 函数</span></span><br><span class="line">countAtom.<span class="title function_">set</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> prev + <span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<h4 id="createAsyncAtom"><a href="#createAsyncAtom" class="headerlink" title="createAsyncAtom"></a>createAsyncAtom</h4><p>创建异步原子，用于处理异步数据。</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createAsyncAtom &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">UserData</span> &#123;</span><br><span class="line">  <span class="attr">name</span>: <span class="built_in">string</span>;</span><br><span class="line">  <span class="attr">email</span>: <span class="built_in">string</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 创建异步原子</span></span><br><span class="line"><span class="keyword">const</span> userAtom = createAsyncAtom&lt;<span class="title class_">UserData</span>&gt;(</span><br><span class="line">  <span class="string">&#x27;user&#x27;</span>,</span><br><span class="line">  <span class="keyword">async</span> () =&gt; &#123;</span><br><span class="line">    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="title function_">fetch</span>(<span class="string">&#x27;/api/user&#x27;</span>);</span><br><span class="line">    <span class="keyword">return</span> response.<span class="title function_">json</span>();</span><br><span class="line">  &#125;</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 访问状态</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(userAtom.<span class="title function_">get</span>()); </span><br><span class="line"><span class="comment">// 返回：&#123; status: &#x27;pending&#x27; | &#x27;success&#x27; | &#x27;error&#x27;, data?: UserData, error?: Error &#125;</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="在-Vue-中使用原子"><a href="#在-Vue-中使用原子" class="headerlink" title="在 Vue 中使用原子"></a>在 Vue 中使用原子</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">import &#123; createAtom &#125; from &#x27;@tanstack/store&#x27;;</span><br><span class="line">import &#123; useStore &#125; from &#x27;@tanstack/vue-store&#x27;;</span><br><span class="line"></span><br><span class="line">// 创建原子</span><br><span class="line">const countAtom = createAtom(0);</span><br><span class="line"></span><br><span class="line">// 在组件中使用</span><br><span class="line">const count = useStore(countAtom, (state) =&gt; state);</span><br><span class="line"></span><br><span class="line">function increment() &#123;</span><br><span class="line">  countAtom.set((prev) =&gt; prev + 1);</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="批量更新"><a href="#批量更新" class="headerlink" title="批量更新"></a>批量更新</h3><p>使用 <code>batch</code> 函数合并多次状态更新，减少重渲染次数。</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; batch, createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> store = <span class="title function_">createStore</span>(&#123;</span><br><span class="line">  <span class="attr">count</span>: <span class="number">0</span>,</span><br><span class="line">  <span class="attr">name</span>: <span class="string">&#x27;test&#x27;</span>,</span><br><span class="line">  <span class="attr">items</span>: [] <span class="keyword">as</span> <span class="built_in">string</span>[],</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 批量更新</span></span><br><span class="line"><span class="title function_">batch</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, <span class="attr">count</span>: <span class="number">1</span> &#125;));</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, <span class="attr">name</span>: <span class="string">&#x27;updated&#x27;</span> &#125;));</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, <span class="attr">items</span>: [...prev.<span class="property">items</span>, <span class="string">&#x27;item1&#x27;</span>] &#125;));</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 只触发一次订阅通知</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="实战示例"><a href="#实战示例" class="headerlink" title="实战示例"></a>实战示例</h2><h3 id="示例-1：计数器（完整代码）"><a href="#示例-1：计数器（完整代码）" class="headerlink" title="示例 1：计数器（完整代码）"></a>示例 1：计数器（完整代码）</h3><h4 id="store-ts"><a href="#store-ts" class="headerlink" title="store.ts"></a>store.ts</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">interface</span> <span class="title class_">CounterState</span> &#123;</span><br><span class="line">  <span class="attr">count</span>: <span class="built_in">number</span>;</span><br><span class="line">  <span class="attr">step</span>: <span class="built_in">number</span>;</span><br><span class="line">  <span class="attr">history</span>: <span class="built_in">number</span>[];</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> counterStore = createStore&lt;<span class="title class_">CounterState</span>&gt;(&#123;</span><br><span class="line">  <span class="attr">count</span>: <span class="number">0</span>,</span><br><span class="line">  <span class="attr">step</span>: <span class="number">1</span>,</span><br><span class="line">  <span class="attr">history</span>: [],</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// Actions</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">increment</span>(<span class="params"></span>) &#123;</span><br><span class="line">  counterStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    <span class="attr">count</span>: state.<span class="property">count</span> + state.<span class="property">step</span>,</span><br><span class="line">    <span class="attr">history</span>: [...state.<span class="property">history</span>, state.<span class="property">count</span> + state.<span class="property">step</span>],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">decrement</span>(<span class="params"></span>) &#123;</span><br><span class="line">  counterStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    <span class="attr">count</span>: state.<span class="property">count</span> - state.<span class="property">step</span>,</span><br><span class="line">    <span class="attr">history</span>: [...state.<span class="property">history</span>, state.<span class="property">count</span> - state.<span class="property">step</span>],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">reset</span>(<span class="params"></span>) &#123;</span><br><span class="line">  counterStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    <span class="attr">count</span>: <span class="number">0</span>,</span><br><span class="line">    <span class="attr">history</span>: [],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">setStep</span>(<span class="params">step: <span class="built_in">number</span></span>) &#123;</span><br><span class="line">  counterStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    step,</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 派生状态</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> doubleCountStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> counterStore.<span class="property">state</span>.<span class="property">count</span> * <span class="number">2</span>);</span><br></pre></td></tr></table></figure>
+
+<h4 id="Counter-vue"><a href="#Counter-vue" class="headerlink" title="Counter.vue"></a>Counter.vue</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">import &#123; useStore &#125; from &#x27;@tanstack/vue-store&#x27;;</span><br><span class="line">import &#123;</span><br><span class="line">  counterStore,</span><br><span class="line">  doubleCountStore,</span><br><span class="line">  increment,</span><br><span class="line">  decrement,</span><br><span class="line">  reset,</span><br><span class="line">  setStep,</span><br><span class="line">&#125; from &#x27;./store&#x27;;</span><br><span class="line"></span><br><span class="line">// 选择需要的子状态</span><br><span class="line">const count = useStore(counterStore, (state) =&gt; state.count);</span><br><span class="line">const step = useStore(counterStore, (state) =&gt; state.step);</span><br><span class="line">const history = useStore(counterStore, (state) =&gt; state.history);</span><br><span class="line">const doubleCount = useStore(doubleCountStore, (state) =&gt; state);</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div class=&quot;counter&quot;&gt;</span><br><span class="line">    &lt;h1&gt;计数器&lt;/h1&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;div class=&quot;display&quot;&gt;</span><br><span class="line">      &lt;p&gt;当前计数：&lt;strong&gt;&#123;&#123; count &#125;&#125;&lt;/strong&gt;&lt;/p&gt;</span><br><span class="line">      &lt;p&gt;双倍计数：&lt;strong&gt;&#123;&#123; doubleCount &#125;&#125;&lt;/strong&gt;&lt;/p&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;div class=&quot;controls&quot;&gt;</span><br><span class="line">      &lt;button @click=&quot;decrement&quot;&gt;-&lt;/button&gt;</span><br><span class="line">      &lt;button @click=&quot;increment&quot;&gt;+&lt;/button&gt;</span><br><span class="line">      &lt;button @click=&quot;reset&quot;&gt;重置&lt;/button&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;div class=&quot;step-setting&quot;&gt;</span><br><span class="line">      &lt;label&gt;</span><br><span class="line">        步长：</span><br><span class="line">        &lt;input </span><br><span class="line">          v-model.number=&quot;step&quot; </span><br><span class="line">          type=&quot;number&quot; </span><br><span class="line">          @change=&quot;setStep(step)&quot;</span><br><span class="line">        /&gt;</span><br><span class="line">      &lt;/label&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;div class=&quot;history&quot; v-if=&quot;history.length &gt; 0&quot;&gt;</span><br><span class="line">      &lt;h3&gt;历史记录&lt;/h3&gt;</span><br><span class="line">      &lt;ul&gt;</span><br><span class="line">        &lt;li v-for=&quot;(value, index) in history&quot; :key=&quot;index&quot;&gt;</span><br><span class="line">          &#123;&#123; index + 1 &#125;&#125;. &#123;&#123; value &#125;&#125;</span><br><span class="line">        &lt;/li&gt;</span><br><span class="line">      &lt;/ul&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br><span class="line"></span><br><span class="line">&lt;style scoped&gt;</span><br><span class="line">.counter &#123;</span><br><span class="line">  max-width: 400px;</span><br><span class="line">  margin: 2rem auto;</span><br><span class="line">  padding: 2rem;</span><br><span class="line">  border: 1px solid #e0e0e0;</span><br><span class="line">  border-radius: 8px;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.display &#123;</span><br><span class="line">  text-align: center;</span><br><span class="line">  margin-bottom: 2rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.controls &#123;</span><br><span class="line">  display: flex;</span><br><span class="line">  gap: 1rem;</span><br><span class="line">  justify-content: center;</span><br><span class="line">  margin-bottom: 1.5rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">button &#123;</span><br><span class="line">  padding: 0.5rem 1rem;</span><br><span class="line">  font-size: 1.2rem;</span><br><span class="line">  cursor: pointer;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.step-setting &#123;</span><br><span class="line">  text-align: center;</span><br><span class="line">  margin-bottom: 1.5rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">input[type=&quot;number&quot;] &#123;</span><br><span class="line">  width: 60px;</span><br><span class="line">  padding: 0.25rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.history &#123;</span><br><span class="line">  border-top: 1px solid #e0e0e0;</span><br><span class="line">  padding-top: 1rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.history ul &#123;</span><br><span class="line">  list-style: none;</span><br><span class="line">  padding: 0;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.history li &#123;</span><br><span class="line">  padding: 0.25rem 0;</span><br><span class="line">&#125;</span><br><span class="line">&lt;/style&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="示例-2：待办事项管理"><a href="#示例-2：待办事项管理" class="headerlink" title="示例 2：待办事项管理"></a>示例 2：待办事项管理</h3><h4 id="store-ts-1"><a href="#store-ts-1" class="headerlink" title="store.ts"></a>store.ts</h4><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">interface</span> <span class="title class_">Todo</span> &#123;</span><br><span class="line">  <span class="attr">id</span>: <span class="built_in">number</span>;</span><br><span class="line">  <span class="attr">text</span>: <span class="built_in">string</span>;</span><br><span class="line">  <span class="attr">completed</span>: <span class="built_in">boolean</span>;</span><br><span class="line">  <span class="attr">createdAt</span>: <span class="built_in">number</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">interface</span> <span class="title class_">TodoState</span> &#123;</span><br><span class="line">  <span class="attr">todos</span>: <span class="title class_">Todo</span>[];</span><br><span class="line">  <span class="attr">filter</span>: <span class="string">&#x27;all&#x27;</span> | <span class="string">&#x27;active&#x27;</span> | <span class="string">&#x27;completed&#x27;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> todoStore = createStore&lt;<span class="title class_">TodoState</span>&gt;(&#123;</span><br><span class="line">  <span class="attr">todos</span>: [],</span><br><span class="line">  <span class="attr">filter</span>: <span class="string">&#x27;all&#x27;</span>,</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// Actions</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">addTodo</span>(<span class="params">text: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  todoStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    <span class="attr">todos</span>: [</span><br><span class="line">      ...state.<span class="property">todos</span>,</span><br><span class="line">      &#123;</span><br><span class="line">        <span class="attr">id</span>: <span class="title class_">Date</span>.<span class="title function_">now</span>(),</span><br><span class="line">        text,</span><br><span class="line">        <span class="attr">completed</span>: <span class="literal">false</span>,</span><br><span class="line">        <span class="attr">createdAt</span>: <span class="title class_">Date</span>.<span class="title function_">now</span>(),</span><br><span class="line">      &#125;,</span><br><span class="line">    ],</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">toggleTodo</span>(<span class="params">id: <span class="built_in">number</span></span>) &#123;</span><br><span class="line">  todoStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    <span class="attr">todos</span>: state.<span class="property">todos</span>.<span class="title function_">map</span>(<span class="function">(<span class="params">todo</span>) =&gt;</span></span><br><span class="line">      todo.<span class="property">id</span> === id ? &#123; ...todo, <span class="attr">completed</span>: !todo.<span class="property">completed</span> &#125; : todo</span><br><span class="line">    ),</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">deleteTodo</span>(<span class="params">id: <span class="built_in">number</span></span>) &#123;</span><br><span class="line">  todoStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    <span class="attr">todos</span>: state.<span class="property">todos</span>.<span class="title function_">filter</span>(<span class="function">(<span class="params">todo</span>) =&gt;</span> todo.<span class="property">id</span> !== id),</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">setFilter</span>(<span class="params">filter: <span class="string">&#x27;all&#x27;</span> | <span class="string">&#x27;active&#x27;</span> | <span class="string">&#x27;completed&#x27;</span></span>) &#123;</span><br><span class="line">  todoStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    ...state,</span><br><span class="line">    filter,</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">clearCompleted</span>(<span class="params"></span>) &#123;</span><br><span class="line">  todoStore.<span class="title function_">setState</span>(<span class="function">(<span class="params">state</span>) =&gt;</span> (&#123;</span><br><span class="line">    <span class="attr">todos</span>: state.<span class="property">todos</span>.<span class="title function_">filter</span>(<span class="function">(<span class="params">todo</span>) =&gt;</span> !todo.<span class="property">completed</span>),</span><br><span class="line">  &#125;));</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 派生状态</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> filteredTodosStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">const</span> &#123; todos, filter &#125; = todoStore.<span class="property">state</span>;</span><br><span class="line">  </span><br><span class="line">  <span class="keyword">switch</span> (filter) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&#x27;active&#x27;</span>:</span><br><span class="line">      <span class="keyword">return</span> todos.<span class="title function_">filter</span>(<span class="function">(<span class="params">todo</span>) =&gt;</span> !todo.<span class="property">completed</span>);</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&#x27;completed&#x27;</span>:</span><br><span class="line">      <span class="keyword">return</span> todos.<span class="title function_">filter</span>(<span class="function">(<span class="params">todo</span>) =&gt;</span> todo.<span class="property">completed</span>);</span><br><span class="line">    <span class="attr">default</span>:</span><br><span class="line">      <span class="keyword">return</span> todos;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> statsStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">const</span> todos = todoStore.<span class="property">state</span>.<span class="property">todos</span>;</span><br><span class="line">  <span class="keyword">return</span> &#123;</span><br><span class="line">    <span class="attr">total</span>: todos.<span class="property">length</span>,</span><br><span class="line">    <span class="attr">active</span>: todos.<span class="title function_">filter</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> !t.<span class="property">completed</span>).<span class="property">length</span>,</span><br><span class="line">    <span class="attr">completed</span>: todos.<span class="title function_">filter</span>(<span class="function">(<span class="params">t</span>) =&gt;</span> t.<span class="property">completed</span>).<span class="property">length</span>,</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<h4 id="TodoApp-vue"><a href="#TodoApp-vue" class="headerlink" title="TodoApp.vue"></a>TodoApp.vue</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br></pre></td><td class="code"><pre><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">import &#123; ref &#125; from &#x27;vue&#x27;;</span><br><span class="line">import &#123; useStore &#125; from &#x27;@tanstack/vue-store&#x27;;</span><br><span class="line">import &#123;</span><br><span class="line">  todoStore,</span><br><span class="line">  filteredTodosStore,</span><br><span class="line">  statsStore,</span><br><span class="line">  addTodo,</span><br><span class="line">  toggleTodo,</span><br><span class="line">  deleteTodo,</span><br><span class="line">  setFilter,</span><br><span class="line">  clearCompleted,</span><br><span class="line">&#125; from &#x27;./store&#x27;;</span><br><span class="line"></span><br><span class="line">const newTodoText = ref(&#x27;&#x27;);</span><br><span class="line"></span><br><span class="line">// 使用派生状态</span><br><span class="line">const filteredTodos = useStore(filteredTodosStore, (state) =&gt; state);</span><br><span class="line">const stats = useStore(statsStore, (state) =&gt; state);</span><br><span class="line">const filter = useStore(todoStore, (state) =&gt; state.filter);</span><br><span class="line"></span><br><span class="line">function handleAddTodo() &#123;</span><br><span class="line">  if (newTodoText.value.trim()) &#123;</span><br><span class="line">    addTodo(newTodoText.value.trim());</span><br><span class="line">    newTodoText.value = &#x27;&#x27;;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">function formatDate(timestamp: number) &#123;</span><br><span class="line">  return new Date(timestamp).toLocaleString(&#x27;zh-CN&#x27;);</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br><span class="line"></span><br><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;div class=&quot;todo-app&quot;&gt;</span><br><span class="line">    &lt;h1&gt;待办事项&lt;/h1&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;!-- 统计信息 --&gt;</span><br><span class="line">    &lt;div class=&quot;stats&quot;&gt;</span><br><span class="line">      &lt;span&gt;总计：&#123;&#123; stats.total &#125;&#125;&lt;/span&gt;</span><br><span class="line">      &lt;span&gt;未完成：&#123;&#123; stats.active &#125;&#125;&lt;/span&gt;</span><br><span class="line">      &lt;span&gt;已完成：&#123;&#123; stats.completed &#125;&#125;&lt;/span&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;!-- 添加新待办 --&gt;</span><br><span class="line">    &lt;form @submit.prevent=&quot;handleAddTodo&quot; class=&quot;add-form&quot;&gt;</span><br><span class="line">      &lt;input</span><br><span class="line">        v-model=&quot;newTodoText&quot;</span><br><span class="line">        type=&quot;text&quot;</span><br><span class="line">        placeholder=&quot;添加新待办...&quot;</span><br><span class="line">        class=&quot;todo-input&quot;</span><br><span class="line">      /&gt;</span><br><span class="line">      &lt;button type=&quot;submit&quot;&gt;添加&lt;/button&gt;</span><br><span class="line">    &lt;/form&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;!-- 过滤器 --&gt;</span><br><span class="line">    &lt;div class=&quot;filters&quot;&gt;</span><br><span class="line">      &lt;button</span><br><span class="line">        :class=&quot;&#123; active: filter === &#x27;all&#x27; &#125;&quot;</span><br><span class="line">        @click=&quot;setFilter(&#x27;all&#x27;)&quot;</span><br><span class="line">      &gt;</span><br><span class="line">        全部</span><br><span class="line">      &lt;/button&gt;</span><br><span class="line">      &lt;button</span><br><span class="line">        :class=&quot;&#123; active: filter === &#x27;active&#x27; &#125;&quot;</span><br><span class="line">        @click=&quot;setFilter(&#x27;active&#x27;)&quot;</span><br><span class="line">      &gt;</span><br><span class="line">        未完成</span><br><span class="line">      &lt;/button&gt;</span><br><span class="line">      &lt;button</span><br><span class="line">        :class=&quot;&#123; active: filter === &#x27;completed&#x27; &#125;&quot;</span><br><span class="line">        @click=&quot;setFilter(&#x27;completed&#x27;)&quot;</span><br><span class="line">      &gt;</span><br><span class="line">        已完成</span><br><span class="line">      &lt;/button&gt;</span><br><span class="line">      &lt;button @click=&quot;clearCompleted&quot; class=&quot;clear-btn&quot;&gt;</span><br><span class="line">        清除已完成</span><br><span class="line">      &lt;/button&gt;</span><br><span class="line">    &lt;/div&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;!-- 待办列表 --&gt;</span><br><span class="line">    &lt;ul class=&quot;todo-list&quot;&gt;</span><br><span class="line">      &lt;li</span><br><span class="line">        v-for=&quot;todo in filteredTodos&quot;</span><br><span class="line">        :key=&quot;todo.id&quot;</span><br><span class="line">        :class=&quot;&#123; completed: todo.completed &#125;&quot;</span><br><span class="line">        class=&quot;todo-item&quot;</span><br><span class="line">      &gt;</span><br><span class="line">        &lt;input</span><br><span class="line">          type=&quot;checkbox&quot;</span><br><span class="line">          :checked=&quot;todo.completed&quot;</span><br><span class="line">          @change=&quot;toggleTodo(todo.id)&quot;</span><br><span class="line">        /&gt;</span><br><span class="line">        &lt;span class=&quot;todo-text&quot;&gt;&#123;&#123; todo.text &#125;&#125;&lt;/span&gt;</span><br><span class="line">        &lt;span class=&quot;todo-date&quot;&gt;&#123;&#123; formatDate(todo.createdAt) &#125;&#125;&lt;/span&gt;</span><br><span class="line">        &lt;button @click=&quot;deleteTodo(todo.id)&quot; class=&quot;delete-btn&quot;&gt;删除&lt;/button&gt;</span><br><span class="line">      &lt;/li&gt;</span><br><span class="line">    &lt;/ul&gt;</span><br><span class="line">    </span><br><span class="line">    &lt;p v-if=&quot;filteredTodos.length === 0&quot; class=&quot;empty-message&quot;&gt;</span><br><span class="line">      暂无待办事项</span><br><span class="line">    &lt;/p&gt;</span><br><span class="line">  &lt;/div&gt;</span><br><span class="line">&lt;/template&gt;</span><br><span class="line"></span><br><span class="line">&lt;style scoped&gt;</span><br><span class="line">.todo-app &#123;</span><br><span class="line">  max-width: 600px;</span><br><span class="line">  margin: 2rem auto;</span><br><span class="line">  padding: 2rem;</span><br><span class="line">  border: 1px solid #e0e0e0;</span><br><span class="line">  border-radius: 8px;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.stats &#123;</span><br><span class="line">  display: flex;</span><br><span class="line">  justify-content: space-around;</span><br><span class="line">  padding: 1rem;</span><br><span class="line">  background: #f5f5f5;</span><br><span class="line">  border-radius: 4px;</span><br><span class="line">  margin-bottom: 1.5rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.add-form &#123;</span><br><span class="line">  display: flex;</span><br><span class="line">  gap: 0.5rem;</span><br><span class="line">  margin-bottom: 1.5rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-input &#123;</span><br><span class="line">  flex: 1;</span><br><span class="line">  padding: 0.5rem;</span><br><span class="line">  border: 1px solid #ddd;</span><br><span class="line">  border-radius: 4px;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.filters &#123;</span><br><span class="line">  display: flex;</span><br><span class="line">  gap: 0.5rem;</span><br><span class="line">  margin-bottom: 1rem;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.filters button &#123;</span><br><span class="line">  padding: 0.25rem 0.75rem;</span><br><span class="line">  border: 1px solid #ddd;</span><br><span class="line">  background: white;</span><br><span class="line">  border-radius: 4px;</span><br><span class="line">  cursor: pointer;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.filters button.active &#123;</span><br><span class="line">  background: #42b983;</span><br><span class="line">  color: white;</span><br><span class="line">  border-color: #42b983;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.clear-btn &#123;</span><br><span class="line">  margin-left: auto;</span><br><span class="line">  color: #ff4444;</span><br><span class="line">  border-color: #ff4444;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-list &#123;</span><br><span class="line">  list-style: none;</span><br><span class="line">  padding: 0;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-item &#123;</span><br><span class="line">  display: flex;</span><br><span class="line">  align-items: center;</span><br><span class="line">  gap: 0.5rem;</span><br><span class="line">  padding: 0.75rem;</span><br><span class="line">  border-bottom: 1px solid #eee;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-item.completed .todo-text &#123;</span><br><span class="line">  text-decoration: line-through;</span><br><span class="line">  color: #999;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-text &#123;</span><br><span class="line">  flex: 1;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.todo-date &#123;</span><br><span class="line">  font-size: 0.8rem;</span><br><span class="line">  color: #999;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.delete-btn &#123;</span><br><span class="line">  padding: 0.25rem 0.5rem;</span><br><span class="line">  background: #ff4444;</span><br><span class="line">  color: white;</span><br><span class="line">  border: none;</span><br><span class="line">  border-radius: 4px;</span><br><span class="line">  cursor: pointer;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">.empty-message &#123;</span><br><span class="line">  text-align: center;</span><br><span class="line">  color: #999;</span><br><span class="line">  padding: 2rem;</span><br><span class="line">&#125;</span><br><span class="line">&lt;/style&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="最佳实践"><a href="#最佳实践" class="headerlink" title="最佳实践"></a>最佳实践</h2><h3 id="1-使用选择器优化性能"><a href="#1-使用选择器优化性能" class="headerlink" title="1. 使用选择器优化性能"></a>1. 使用选择器优化性能</h3><p><strong>✅ 推荐</strong>：使用选择器只订阅需要的子状态</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 好的做法 - 只订阅 count</span></span><br><span class="line"><span class="keyword">const</span> count = <span class="title function_">useStore</span>(store, <span class="function">(<span class="params">state</span>) =&gt;</span> state.<span class="property">count</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不推荐 - 订阅整个 state</span></span><br><span class="line"><span class="keyword">const</span> state = <span class="title function_">useStore</span>(store, <span class="function">(<span class="params">state</span>) =&gt;</span> state);</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-派生状态代替手动计算"><a href="#2-派生状态代替手动计算" class="headerlink" title="2. 派生状态代替手动计算"></a>2. 派生状态代替手动计算</h3><p><strong>✅ 推荐</strong>：使用派生 Store</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> doubleStore = <span class="title function_">createStore</span>(<span class="function">() =&gt;</span> countStore.<span class="property">state</span>.<span class="property">count</span> * <span class="number">2</span>);</span><br><span class="line"><span class="keyword">const</span> doubleCount = <span class="title function_">useStore</span>(doubleStore, <span class="function">(<span class="params">state</span>) =&gt;</span> state);</span><br></pre></td></tr></table></figure>
+
+<p><strong>❌ 不推荐</strong>：在组件中计算</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> state = <span class="title function_">useStore</span>(countStore, <span class="function">(<span class="params">state</span>) =&gt;</span> state);</span><br><span class="line"><span class="keyword">const</span> doubleCount = <span class="title function_">computed</span>(<span class="function">() =&gt;</span> state.<span class="property">value</span>.<span class="property">count</span> * <span class="number">2</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-将-Actions-放在-Store-外部"><a href="#3-将-Actions-放在-Store-外部" class="headerlink" title="3. 将 Actions 放在 Store 外部"></a>3. 将 Actions 放在 Store 外部</h3><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// store.ts</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> store = <span class="title function_">createStore</span>(&#123; <span class="attr">count</span>: <span class="number">0</span> &#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// actions.ts</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">increment</span>(<span class="params"></span>) &#123;</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; <span class="attr">count</span>: prev.<span class="property">count</span> + <span class="number">1</span> &#125;));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-使用批量更新"><a href="#4-使用批量更新" class="headerlink" title="4. 使用批量更新"></a>4. 使用批量更新</h3><p>当需要同时更新多个状态时：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">batch</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  store1.<span class="title function_">setState</span>(...);</span><br><span class="line">  store2.<span class="title function_">setState</span>(...);</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-TypeScript-类型推断"><a href="#5-TypeScript-类型推断" class="headerlink" title="5. TypeScript 类型推断"></a>5. TypeScript 类型推断</h3><figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 明确定义状态类型</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">AppState</span> &#123;</span><br><span class="line">  <span class="attr">user</span>: &#123; <span class="attr">name</span>: <span class="built_in">string</span>; <span class="attr">email</span>: <span class="built_in">string</span> &#125; | <span class="literal">null</span>;</span><br><span class="line">  <span class="attr">count</span>: <span class="built_in">number</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> store = createStore&lt;<span class="title class_">AppState</span>&gt;(&#123;</span><br><span class="line">  <span class="attr">user</span>: <span class="literal">null</span>,</span><br><span class="line">  <span class="attr">count</span>: <span class="number">0</span>,</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><h3 id="Q1-与-Pinia-相比有什么优势？"><a href="#Q1-与-Pinia-相比有什么优势？" class="headerlink" title="Q1: 与 Pinia 相比有什么优势？"></a>Q1: 与 Pinia 相比有什么优势？</h3><p><strong>A</strong>: </p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>TanStack Store</th>
+<th>Pinia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>粒度</td>
+<td>细粒度更新</td>
+<td>组件级更新</td>
+</tr>
+<tr>
+<td>类型推断</td>
+<td>完整推断</td>
+<td>需要配置</td>
+</tr>
+<tr>
+<td>框架支持</td>
+<td>多框架</td>
+<td>仅 Vue</td>
+</tr>
+<tr>
+<td>学习曲线</td>
+<td>低</td>
+<td>中</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>新兴</td>
+<td>成熟</td>
+</tr>
+</tbody></table>
+<p>TanStack Store 更适合：</p>
+<ul>
+<li>需要细粒度更新的大型应用</li>
+<li>TypeScript 重度用户</li>
+<li>跨框架项目</li>
+</ul>
+<h3 id="Q2-如何处理持久化？"><a href="#Q2-如何处理持久化？" class="headerlink" title="Q2: 如何处理持久化？"></a>Q2: 如何处理持久化？</h3><p><strong>A</strong>: TanStack Store 本身不提供持久化，可以结合 localStorage：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; createStore &#125; <span class="keyword">from</span> <span class="string">&#x27;@tanstack/vue-store&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">loadState</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">const</span> saved = <span class="variable language_">localStorage</span>.<span class="title function_">getItem</span>(<span class="string">&#x27;app-state&#x27;</span>);</span><br><span class="line">  <span class="keyword">return</span> saved ? <span class="title class_">JSON</span>.<span class="title function_">parse</span>(saved) : &#123; <span class="attr">count</span>: <span class="number">0</span> &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> store = <span class="title function_">createStore</span>(<span class="title function_">loadState</span>());</span><br><span class="line"></span><br><span class="line">store.<span class="title function_">subscribe</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="variable language_">localStorage</span>.<span class="title function_">setItem</span>(<span class="string">&#x27;app-state&#x27;</span>, <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(store.<span class="property">state</span>));</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q3-能否与-Vue-Devtools-集成？"><a href="#Q3-能否与-Vue-Devtools-集成？" class="headerlink" title="Q3: 能否与 Vue Devtools 集成？"></a>Q3: 能否与 Vue Devtools 集成？</h3><p><strong>A</strong>: 目前 TanStack Store 正在开发自己的开发者工具，暂不支持 Vue Devtools。</p>
+<h3 id="Q4-如何处理异步操作？"><a href="#Q4-如何处理异步操作？" class="headerlink" title="Q4: 如何处理异步操作？"></a>Q4: 如何处理异步操作？</h3><p><strong>A</strong>: 使用 <code>createAsyncAtom</code> 或在 Actions 中处理：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">fetchUser</span>(<span class="params">userId: <span class="built_in">string</span></span>) &#123;</span><br><span class="line">  store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, <span class="attr">loading</span>: <span class="literal">true</span> &#125;));</span><br><span class="line">  </span><br><span class="line">  <span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="keyword">const</span> user = <span class="keyword">await</span> api.<span class="title function_">getUser</span>(userId);</span><br><span class="line">    store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, user, <span class="attr">loading</span>: <span class="literal">false</span> &#125;));</span><br><span class="line">  &#125; <span class="keyword">catch</span> (error) &#123;</span><br><span class="line">    store.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; ...prev, error, <span class="attr">loading</span>: <span class="literal">false</span> &#125;));</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="与其他库对比"><a href="#与其他库对比" class="headerlink" title="与其他库对比"></a>与其他库对比</h2><h3 id="TanStack-Store-vs-Pinia"><a href="#TanStack-Store-vs-Pinia" class="headerlink" title="TanStack Store vs Pinia"></a>TanStack Store vs Pinia</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>TanStack Store</th>
+<th>Pinia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>更新粒度</strong></td>
+<td>字段级</td>
+<td>组件级</td>
+</tr>
+<tr>
+<td><strong>TypeScript</strong></td>
+<td>原生支持</td>
+<td>需要配置</td>
+</tr>
+<tr>
+<td><strong>Vue 2 支持</strong></td>
+<td>✅ (vue-demi)</td>
+<td>✅ (Pinia v2)</td>
+</tr>
+<tr>
+<td><strong>Devtools</strong></td>
+<td>开发中</td>
+<td>✅ 完整支持</td>
+</tr>
+<tr>
+<td><strong>插件系统</strong></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>持久化</strong></td>
+<td>❌</td>
+<td>✅ (pinia-plugin-persistedstate)</td>
+</tr>
+<tr>
+<td><strong>包大小</strong></td>
+<td>~5KB</td>
+<td>~6KB</td>
+</tr>
+<tr>
+<td><strong>学习曲线</strong></td>
+<td>平缓</td>
+<td>中等</td>
+</tr>
+</tbody></table>
+<h3 id="TanStack-Store-vs-Vuex"><a href="#TanStack-Store-vs-Vuex" class="headerlink" title="TanStack Store vs Vuex"></a>TanStack Store vs Vuex</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>TanStack Store</th>
+<th>Vuex</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>语法</strong></td>
+<td>现代函数式</td>
+<td>样板代码多</td>
+</tr>
+<tr>
+<td><strong>TypeScript</strong></td>
+<td>完整支持</td>
+<td>支持困难</td>
+</tr>
+<tr>
+<td><strong>性能</strong></td>
+<td>细粒度更新</td>
+<td>整体更新</td>
+</tr>
+<tr>
+<td><strong>维护状态</strong></td>
+<td>活跃</td>
+<td>维护模式</td>
+</tr>
+</tbody></table>
+<h3 id="TanStack-Store-vs-Vue-Reactives"><a href="#TanStack-Store-vs-Vue-Reactives" class="headerlink" title="TanStack Store vs Vue Reactives"></a>TanStack Store vs Vue Reactives</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>TanStack Store</th>
+<th>Vue Reactives</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>跨框架</strong></td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>开发者工具</strong></td>
+<td>开发中</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>社区</strong></td>
+<td>较小</td>
+<td>大</td>
+</tr>
+<tr>
+<td><strong>集成度</strong></td>
+<td>外部库</td>
+<td>内置</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="资源链接"><a href="#资源链接" class="headerlink" title="资源链接"></a>资源链接</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://tanstack.com/store/latest/docs/framework/vue">官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/TanStack/store">GitHub 仓库</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.npmjs.com/package/@tanstack/vue-store">NPM 包</a></li>
+<li><a target="_blank" rel="noopener" href="https://tlinz.com/discord">TanStack 官方 Discord</a></li>
+</ul>
+<hr>
+<h2 id="更新日志"><a href="#更新日志" class="headerlink" title="更新日志"></a>更新日志</h2><h3 id="v0-9-1-2025-02-17"><a href="#v0-9-1-2025-02-17" class="headerlink" title="v0.9.1 (2025-02-17)"></a>v0.9.1 (2025-02-17)</h3><ul>
+<li>修复派生 Store 的 bug</li>
+<li>性能优化</li>
+</ul>
+<h3 id="v0-9-0-2025-02-17"><a href="#v0-9-0-2025-02-17" class="headerlink" title="v0.9.0 (2025-02-17)"></a>v0.9.0 (2025-02-17)</h3><ul>
+<li><strong>Breaking Changes</strong>:<ul>
+<li><code>new Derived()</code> 移除，改用 <code>createStore()</code></li>
+<li><code>new Effect()</code> 移除，改用 <code>store.subscribe()</code></li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p><strong>TanStack Store</strong> 是一个现代化的、类型安全的状态管理库，特别适合：</p>
+<ul>
+<li>✅ TypeScript 项目</li>
+<li>✅ 需要细粒度更新的场景</li>
+<li>✅ TanStack 生态用户</li>
+<li>✅ 跨框架状态共享</li>
+</ul>
+<p><strong>不推荐</strong>在以下场景使用：</p>
+<ul>
+<li>❌ 需要成熟 Devtools 的项目</li>
+<li>❌ 重度依赖插件系统</li>
+<li>❌ Vue 2.5 以下版本</li>
+</ul>
+<p>作为 TanStack 生态的新成员，TanStack Store 正在快速发展中，值得关注和尝试。</p>
+<hr>
+<p><em>最后更新：2026 年 3 月 6 日</em></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/@tanstack-vue-store/">https://bestarming.github.io/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/@tanstack-vue-store/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/03/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/Form%20UI%20%E7%BB%84%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3/" title="Vben Form UI 组件架构设计文档"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Vben Form UI 组件架构设计文档</div></div><div class="info-2"><div class="info-item-1">Vben Form UI 组件架构设计文档目录 1. 概述 2. 架构设计 3. 核心组件详解 4. 设计模式 5. API 参考 6. 使用示例 7. 最佳实践   1. 概述1.1 简介Vben Form UI 是基于 Vue 3 + TypeScript 开发的表单组件封装，位于 packages/@core/ui-kit/form-ui/ 目录。该组件库采用 Schema 驱动 的设计理念，通过声明式的配置快速生成表单，支持动态依赖、类型安全验证、响应式布局等高级特性。 1.2 技术栈 框架: Vue 3.5+ 语言: TypeScript 验证库: VeeValidate + Zod UI 基础: Shadcn-Vue 工具库: VueUse  1.3 核心特性 ✅ Schema 驱动: 通过配置 schema 数组快速生成表单 ✅ 类型安全: 完整的 TypeScript 类型定义 ✅ Zod 验证: 基于 Zod 的强类型表单验证 ✅ 动态依赖: 字段间的联动控制（显示&#x2F;隐藏、禁用、必填等） ✅ 响应式布局: 支持栅格布局、多列显示、移动端适配 ✅ 折叠展...</div></div></div></a><a class="pagination-related" href="/2026/03/05/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/vee-validate/" title="Vee-Validate 完整使用笔记"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Vee-Validate 完整使用笔记</div></div><div class="info-2"><div class="info-item-1">Vee-Validate 完整使用笔记 整理时间：2026-03-05版本：v4.x (Vue 3 Only)官方文档：https://vee-validate.logaretm.com/   目录 核心概念 安装与配置 核心 API 验证规则 表单组件 高级特性 最佳实践 常见问题   1. 核心概念1.1 Vee-Validate 是什么？Vee-Validate 是一个专为 Vue 3 构建的表单验证库，提供：  基于 Composition API 的 hooks（useForm, useField） 声明式组件（&lt;Form&gt;, &lt;Field&gt;, &lt;ErrorMessage&gt;） Schema 验证集成（Zod, Yup, Valibot） 强大的错误处理和表单状态管理  1.2 核心架构123456789101112131415┌─────────────────────────────────────┐│         Vee-Validate v4.x           │├───────────────────────────...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#tanstack-vue-store-%E5%AE%8C%E6%95%B4%E6%8C%87%E5%8D%97"><span class="toc-number">1.</span> <span class="toc-text">@tanstack&#x2F;vue-store 完整指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%91-%E7%9B%AE%E5%BD%95"><span class="toc-number">1.1.</span> <span class="toc-text">📑 目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B"><span class="toc-number">1.2.</span> <span class="toc-text">简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7"><span class="toc-number">1.3.</span> <span class="toc-text">核心特性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%A8-%E7%89%B9%E6%80%A7%E6%A6%82%E8%A7%88"><span class="toc-number">1.3.1.</span> <span class="toc-text">✨ 特性概览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8E%AF-%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">1.3.2.</span> <span class="toc-text">🎯 适用场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-number">1.4.</span> <span class="toc-text">安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#NPM"><span class="toc-number">1.4.1.</span> <span class="toc-text">NPM</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PNPM"><span class="toc-number">1.4.2.</span> <span class="toc-text">PNPM</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Yarn"><span class="toc-number">1.4.3.</span> <span class="toc-text">Yarn</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="toc-number">1.4.4.</span> <span class="toc-text">环境要求</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-number">1.5.</span> <span class="toc-text">快速开始</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%88%9B%E5%BB%BA-Store"><span class="toc-number">1.5.1.</span> <span class="toc-text">1. 创建 Store</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%9C%A8%E7%BB%84%E4%BB%B6%E4%B8%AD%E4%BD%BF%E7%94%A8"><span class="toc-number">1.5.2.</span> <span class="toc-text">2. 在组件中使用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%A4%96%E9%83%A8%E6%9B%B4%E6%96%B0%E7%8A%B6%E6%80%81"><span class="toc-number">1.5.3.</span> <span class="toc-text">3. 外部更新状态</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83-API"><span class="toc-number">1.6.</span> <span class="toc-text">核心 API</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#createStore"><span class="toc-number">1.6.1.</span> <span class="toc-text">createStore</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95"><span class="toc-number">1.6.1.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0"><span class="toc-number">1.6.1.2.</span> <span class="toc-text">参数</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%94%E5%9B%9E%E5%80%BC"><span class="toc-number">1.6.1.3.</span> <span class="toc-text">返回值</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Store-%E5%AE%9E%E4%BE%8B%E6%96%B9%E6%B3%95"><span class="toc-number">1.6.1.4.</span> <span class="toc-text">Store 实例方法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.6.1.5.</span> <span class="toc-text">使用示例</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#useStore"><span class="toc-number">1.6.2.</span> <span class="toc-text">useStore</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-1"><span class="toc-number">1.6.2.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0-1"><span class="toc-number">1.6.2.2.</span> <span class="toc-text">参数</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%94%E5%9B%9E%E5%80%BC-1"><span class="toc-number">1.6.2.3.</span> <span class="toc-text">返回值</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%89%B9%E6%80%A7"><span class="toc-number">1.6.2.4.</span> <span class="toc-text">关键特性</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%89%E9%A1%B9"><span class="toc-number">1.6.2.5.</span> <span class="toc-text">选项</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#shallow"><span class="toc-number">1.6.3.</span> <span class="toc-text">shallow</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%AD%E6%B3%95-2"><span class="toc-number">1.6.3.1.</span> <span class="toc-text">语法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%94%A8%E9%80%94"><span class="toc-number">1.6.3.2.</span> <span class="toc-text">用途</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AB%98%E7%BA%A7%E7%94%A8%E6%B3%95"><span class="toc-number">1.7.</span> <span class="toc-text">高级用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B4%BE%E7%94%9F%E7%8A%B6%E6%80%81"><span class="toc-number">1.7.1.</span> <span class="toc-text">派生状态</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.7.1.1.</span> <span class="toc-text">基础示例</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%9A-Store-%E6%B4%BE%E7%94%9F"><span class="toc-number">1.7.1.2.</span> <span class="toc-text">多 Store 派生</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%8D%E6%9D%82%E6%B4%BE%E7%94%9F%E9%80%BB%E8%BE%91"><span class="toc-number">1.7.1.3.</span> <span class="toc-text">复杂派生逻辑</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%9F%E5%AD%90%EF%BC%88Atoms%EF%BC%89"><span class="toc-number">1.7.2.</span> <span class="toc-text">原子（Atoms）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#createAtom"><span class="toc-number">1.7.2.1.</span> <span class="toc-text">createAtom</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#createAsyncAtom"><span class="toc-number">1.7.2.2.</span> <span class="toc-text">createAsyncAtom</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9C%A8-Vue-%E4%B8%AD%E4%BD%BF%E7%94%A8%E5%8E%9F%E5%AD%90"><span class="toc-number">1.7.2.3.</span> <span class="toc-text">在 Vue 中使用原子</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%9B%B4%E6%96%B0"><span class="toc-number">1.7.3.</span> <span class="toc-text">批量更新</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.8.</span> <span class="toc-text">实战示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1%EF%BC%9A%E8%AE%A1%E6%95%B0%E5%99%A8%EF%BC%88%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81%EF%BC%89"><span class="toc-number">1.8.1.</span> <span class="toc-text">示例 1：计数器（完整代码）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#store-ts"><span class="toc-number">1.8.1.1.</span> <span class="toc-text">store.ts</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Counter-vue"><span class="toc-number">1.8.1.2.</span> <span class="toc-text">Counter.vue</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2%EF%BC%9A%E5%BE%85%E5%8A%9E%E4%BA%8B%E9%A1%B9%E7%AE%A1%E7%90%86"><span class="toc-number">1.8.2.</span> <span class="toc-text">示例 2：待办事项管理</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#store-ts-1"><span class="toc-number">1.8.2.1.</span> <span class="toc-text">store.ts</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#TodoApp-vue"><span class="toc-number">1.8.2.2.</span> <span class="toc-text">TodoApp.vue</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-number">1.9.</span> <span class="toc-text">最佳实践</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BD%BF%E7%94%A8%E9%80%89%E6%8B%A9%E5%99%A8%E4%BC%98%E5%8C%96%E6%80%A7%E8%83%BD"><span class="toc-number">1.9.1.</span> <span class="toc-text">1. 使用选择器优化性能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%B4%BE%E7%94%9F%E7%8A%B6%E6%80%81%E4%BB%A3%E6%9B%BF%E6%89%8B%E5%8A%A8%E8%AE%A1%E7%AE%97"><span class="toc-number">1.9.2.</span> <span class="toc-text">2. 派生状态代替手动计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%B0%86-Actions-%E6%94%BE%E5%9C%A8-Store-%E5%A4%96%E9%83%A8"><span class="toc-number">1.9.3.</span> <span class="toc-text">3. 将 Actions 放在 Store 外部</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E4%BD%BF%E7%94%A8%E6%89%B9%E9%87%8F%E6%9B%B4%E6%96%B0"><span class="toc-number">1.9.4.</span> <span class="toc-text">4. 使用批量更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-TypeScript-%E7%B1%BB%E5%9E%8B%E6%8E%A8%E6%96%AD"><span class="toc-number">1.9.5.</span> <span class="toc-text">5. TypeScript 类型推断</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">1.10.</span> <span class="toc-text">常见问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Q1-%E4%B8%8E-Pinia-%E7%9B%B8%E6%AF%94%E6%9C%89%E4%BB%80%E4%B9%88%E4%BC%98%E5%8A%BF%EF%BC%9F"><span class="toc-number">1.10.1.</span> <span class="toc-text">Q1: 与 Pinia 相比有什么优势？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q2-%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%9F"><span class="toc-number">1.10.2.</span> <span class="toc-text">Q2: 如何处理持久化？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q3-%E8%83%BD%E5%90%A6%E4%B8%8E-Vue-Devtools-%E9%9B%86%E6%88%90%EF%BC%9F"><span class="toc-number">1.10.3.</span> <span class="toc-text">Q3: 能否与 Vue Devtools 集成？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q4-%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86%E5%BC%82%E6%AD%A5%E6%93%8D%E4%BD%9C%EF%BC%9F"><span class="toc-number">1.10.4.</span> <span class="toc-text">Q4: 如何处理异步操作？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E%E5%85%B6%E4%BB%96%E5%BA%93%E5%AF%B9%E6%AF%94"><span class="toc-number">1.11.</span> <span class="toc-text">与其他库对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TanStack-Store-vs-Pinia"><span class="toc-number">1.11.1.</span> <span class="toc-text">TanStack Store vs Pinia</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TanStack-Store-vs-Vuex"><span class="toc-number">1.11.2.</span> <span class="toc-text">TanStack Store vs Vuex</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TanStack-Store-vs-Vue-Reactives"><span class="toc-number">1.11.3.</span> <span class="toc-text">TanStack Store vs Vue Reactives</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E9%93%BE%E6%8E%A5"><span class="toc-number">1.12.</span> <span class="toc-text">资源链接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97"><span class="toc-number">1.13.</span> <span class="toc-text">更新日志</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#v0-9-1-2025-02-17"><span class="toc-number">1.13.1.</span> <span class="toc-text">v0.9.1 (2025-02-17)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#v0-9-0-2025-02-17"><span class="toc-number">1.13.2.</span> <span class="toc-text">v0.9.0 (2025-02-17)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-number">1.14.</span> <span class="toc-text">总结</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

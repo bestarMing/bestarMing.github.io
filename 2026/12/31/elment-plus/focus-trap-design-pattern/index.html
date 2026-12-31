@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>focus-trap.vue 深度解析全记录 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="focus-trap.vue 深度解析全记录本文档汇总了对 Element Plus 中 focus-trap.vue 组件的全部问答与分析，旨在提供一个从宏观到微观、从入门到深入的完整学习路径。 Part 1: 整体功能与设计目标解析Q: focus-trap.vue 这个组件是做什么的？A: 你可以把这个组件想象成一个“焦点魔法结界”。当一个弹窗（如 Dialog）出现时，这个结界就会启动，把">
+<meta property="og:type" content="article">
+<meta property="og:title" content="focus-trap.vue 深度解析全记录">
+<meta property="og:url" content="https://bestarming.github.io/2026/12/31/elment-plus/focus-trap-design-pattern/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="focus-trap.vue 深度解析全记录本文档汇总了对 Element Plus 中 focus-trap.vue 组件的全部问答与分析，旨在提供一个从宏观到微观、从入门到深入的完整学习路径。 Part 1: 整体功能与设计目标解析Q: focus-trap.vue 这个组件是做什么的？A: 你可以把这个组件想象成一个“焦点魔法结界”。当一个弹窗（如 Dialog）出现时，这个结界就会启动，把">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-12-31T09:38:45.283Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:45.283Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "focus-trap.vue 深度解析全记录",
+  "url": "https://bestarming.github.io/2026/12/31/elment-plus/focus-trap-design-pattern/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-12-31T09:38:45.283Z",
+  "dateModified": "2026-12-31T09:38:45.283Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/12/31/elment-plus/focus-trap-design-pattern/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'focus-trap.vue 深度解析全记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">focus-trap.vue 深度解析全记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">focus-trap.vue 深度解析全记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:45.283Z" title="更新于 2026-12-31 17:38:45">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Element-Plus/">Element Plus</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="focus-trap-vue-深度解析全记录"><a href="#focus-trap-vue-深度解析全记录" class="headerlink" title="focus-trap.vue 深度解析全记录"></a><code>focus-trap.vue</code> 深度解析全记录</h1><p>本文档汇总了对 Element Plus 中 <code>focus-trap.vue</code> 组件的全部问答与分析，旨在提供一个从宏观到微观、从入门到深入的完整学习路径。</p>
+<h2 id="Part-1-整体功能与设计目标解析"><a href="#Part-1-整体功能与设计目标解析" class="headerlink" title="Part 1: 整体功能与设计目标解析"></a>Part 1: 整体功能与设计目标解析</h2><h3 id="Q-focus-trap-vue-这个组件是做什么的？"><a href="#Q-focus-trap-vue-这个组件是做什么的？" class="headerlink" title="Q: focus-trap.vue 这个组件是做什么的？"></a>Q: <code>focus-trap.vue</code> 这个组件是做什么的？</h3><p>A: 你可以把这个组件想象成一个“焦点魔法结界”。当一个弹窗（如 Dialog）出现时，这个结界就会启动，把用户的键盘焦点（如闪烁的光标或被选中的按钮）牢牢地困在弹窗内部。用户按 <code>Tab</code> 键只能在弹窗里的元素间切换，而不会跑到弹窗后面的主页面上。这对于可访问性（a11y），特别是依赖键盘操作的用户，至关重要。</p>
+<h3 id="1-目的和功能-Purpose-and-Functionality"><a href="#1-目的和功能-Purpose-and-Functionality" class="headerlink" title="1. 目的和功能 (Purpose and Functionality)"></a>1. 目的和功能 (Purpose and Functionality)</h3><p><code>ElFocusTrap</code> 组件的核心目的是<strong>实现一个符合 WAI-ARIA 规范的焦点管理功能</strong>。</p>
+<p>它的主要功能点包括：</p>
+<ul>
+<li><strong>捕获焦点</strong>: 当 <code>trapped</code> 属性为 <code>true</code> 时，激活“结界”，将键盘焦点锁定在指定区域内。</li>
+<li><strong>循环焦点</strong>: 当 <code>loop</code> 属性为 <code>true</code> 时，在锁定区域内，焦点从最后一个元素按 <code>Tab</code> 会跳到第一个，按 <code>Shift+Tab</code> 从第一个会跳到最后一个。</li>
+<li><strong>防止焦点逃逸</strong>: 即使用户通过点击等方式尝试将焦点移出锁定区域，组件也会将焦点“拉”回来。</li>
+<li><strong>恢复焦点</strong>: 当“结界”解除时（<code>trapped</code> 变为 <code>false</code>），它会自动将焦点恢复到启动“结界”之前的位置，确保用户体验的连贯性。</li>
+<li><strong>响应 <code>Esc</code> 键</strong>: 在“结界”内按下 <code>Esc</code> 键会触发 <code>release-requested</code> 事件，通知父组件用户想要关闭。</li>
+</ul>
+<p>它是一个<strong>无渲染 (Renderless)</strong> 组件，本身不生成任何可见的 HTML 元素，而是通过 <code>&lt;slot&gt;</code> 将其能力赋予它的子组件。</p>
+<h3 id="2-关键组成部分和它们之间的交互-Key-Components-and-Interactions"><a href="#2-关键组成部分和它们之间的交互-Key-Components-and-Interactions" class="headerlink" title="2. 关键组成部分和它们之间的交互 (Key Components and Interactions)"></a>2. 关键组成部分和它们之间的交互 (Key Components and Interactions)</h3><table>
+<thead>
+<tr>
+<th align="left">关键部分</th>
+<th align="left">作用</th>
+<th align="left">如何工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Props (属性)</strong></td>
+<td align="left">控制组件行为的开关。</td>
+<td align="left"><code>trapped</code> 是总开关，<code>loop</code> 控制焦点是否循环，<code>focusTrapEl</code> 指定“结界”范围，<code>focusStartEl</code> 决定初始焦点位置。</td>
+</tr>
+<tr>
+<td align="left"><strong><code>forwardRef</code></strong></td>
+<td align="left">内部“指针”，指向真正的“结界”DOM 元素。</td>
+<td align="left">统一了内部逻辑操作的目标，无论这个目标来自 <code>prop</code> 还是子组件的反向注入。</td>
+</tr>
+<tr>
+<td align="left"><strong><code>onKeydown</code> 函数</strong></td>
+<td align="left">核心键盘事件处理逻辑。</td>
+<td align="left">主要处理 <code>Tab</code> 键，判断焦点是否在“结界”边缘，并根据 <code>loop</code> 属性决定是否循环焦点，同时阻止默认行为。</td>
+</tr>
+<tr>
+<td align="left"><strong><code>onFocusIn</code> &#x2F; <code>onFocusOut</code></strong></td>
+<td align="left">焦点进出的“守卫”。</td>
+<td align="left"><code>onFocusIn</code> 确保焦点进入后被正确追踪；<code>onFocusOut</code> 防止焦点在“结界”开启时逃逸出去，并将其拉回。</td>
+</tr>
+<tr>
+<td align="left"><strong><code>startTrap</code> &#x2F; <code>stopTrap</code></strong></td>
+<td align="left">“结界”的启动和停止仪式。</td>
+<td align="left"><code>startTrap</code> 保存原始焦点位置并启动“结界”；<code>stopTrap</code> 清理副作用并恢复原始焦点。</td>
+</tr>
+<tr>
+<td align="left"><strong>生命周期与 <code>watch</code></strong></td>
+<td align="left">自动化管理。</td>
+<td align="left">通过 <code>onMounted</code> 和 <code>watch</code> 监听 <code>trapped</code> 属性，实现“结界”的自动开启和关闭。<code>onBeforeUnmount</code> 负责清理工作。</td>
+</tr>
+<tr>
+<td align="left"><strong><code>focusableStack</code> &#x2F; <code>focusLayer</code></strong></td>
+<td align="left">处理嵌套的“结界”。</td>
+<td align="left">通过一个全局栈来管理多个 <code>FocusTrap</code> 实例，确保只有最顶层的“结界”处于激活状态，避免冲突。</td>
+</tr>
+</tbody></table>
+<h3 id="3-重要的模式或技术-Important-Patterns-or-Techniques"><a href="#3-重要的模式或技术-Important-Patterns-or-Techniques" class="headerlink" title="3. 重要的模式或技术 (Important Patterns or Techniques)"></a>3. 重要的模式或技术 (Important Patterns or Techniques)</h3><ol>
+<li><strong>组合式 API (Composition API)</strong>: 所有逻辑在 <code>setup</code> 中高度内聚，可维护性强。</li>
+<li><strong>无渲染组件 (Renderless Component)</strong>: 通过作用域插槽 <code>&lt;slot :handle-keydown=&quot;onKeydown&quot; /&gt;</code> 暴露能力，灵活性高。</li>
+<li><strong>依赖注入 (Provide &#x2F; Inject)</strong>: 实现了父子组件间的深度通信和反向控制，是本文后续探讨的重点。</li>
+<li><strong>直接 DOM 操作与清理</strong>: 作为一个底层组件，严谨地在生命周期钩子中添加和移除了原生事件监听器，防止内存泄漏。</li>
+<li><strong>可取消的自定义事件</strong>: 通过 <code>emit(&#39;event&#39;, e)</code> 后检查 <code>e.defaultPrevented</code>，允许父组件干预其默认行为，提供了极高的扩展性。</li>
+</ol>
+<hr>
+<h2 id="Part-2-focus-trap-vue-逐行代码解析"><a href="#Part-2-focus-trap-vue-逐行代码解析" class="headerlink" title="Part 2: focus-trap.vue 逐行代码解析"></a>Part 2: <code>focus-trap.vue</code> 逐行代码解析</h2><h3 id="部分-L1-L3"><a href="#部分-L1-L3" class="headerlink" title="&lt;template&gt; 部分 (L1-L3)"></a><code>&lt;template&gt;</code> 部分 (L1-L3)</h3><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">template</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">slot</span> <span class="attr">:handle-keydown</span>=<span class="string">&quot;onKeydown&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">template</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong><code>&lt;slot :handle-keydown=&quot;onKeydown&quot; /&gt;</code></strong>: 定义了一个作用域插槽。组件本身不渲染 DOM，而是将内部的 <code>onKeydown</code> 函数作为 <code>handle-keydown</code> 属性暴露给使用它的父组件。</li>
+</ul>
+<h3 id="部分-L5-L337"><a href="#部分-L5-L337" class="headerlink" title="&lt;script&gt; 部分 (L5-L337)"></a><code>&lt;script&gt;</code> 部分 (L5-L337)</h3><h4 id="Imports-导入-L6-L39"><a href="#Imports-导入-L6-L39" class="headerlink" title="Imports 导入 (L6-L39)"></a><strong>Imports 导入 (L6-L39)</strong></h4><ul>
+<li>导入了 Vue 的核心 API、来自 <code>lodash</code> 和 <code>@element-plus/utils</code> 的工具函数、常量 <code>EVENT_CODE</code>、自定义 Hook <code>useEscapeKeydown</code>，以及最关键的本地工具函数 (<code>./utils</code>) 和常量 (<code>./tokens</code>)。</li>
+</ul>
+<h4 id="组件定义-L42-L61"><a href="#组件定义-L42-L61" class="headerlink" title="组件定义 (L42-L61)"></a><strong>组件定义 (L42-L61)</strong></h4><ul>
+<li><strong><code>name: &#39;ElFocusTrap&#39;</code></strong>: 组件名。</li>
+<li><strong><code>inheritAttrs: false</code></strong>: 属性不自动继承到根元素，对于无渲染组件是标准实践。</li>
+<li><strong><code>props</code></strong>: 定义了 <code>loop</code>, <code>trapped</code>, <code>focusTrapEl</code>, <code>focusStartEl</code> 四个外部属性。</li>
+<li><strong><code>emits</code></strong>: 声明了所有组件可能触发的自定义事件。</li>
+</ul>
+<h4 id="setup-函数-L62-L336"><a href="#setup-函数-L62-L336" class="headerlink" title="setup 函数 (L62-L336)"></a><strong><code>setup</code> 函数 (L62-L336)</strong></h4><ul>
+<li><strong>L62-L65</strong>: 定义核心变量 <code>forwardRef</code>（指向结界 DOM）、<code>lastFocusBeforeTrapped</code>（用于恢复焦点）、<code>lastFocusAfterTrapped</code>（用于在结界内拉回焦点）。</li>
+<li><strong>L69-L73</strong>: 使用 <code>useEscapeKeydown</code> 监听 <code>Esc</code> 键，触发 <code>release-requested</code> 事件。</li>
+<li><strong>L75-L83</strong>: 定义 <code>focusLayer</code> 对象，用于处理嵌套时的暂停&#x2F;恢复逻辑。</li>
+<li><strong>L85-L134</strong>: <strong><code>onKeydown</code> 函数</strong>，处理 <code>Tab</code> 键的逻辑，包括边界判断、阻止默认行为和循环焦点。</li>
+<li><strong>L136-L139</strong>: **<code>provide</code>**，将 <code>forwardRef</code> 这个 <code>ref</code> 对象和 <code>onKeydown</code> 函数提供给后代。</li>
+<li><strong>L141-L149</strong>: <code>watch</code> 监听 <code>props.focusTrapEl</code>。如果外部直接通过 prop 传入了目标元素，则将其赋值给 <code>forwardRef</code>。</li>
+<li><strong>L151-L162</strong>: <code>watch</code> 监听 <code>forwardRef</code> 自身。一旦 <code>forwardRef</code> 指向一个有效的 DOM 元素，就为其绑定 <code>keydown</code>, <code>focusin</code>, <code>focusout</code> 事件；当指向改变或失效时，则清理这些事件。</li>
+<li><strong>L169-L196</strong>: <strong><code>onFocusIn</code> 函数</strong>，当焦点进入时，如果“结界”已开启但焦点目标在结界之外，则强行拉回。</li>
+<li><strong>L198-L225</strong>: <strong><code>onFocusOut</code> 函数</strong>，当焦点试图离开时，如果“结界”已开启，则通过 <code>setTimeout</code> 延迟执行拉回操作，给嵌套的结界一个暂停父结界的机会。</li>
+<li><strong>L227-L272</strong>: <strong><code>startTrap</code> 函数</strong>，启动“结界”的完整流程，包括入栈、保存原始焦点、将焦点移入结界内。</li>
+<li><strong>L274-L300</strong>: <strong><code>stopTrap</code> 函数</strong>，关闭“结界”的完整流程，包括出栈、恢复原始焦点、清理事件。</li>
+<li><strong>L302-L317</strong>: <code>onMounted</code> 钩子和内部的 <code>watch</code>，确保组件在挂载时和 <code>trapped</code> prop 变化时能自动调用 <code>startTrap</code> 或 <code>stopTrap</code>。</li>
+<li><strong>L319-L330</strong>: <code>onBeforeUnmount</code> 钩子，组件销毁前执行最后的清理工作，确保无内存泄漏。</li>
+<li><strong>L332-L334</strong>: <code>return</code>，将 <code>onKeydown</code> 暴露给模板。</li>
+</ul>
+<hr>
+<h2 id="Part-3-高级设计模式-forwardRef-与反向控制"><a href="#Part-3-高级设计模式-forwardRef-与反向控制" class="headerlink" title="Part 3: 高级设计模式 - forwardRef 与反向控制"></a>Part 3: 高级设计模式 - <code>forwardRef</code> 与反向控制</h2><h2 id="问题背景"><a href="#问题背景" class="headerlink" title="问题背景"></a>问题背景</h2><p>在分析 <code>element-plus</code> 源码时，我们遇到了一个有趣的问题：</p>
+<ol>
+<li><p>在 <code>packages/components/dialog/src/dialog.vue</code> 中，<code>ElDialog</code> 组件使用了 <code>ElFocusTrap</code> 组件，但并<strong>没有</strong>传递 <code>focusTrapEl</code> 这个 prop。</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- packages/components/dialog/src/dialog.vue --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">el-focus-trap</span> <span class="attr">loop</span> <span class="attr">:trapped</span>=<span class="string">&quot;visible&quot;</span> <span class="attr">focus-start-el</span>=<span class="string">&quot;container&quot;</span>&gt;</span></span><br><span class="line">  <span class="comment">&lt;!-- 这里没有 :focus-trap-el=&quot;...&quot; --&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">el-dialog-content</span> <span class="attr">...</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">el-focus-trap</span>&gt;</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>然而，在 <code>packages/components/focus-trap/src/focus-trap.vue</code> 内部，有一个 <code>watch</code> 监听 <code>props.focusTrapEl</code>，并且后续的焦点捕获逻辑依赖于一个名为 <code>forwardRef</code> 的内部 <code>ref</code>。</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// packages/components/focus-trap/src/focus-trap.vue</span></span><br><span class="line"><span class="keyword">const</span> forwardRef = ref&lt;<span class="title class_">HTMLElement</span> | <span class="literal">undefined</span>&gt;()</span><br><span class="line"></span><br><span class="line"><span class="title function_">watch</span>(</span><br><span class="line">  <span class="function">() =&gt;</span> props.<span class="property">focusTrapEl</span>,</span><br><span class="line">  <span class="function">(<span class="params">focusTrapEl</span>) =&gt;</span> &#123;</span><br><span class="line">    <span class="keyword">if</span> (focusTrapEl) &#123;</span><br><span class="line">      forwardRef.<span class="property">value</span> = focusTrapEl</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;,</span><br><span class="line">  &#123; <span class="attr">immediate</span>: <span class="literal">true</span> &#125;</span><br><span class="line">)</span><br></pre></td></tr></table></figure></li>
+</ol>
+<p><strong>核心疑问</strong>：既然没有传递 <code>prop</code>，<code>forwardRef</code> 是如何被成功赋值，从而让焦点捕获功能正常工作的呢？</p>
+<h2 id="答案：巧妙的“反向控制”设计模式"><a href="#答案：巧妙的“反向控制”设计模式" class="headerlink" title="答案：巧妙的“反向控制”设计模式"></a>答案：巧妙的“反向控制”设计模式</h2><p><code>forwardRef</code> 能够获得值的真正原因，并非通过 <code>prop</code> 传递，而是通过一种更高级、更解耦的设计模式：<strong>基于 <code>provide/inject</code> 的反向控制</strong>。</p>
+<p>整个过程可以比作一次精妙的团队配合。</p>
+<h3 id="第一步：ElFocusTrap-父-提供一个可被填充的“插座”"><a href="#第一步：ElFocusTrap-父-提供一个可被填充的“插座”" class="headerlink" title="第一步：ElFocusTrap (父) - 提供一个可被填充的“插座”"></a>第一步：<code>ElFocusTrap</code> (父) - 提供一个可被填充的“插座”</h3><p><code>ElFocusTrap</code> 组件在自己的 <code>setup</code> 函数中，定义了一个空的 <code>ref</code> (<code>forwardRef</code>)，然后慷慨地将这个 <code>ref</code> 对象本身<strong>提供 (<code>provide</code>)</strong> 给了它的所有后代组件。</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// packages/components/focus-trap/src/focus-trap.vue</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> &#123; provide, ref &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"><span class="keyword">import</span> &#123; <span class="variable constant_">FOCUS_TRAP_INJECTION_KEY</span> &#125; <span class="keyword">from</span> <span class="string">&#x27;./tokens&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ...</span></span><br><span class="line"><span class="title function_">setup</span>(<span class="params">props, &#123; emit &#125;</span>) &#123;</span><br><span class="line">  <span class="comment">// 1. 创建一个空的 ref，我们称之为“插座”</span></span><br><span class="line">  <span class="keyword">const</span> forwardRef = ref&lt;<span class="title class_">HTMLElement</span> | <span class="literal">undefined</span>&gt;()</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ...</span></span><br><span class="line"></span><br><span class="line">  <span class="comment">// 2. 把这个“插座” ref 对象本身，通过一个唯一的 KEY 提供出去</span></span><br><span class="line">  <span class="title function_">provide</span>(<span class="variable constant_">FOCUS_TRAP_INJECTION_KEY</span>, &#123;</span><br><span class="line">    <span class="attr">focusTrapRef</span>: forwardRef, <span class="comment">// &lt;&lt;&lt; 核心：传递的是 ref 对象本身</span></span><br><span class="line">    onKeydown,</span><br><span class="line">  &#125;)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ...</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>关键点</strong>：这里提供的是 <code>forwardRef</code> 这个 <code>ref</code> 对象，而不是它的值 (<code>.value</code>)。这意味着，任何能拿到这个对象的代码，都可以直接修改它的 <code>.value</code>，并且这种修改会立刻被 <code>ElFocusTrap</code> 组件感知到。</p>
+</blockquote>
+<h3 id="第二步：ElDialogContent-孙-找到“插座”并插入“插头”"><a href="#第二步：ElDialogContent-孙-找到“插座”并插入“插头”" class="headerlink" title="第二步：ElDialogContent (孙) - 找到“插座”并插入“插头”"></a>第二步：<code>ElDialogContent</code> (孙) - 找到“插座”并插入“插头”</h3><p>在 <code>ElDialog</code> 的模板中，<code>ElFocusTrap</code> 包裹了 <code>ElDialogContent</code> 组件。作为 <code>ElFocusTrap</code> 的后代，<code>ElDialogContent</code> 可以在自己的 <code>setup</code> 函数中<strong>注入 (<code>inject</code>)</strong> 之前提供的“插座”。</p>
+<p>在 <code>ElDialogContent</code> 组件的逻辑中（实际在 <code>useDialog</code> hook 中处理，此处为简化说明）：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// packages/components/dialog/src/dialog-content.vue (逻辑简化)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> &#123; inject, onMounted, ref &#125; <span class="keyword">from</span> <span class="string">&#x27;vue&#x27;</span></span><br><span class="line"><span class="keyword">import</span> &#123; <span class="variable constant_">FOCUS_TRAP_INJECTION_KEY</span> &#125; <span class="keyword">from</span> <span class="string">&#x27;@element-plus/components/focus-trap&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="title function_">setup</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="comment">// 1. 创建一个 ref，用于指向自己的根 DOM 元素</span></span><br><span class="line">  <span class="keyword">const</span> dialogContentRef = ref&lt;<span class="title class_">HTMLElement</span>&gt;()</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 2. 通过相同的 KEY，注入祖先提供的上下文（包含“插座”）</span></span><br><span class="line">  <span class="keyword">const</span> focusTrapContext = <span class="title function_">inject</span>(<span class="variable constant_">FOCUS_TRAP_INJECTION_KEY</span>)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// 3. 在组件挂载到真实 DOM 后执行</span></span><br><span class="line">  <span class="title function_">onMounted</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// 确保上下文和“插座”都存在</span></span><br><span class="line">    <span class="keyword">if</span> (focusTrapContext?.<span class="property">focusTrapRef</span>) &#123;</span><br><span class="line">      <span class="comment">// 4. 将自己的 DOM 元素 (dialogContentRef.value) 作为“插头”，</span></span><br><span class="line">      <span class="comment">//    插入到“插座” (focusTrapRef) 中。</span></span><br><span class="line">      focusTrapContext.<span class="property">focusTrapRef</span>.<span class="property">value</span> = dialogContentRef.<span class="property">value</span></span><br><span class="line">    &#125;</span><br><span class="line">  &#125;)</span><br><span class="line"></span><br><span class="line">  <span class="comment">// ...</span></span><br><span class="line">  <span class="keyword">return</span> &#123;</span><br><span class="line">    dialogContentRef <span class="comment">// 此 ref 会被模板的 :ref=&quot;dialogContentRef&quot; 绑定</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="第三步：ElFocusTrap-父-感知到变化并行动"><a href="#第三步：ElFocusTrap-父-感知到变化并行动" class="headerlink" title="第三步：ElFocusTrap (父) - 感知到变化并行动"></a>第三步：<code>ElFocusTrap</code> (父) - 感知到变化并行动</h3><p>当 <code>ElDialogContent</code> 执行完 <code>focusTrapContext.focusTrapRef.value = ...</code> 之后，<code>ElFocusTrap</code> 内部的 <code>forwardRef</code> 就从 <code>undefined</code> 变成了一个指向 <code>ElDialogContent</code> 根元素的有效 <code>ref</code>。</p>
+<p>此时，<code>ElFocusTrap</code> 内部的另一个 <code>watch</code> 侦听器被触发了：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// packages/components/focus-trap/src/focus-trap.vue</span></span><br><span class="line"></span><br><span class="line"><span class="title function_">watch</span>([forwardRef], <span class="function">(<span class="params">[newVal], [oldVal]</span>) =&gt;</span> &#123;</span><br><span class="line">  <span class="keyword">if</span> (newVal) &#123;</span><br><span class="line">    <span class="comment">// 检测到 forwardRef 已经有值了！</span></span><br><span class="line">    <span class="comment">// 开始为这个新的 DOM 元素绑定事件监听</span></span><br><span class="line">    newVal.<span class="title function_">addEventListener</span>(<span class="string">&#x27;keydown&#x27;</span>, onKeydown)</span><br><span class="line">    newVal.<span class="title function_">addEventListener</span>(<span class="string">&#x27;focusin&#x27;</span>, onFocusIn)</span><br><span class="line">    newVal.<span class="title function_">addEventListener</span>(<span class="string">&#x27;focusout&#x27;</span>, onFocusOut)</span><br><span class="line">  &#125;</span><br><span class="line">  <span class="keyword">if</span> (oldVal) &#123;</span><br><span class="line">    <span class="comment">// 如果旧的值存在，则清理旧的事件监听，防止内存泄漏</span></span><br><span class="line">    oldVal.<span class="title function_">removeEventListener</span>(<span class="string">&#x27;keydown&#x27;</span>, onKeydown)</span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>这个 <code>watch</code> 发现 <code>forwardRef</code> 的值发生了变化，于是立即开始工作，为这个新指向的 DOM 元素武装上所有必要的事件监听，从而激活了“焦点结界”。</p>
+<h2 id="结论与设计思想"><a href="#结论与设计思想" class="headerlink" title="结论与设计思想"></a>结论与设计思想</h2><ul>
+<li><strong>解耦与灵活性</strong>：<code>ElFocusTrap</code> 的设计核心是解耦。它不关心“结界”范围具体是哪个 DOM 元素，也不关心这个 DOM 元素是通过 <code>prop</code> 传入还是由子组件反向提供。它只负责对自己内部的 <code>forwardRef</code> 指针进行操作。</li>
+<li><strong>反向控制</strong>：这种由子孙组件来决定父组件行为的模式，是一种强大的“反向控制”或“依赖注入”模式。它使得父组件可以作为一个通用的能力提供者，而具体实现则由使用它的上下文来决定，极大地增强了组件的可组合性。</li>
+<li><strong><code>watch(props.focusTrapEl)</code> 的作用</strong>：这个 <code>watch</code> 并没有失效。它为 <code>ElFocusTrap</code> 组件提供了第二种、更直接的使用方式。如果用户选择直接通过 <code>focusTrapEl</code> prop 传入一个 DOM 元素，这个 <code>watch</code> 就会生效，将 <code>prop</code> 的值赋给 <code>forwardRef</code>。</li>
+</ul>
+<p>总结来说，<code>ElFocusTrap</code> 通过 <code>prop</code> 和 <code>provide/inject</code> 两种方式来设置其目标元素，优雅地覆盖了“由外到内”和“由内到外”两种控制流，是 Vue 组合式 API 设计思想的绝佳实践。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/12/31/elment-plus/focus-trap-design-pattern/">https://bestarming.github.io/2026/12/31/elment-plus/focus-trap-design-pattern/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">前端图标方案封装</div></div><div class="info-2"><div class="info-item-1">好的，作为一名专业的前端工程师，很高兴与你探讨前端图标方案的封装。这是一个在项目工程化中至关重要的话题，优秀的封装能极大提升开发效率、可维护性和项目性能。 目前，前端主流的图标方案主要有两种：Icon Font (字体图标) 和 SVG 图标。我们先快速对比一下它们，然后重点讲解如何针对这两种方案进行优雅的封装。  一、主流方案对比1. Icon Font (字体图标)通过 CSS 的 @font-face 将图标制作成字体文件，使用时就像使用文字一样。  优点:  兼容性好：支持到 IE6+，兼容所有现代浏览器。 加载简单：通常只需要加载一个字体文件和一个 CSS 文件。 样式控制方便：可以通过 CSS 的 font-size 和 color 属性直接控制图标的大小和颜色。   缺点:  单色限制：无法实现多色彩的图标。 渲染问题：可能出现抗锯齿模糊、显示不精确（比如非像素对齐）的问题。 加载失败：如果字体文件加载失败或延迟，会显示一个难看的方框（所谓的 “tofu”）。 语义化不佳：本质是字符，对屏幕阅读器不友好，需要额外处理无障碍（Accessibility, a11y）。...</div></div></div></a><a class="pagination-related" href="/2026/12/31/test/" title=""><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2"></div></div><div class="info-2"><div class="info-item-1">testhello world </div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#focus-trap-vue-%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90%E5%85%A8%E8%AE%B0%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">focus-trap.vue 深度解析全记录</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Part-1-%E6%95%B4%E4%BD%93%E5%8A%9F%E8%83%BD%E4%B8%8E%E8%AE%BE%E8%AE%A1%E7%9B%AE%E6%A0%87%E8%A7%A3%E6%9E%90"><span class="toc-number">1.1.</span> <span class="toc-text">Part 1: 整体功能与设计目标解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Q-focus-trap-vue-%E8%BF%99%E4%B8%AA%E7%BB%84%E4%BB%B6%E6%98%AF%E5%81%9A%E4%BB%80%E4%B9%88%E7%9A%84%EF%BC%9F"><span class="toc-number">1.1.1.</span> <span class="toc-text">Q: focus-trap.vue 这个组件是做什么的？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%9B%AE%E7%9A%84%E5%92%8C%E5%8A%9F%E8%83%BD-Purpose-and-Functionality"><span class="toc-number">1.1.2.</span> <span class="toc-text">1. 目的和功能 (Purpose and Functionality)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%85%B3%E9%94%AE%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86%E5%92%8C%E5%AE%83%E4%BB%AC%E4%B9%8B%E9%97%B4%E7%9A%84%E4%BA%A4%E4%BA%92-Key-Components-and-Interactions"><span class="toc-number">1.1.3.</span> <span class="toc-text">2. 关键组成部分和它们之间的交互 (Key Components and Interactions)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%87%8D%E8%A6%81%E7%9A%84%E6%A8%A1%E5%BC%8F%E6%88%96%E6%8A%80%E6%9C%AF-Important-Patterns-or-Techniques"><span class="toc-number">1.1.4.</span> <span class="toc-text">3. 重要的模式或技术 (Important Patterns or Techniques)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Part-2-focus-trap-vue-%E9%80%90%E8%A1%8C%E4%BB%A3%E7%A0%81%E8%A7%A3%E6%9E%90"><span class="toc-number">1.2.</span> <span class="toc-text">Part 2: focus-trap.vue 逐行代码解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%83%A8%E5%88%86-L1-L3"><span class="toc-number">1.2.1.</span> <span class="toc-text">&lt;template&gt; 部分 (L1-L3)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%83%A8%E5%88%86-L5-L337"><span class="toc-number">1.2.2.</span> <span class="toc-text">&lt;script&gt; 部分 (L5-L337)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Imports-%E5%AF%BC%E5%85%A5-L6-L39"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">Imports 导入 (L6-L39)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BB%84%E4%BB%B6%E5%AE%9A%E4%B9%89-L42-L61"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">组件定义 (L42-L61)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#setup-%E5%87%BD%E6%95%B0-L62-L336"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">setup 函数 (L62-L336)</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Part-3-%E9%AB%98%E7%BA%A7%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F-forwardRef-%E4%B8%8E%E5%8F%8D%E5%90%91%E6%8E%A7%E5%88%B6"><span class="toc-number">1.3.</span> <span class="toc-text">Part 3: 高级设计模式 - forwardRef 与反向控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E8%83%8C%E6%99%AF"><span class="toc-number">1.4.</span> <span class="toc-text">问题背景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%94%E6%A1%88%EF%BC%9A%E5%B7%A7%E5%A6%99%E7%9A%84%E2%80%9C%E5%8F%8D%E5%90%91%E6%8E%A7%E5%88%B6%E2%80%9D%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F"><span class="toc-number">1.5.</span> <span class="toc-text">答案：巧妙的“反向控制”设计模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9AElFocusTrap-%E7%88%B6-%E6%8F%90%E4%BE%9B%E4%B8%80%E4%B8%AA%E5%8F%AF%E8%A2%AB%E5%A1%AB%E5%85%85%E7%9A%84%E2%80%9C%E6%8F%92%E5%BA%A7%E2%80%9D"><span class="toc-number">1.5.1.</span> <span class="toc-text">第一步：ElFocusTrap (父) - 提供一个可被填充的“插座”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9AElDialogContent-%E5%AD%99-%E6%89%BE%E5%88%B0%E2%80%9C%E6%8F%92%E5%BA%A7%E2%80%9D%E5%B9%B6%E6%8F%92%E5%85%A5%E2%80%9C%E6%8F%92%E5%A4%B4%E2%80%9D"><span class="toc-number">1.5.2.</span> <span class="toc-text">第二步：ElDialogContent (孙) - 找到“插座”并插入“插头”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9AElFocusTrap-%E7%88%B6-%E6%84%9F%E7%9F%A5%E5%88%B0%E5%8F%98%E5%8C%96%E5%B9%B6%E8%A1%8C%E5%8A%A8"><span class="toc-number">1.5.3.</span> <span class="toc-text">第三步：ElFocusTrap (父) - 感知到变化并行动</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E8%AE%BA%E4%B8%8E%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3"><span class="toc-number">1.6.</span> <span class="toc-text">结论与设计思想</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

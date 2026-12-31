@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Hcm's Blog - 记录前端工程、架构思考与日常收集</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="Hcm 的个人技术博客，聚焦前端开发、工程化实践与日常知识收集。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hcm&#39;s Blog">
+<meta property="og:url" content="https://bestarming.github.io/page/4/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="Hcm 的个人技术博客，聚焦前端开发、工程化实践与日常知识收集。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/page/4/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Hcm\'s Blog',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'home'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3730a3 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">Hcm's Blog</h1><div id="site-subtitle"><span id="subtitle"></span></div><div id="site_social_icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/" title="页面布局">页面布局</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-29T23:53:22.000Z" title="发表于 2026-01-30 07:53:22">2026-01-30</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/">小程序</a></span></div><div class="content">在 UniApp 开发微信小程序时，由于移动端设备屏幕尺寸千差万别（从折叠屏到小屏手机），处理好页面宽高是实现响应式布局的关键。 以下是针对不同场景的几种主流处理方案：  1. 基础方案：使用 rpx (Responsive Pixel)这是微信小程序官方及 UniApp 最推荐的单位。  原理：规定屏幕宽度为 750rpx。无论手机屏幕真实物理像素是多少，都会等比例缩放。  计算公式：$1rpx &#x3D; (\text{屏幕宽度} &#x2F; 750) px$。  适用场景：绝大多数的 UI 组件、间距、字体大小。   2. 高度适配：利用 vh 与 100%处理“全屏”背景或滚动区域时，高度往往比宽度更棘手。  **100vh**：视口高度的 100%。常用于设置容器占满整个屏幕。  **min-height: 100vh**：保证内容不满一屏时背景不截断。  注意：在小程序中，100vh 包含导航栏和 TabBar。   3. 系统兼容：处理顶部与底部安全区不同机型（如 iPhone 14&#x2F;15 的“刘海”和底部横条）会导致 UI 被遮挡。  顶部安全距离：...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/29/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/composedPath%E7%94%A8%E6%B3%95/" title="composedPath用法">composedPath用法</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-28T19:07:09.000Z" title="发表于 2026-01-29 03:07:09">2026-01-29</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/">js</a></span></div><div class="content">在 Web 开发中，event.composedPath() 是一个非常实用但有时被忽视的方法，尤其是在处理 Shadow DOM 或复杂的嵌套结构时。 简单来说，它返回一个数组，包含了事件传播（冒泡或捕获）过程中经过的所有对象（包括 window、document、html 以及各级父元素）。  1. 基本语法JavaScript 1const path = event.composedPath();   返回值：一个由 DOM 节点组成的数组。  顺序：数组的第一项（path[0]）是事件触发的源目标（Event Target），最后一项通常是 window。    2. 核心作用：穿透 Shadow DOM这是它与 event.target 最本质的区别。  event.target 的局限性：如果你在 Shadow DOM 内部点击了一个按钮，在外部监听该事件时，event.target 会被“重定向（Retargeting）”指向 Shadow Host（宿主元素），从而隐藏了内部细节。  event.composedPath() 的优势：它能让你看到事件在 Shado...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/1%20%E5%BC%80%E7%AF%87%EF%BD%9C%E4%BD%A0%E7%9C%9F%E7%9A%84%E7%86%9F%E6%82%89%20JavaScript%20%E5%90%97%EF%BC%9F/" title="1 开篇｜你真的熟悉 JavaScript 吗？">1 开篇｜你真的熟悉 JavaScript 吗？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content"> 任何能够用 JavaScript 实现的应用系统，最终都必将用 JavaScript 实现。 —— Atwood 定律  近十年来，JavaScript 语言早已逃离出 Web 前端的束缚，广泛应用在各个领域。我们不但可以用来写前端页面，也可以利用 Node.js 写后端服务，还可以利用 Electron 写桌面应用，亦或是用 React Native、NativeScript 来写移动客户端，甚至我们还可以为嵌入式设备编写应用。 JavaScript 不但是有志于成为前端工程师的同学的必备技能，也越来越成为其他领域工程师的第二技能，比如客户端工程师学习 JavaScript 来编写跨端应用，在开发效率上更上一层楼；再比如服务端工程师学习 JavaScript 来搭建简单的后台系统，从而减轻对前端工程师的依赖。 可以说，JavaScript 已经成为了跨领域开发的首选语言，越来越成为了衡量工程师综合素质能力的标尺。正如那条著名的 Atwood 定律：任何能够用 JavaScript 实现的应用系统，最终都必将用 JavaScript 实现。 不过，要学习好 JavaScript...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/" title="10 基础篇｜最常见的对象操作方法">10 基础篇｜最常见的对象操作方法</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">前面我们已经了解了对象和属性的基本结构，以及原型链&#x2F;继承的原理。 基于这些基础知识，本章节我们来学习对象的各种常见操作，涉及对类型判断、对象锁定、对象合并、对象比较等等，是日常非常常用的。 类型判断我们判断一个对象 o 是否是类 C 的实例，通常会用到 instanceof 运算符： 1o instanceof C  它具体是怎么工作的呢？随着 ECMAScript 的版本迭代，instanceof 的逻辑也在逐渐趋于复杂，不过总体上来看还是分成了 Symbol.hasInstance 和原型链两个分支。 Symbol.hasInstance 是一个预定义的 Symbol 常量，我们之前提到过，但是没有讲它是怎么使用的。今天才轮到它上场。 第一步，判断 C 是否有 [Symbol.hasInstance] 这个函数，注意，它应该定义在构造函数本身上，而不是实例上： 1234567class MyString &#123;    static [Symbol.hasInstance](instance) &#123;      return &#x27;string&#x...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/" title="11 基础篇｜对象遍历的不同方法和适用场景">11 基础篇｜对象遍历的不同方法和适用场景</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">属性和原型链操作是对象操作中最为关键的组成部分，但只有补齐遍历这一环才能实现对象的完整访问能力。大家可以这样理解，对象就像一个拥有很多把锁的黑盒，你用相应的钥匙（key）就能打开相应的锁（value），但是你连用哪些钥匙都不知道，那么只能俩眼一抹黑，啥也做不了。 单纯依靠暴露出来的属性访问语法和 API，我们是无法遍历对象的，只有引擎的底层才知道对象的结构。前面曾经提到过对象的内部属性中有这么一个 [[OwnPropertyKeys]]，它可理解为一个数组，记录了对象的所有键（key）。 对象的遍历实际上是对键的遍历，因此都离不开对 [[OwnPropertyKeys]] 的访问，只不过策略有所不同。 我们把遍历需求分为 4 个层次：      遍历对象自身的可枚举数据Object.keys、Object.values 和 Object.entries 是遍历对象自身属性的常用方法。原型链上的属性不会被纳入最终结果： 1234567891011const obj = Object.create(&#123;    // 原型链不会被遍历    age: 12&#125;, &#1...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/12%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BB%8E%20class%20%E8%AF%AD%E6%B3%95%E8%A7%86%E8%A7%92%E7%9C%8B%E7%B1%BB%E7%9A%84%E7%BB%A7%E6%89%BF%E4%B8%8E%E5%AE%9E%E4%BE%8B%E5%88%9B%E5%BB%BA/" title="12 基础篇｜从 class 语法视角看类的继承与实例创建">12 基础篇｜从 class 语法视角看类的继承与实例创建</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">class 是什么一句话概括，class 就是构造函数的语法糖，就像 async/await 是 Promise 的语法糖一样。 不信的话，我们可以这样证明： 123456789class Foo &#123;    baz = 1;    constructor(a, b) &#123;&#125;    bar() &#123;&#125;&#125;typeof Foo // &quot;function&quot;Foo.name // &quot;Foo&quot;Foo.length // 2  我们最需要关注的是函数的 prototype 属性，它关系到 instanceof 是否能正常工作，在 Chrome 下打印出来是这样的：   可以清晰地看到，除了本来就该有的 constructor 外，bar 函数也出现在了里面，但是非函数的 baz 却没有。这很容易理解，函数可以在不同的实例之间重用，但是数据却是实例独享的。 作为一种语法糖，class 能实现的所有能力，我们用普通函数几乎都能实现。虽然如此，class 支持的 super、static 块、static...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/13%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E9%9A%90%E5%BC%8F%E7%B1%BB%E5%9E%8B%E8%BD%AC%E6%8D%A2%EF%BC%9A%E4%B8%8D%E5%90%8C%E7%B1%BB%E5%9E%8B%E7%9A%84%E6%95%B0%E6%8D%AE%E6%98%AF%E5%A6%82%E4%BD%95%E4%B8%80%E8%B5%B7%E5%B7%A5%E4%BD%9C%E7%9A%84%EF%BC%9F/" title="13 基础篇｜隐式类型转换：不同类型的数据是如何一起工作的？">13 基础篇｜隐式类型转换：不同类型的数据是如何一起工作的？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">这一章我们来学习隐式类型转换。为什么要加上隐式二字呢？因为隐式往往限定了具体的场景，有着明确规定的转换规则，比如加法运算。如果不加这两个字，那么比如把一个对象转换成字符串，可以是 String(obj)，也可以是 obj.toString()，这是两种不一致的逻辑。 类型的隐式转换常常不被重视，很多人对具体场景的理解往往是想当然的，从而产生一些非预期的结果，甚至是运行时异常。接下来，我就列举几种常见的涉及类型转换的案例，和大家一起深究背后的逻辑。 模板字符串（Template literals）模板字符串是这种带占位符的字符串，并且可以声明成带换行符的多行字符串。 123var message = `Hello!    $&#123;name&#125;`;  既然是字符串，那么上面的占位符变量 name 自然需要转换成字符串类型。 一般的对象，如果原型链上够上溯到 Object.prototype，那么就可以调用 toString() 实例函数。有的对象会重载这个函数，比如 Date，甚至像 Number 的 toString 还带有一个参数。如果没有重载，相当于： 1Obje...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/14%20%E8%BF%9B%E9%98%B6%E7%AF%87%EF%BD%9C%E4%BD%A0%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84%20JSON%20%E9%82%A3%E4%BA%9B%E4%BA%8B/" title="14 进阶篇｜你不知道的 JSON 那些事">14 进阶篇｜你不知道的 JSON 那些事</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">现在我们开启进阶篇的课程，这一部分我们主要掌握一些高级对象的使用，在涉及比较专业的场合中往往它们是不可代替的。本章节我们就从 JavaScript 中内置的最简单结构化数据 JSON 开始。 结构化数据是指按照特定格式和规则组织的数据，每个数据字段都有明确的定义和类型。结构化数据的特点是易于处理、存储和分析，因为数据的结构和关系已经明确。在 JavaScript 诞生的初期，常见的文本形式的结构化数据通常是 XML。 但是 XML 需要大量的“&lt;&gt;”标签来描述结构关系，因此体积浪费上比较严重，对于解析和网络传输上要明显逊色于 JSON。 JSON 全称叫做 JavaScript Object Notation，可见它一开始就与 JavaScript 脱不开关系。大神 Douglas Crockford 在 2002 年就发布了第一版 JSON 规范，但微软在 IE8 才开始内置对 JSON API 的支持，在此之前，都需要引用第三方库来实现。ECMAScript 规范引入 JSON 要到 ES5。 事实上，JSON 在 ECMA 是有独立规范的，那就是 ECMA-40...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/15%20%E8%BF%9B%E9%98%B6%E7%AF%87%EF%BD%9C%E5%A6%82%E4%BD%95%E7%90%86%E8%A7%A3%E7%B4%A2%E5%BC%95%E9%9B%86%E5%90%88%E4%B8%8E%E9%94%AE%E5%80%BC%E9%9B%86%E5%90%88%EF%BC%9F/" title="15 进阶篇｜如何理解索引集合与键值集合？">15 进阶篇｜如何理解索引集合与键值集合？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="content">像 XML、JSON 这种文本数据格式，往往用作不同系统之间的信息传递之用，兼顾了对人类阅读友好的特点。但是对于程序内部来说，则完全没有必要使用它，甚至很难用或者不能用。 本文我们来了解数据集合，这里指的是同一类数据的聚合体。通常我们使用数组（Array）来存储数据集，在必要的时候，它也可以很方便地转换为 JSON 来进行网络传输等跨系统交流。 索引集合我们在前面的章节中已经专门探讨过数组的创建、遍历、查找等基础操作，在什么样的场合适合使用什么样的方法。严格来说，数组也是对象的一种，只不过它以连续的非负整数来做 key，我们管这种结构叫做索引集合。  💡 在 C++ 等语言中，索引往往意味着其内存是连续的，但是 JavaScript 不一定，取决于引擎的实现，ECMAScript 并没有做出规定。实际往往是根据其大小的不同，引擎会决定使用连续内存还是链表。  ECMAScript 中内置的索引集合并非只有 Array 这一种，还有一类叫做 TypedArray 的结构，也可以称之为广义上的数组，但是它们是用来存储数字的。 之所以称之为“它们”，是因为 TypedArray 代表...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/16%20%E8%BF%9B%E9%98%B6%E7%AF%87%EF%BD%9C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%96%87%E6%9C%AC%EF%BC%8CJS%20%E4%B9%9F%E8%83%BD%E5%A4%84%E7%90%86%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%95%B0%E6%8D%AE/" title="16 进阶篇｜不只是文本，JS 也能处理二进制数据">16 进阶篇｜不只是文本，JS 也能处理二进制数据</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div></div></div></div><nav id="pagination"><div class="pagination"><a class="extend prev" rel="prev" href="/page/3/#content-inner"><i class="fas fa-chevron-left fa-fw"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/#content-inner">3</a><span class="page-number current">4</span><a class="page-number" href="/page/5/#content-inner">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/8/#content-inner">8</a><a class="extend next" rel="next" href="/page/5/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多">
+      <i class="fas fa-angle-right"></i></a></div>
+          <ul class="card-category-list expandBtn" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/Element-Plus/"><span class="card-category-list-name">Element Plus</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item parent"><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/"><span class="card-category-list-name">日常收集</span><span class="card-category-list-count">71</span><i class="fas fa-caret-left "></i></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/"><span class="card-category-list-name">ai</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/css/"><span class="card-category-list-name">css</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/electron/"><span class="card-category-list-name">electron</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/"><span class="card-category-list-name">js</span><span class="card-category-list-count">9</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/node/"><span class="card-category-list-name">node</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/python/"><span class="card-category-list-name">python</span><span class="card-category-list-count">3</span></a></li></ul></li>
+          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/Web%E7%8E%B0%E4%BB%A3%E8%A7%84%E8%8C%83/" style="font-size: 1.1em; color: #999">Web现代规范</a> <a href="/tags/%E6%95%8F%E6%8D%B7%E5%B7%A5%E4%BD%9C%E6%B5%81/" style="font-size: 1.1em; color: #999">敏捷工作流</a> <a href="/tags/MCP/" style="font-size: 1.1em; color: #999">MCP</a> <a href="/tags/%E7%BC%96%E7%A0%81%E8%BE%85%E5%8A%A9/" style="font-size: 1.1em; color: #999">编码辅助</a> <a href="/tags/%E6%8A%80%E8%83%BD%E7%AE%A1%E7%90%86/" style="font-size: 1.1em; color: #999">技能管理</a> <a href="/tags/%E7%9F%A5%E8%AF%86%E5%BA%93/" style="font-size: 1.1em; color: #999">知识库</a> <a href="/tags/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/" style="font-size: 1.1em; color: #999">工程规范</a> <a href="/tags/%E6%8F%92%E4%BB%B6%E7%94%9F%E6%80%81/" style="font-size: 1.1em; color: #999">插件生态</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%87%E5%87%86/" style="font-size: 1.1em; color: #999">前端标准</a> <a href="/tags/AI%E6%8F%90%E6%95%88/" style="font-size: 1.1em; color: #999">AI提效</a> <a href="/tags/Agent/" style="font-size: 1.1em; color: #999">Agent</a></div></div><div class="card-widget card-archives">
+    <div class="item-headline"><i class="fas fa-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/"
+            title="查看更多">
+            <i class="fas fa-angle-right"></i>
+          </a></div>
+  
+    <ul class="card-archive-list">
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/12/">
+            <span class="card-archive-list-date">
+              2026年12月
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/10/">
+            <span class="card-archive-list-date">
+              2026年10月
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/09/">
+            <span class="card-archive-list-date">
+              2026年09月
+            </span>
+            <span class="card-archive-list-count">2</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/08/">
+            <span class="card-archive-list-date">
+              2026年08月
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/06/">
+            <span class="card-archive-list-date">
+              2026年06月
+            </span>
+            <span class="card-archive-list-count">4</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/05/">
+            <span class="card-archive-list-date">
+              2026年05月
+            </span>
+            <span class="card-archive-list-count">2</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/04/">
+            <span class="card-archive-list-date">
+              2026年04月
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/03/">
+            <span class="card-archive-list-date">
+              2026年03月
+            </span>
+            <span class="card-archive-list-count">10</span>
+          </a>
+        </li>
+      
+    </ul>
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">76</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-31T09:39:03.517Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"><script>window.typedJSFn = {
+  _seq: 0,
+  init: str => {
+    window.typed = new Typed('#subtitle', Object.assign({
+      strings: str,
+      startDelay: 300,
+      typeSpeed: 150,
+      loop: true,
+      backSpeed: 50,
+    }, null))
+  },
+  run: subtitleType => {
+    const seq = ++window.typedJSFn._seq
+    const invoke = () => {
+      if (seq === window.typedJSFn._seq) subtitleType()
+    }
+
+    if (true) {
+      if (typeof Typed === 'function') invoke()
+      else btf.getScript('https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.min.js').then(invoke)
+    } else {
+      invoke()
+    }
+  },
+  fetchSubtitle: (fetcher, parser) => {
+    const seq = window.typedJSFn._seq
+    Promise.resolve()
+      .then(fetcher)
+      .then(parser)
+      .then(({ content, extra = [] }) => {
+        if (seq !== window.typedJSFn._seq) return
+        typedJSFn.processSubtitle(content, extra)
+      })
+      .catch(err => {
+        if (seq !== window.typedJSFn._seq) return
+        console.error('Failed to get the subtitle API:', err)
+        typedJSFn.processSubtitle(["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."])
+      })
+  },
+  processSubtitle: (content, extraContents = []) => {
+    if (true) {
+      const sub = ["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."].slice()
+
+      if (extraContents.length > 0) {
+        sub.unshift(...extraContents)
+      }
+
+      if (typeof content === 'string') {
+        sub.unshift(content)
+      } else if (Array.isArray(content)) {
+        sub.unshift(...content)
+      }
+
+      sub.length > 0 && typedJSFn.init(sub)
+    } else {
+      document.getElementById('subtitle').textContent = typeof content === 'string' ? content :
+        (Array.isArray(content) && content.length > 0 ? content[0] : '')
+    }
+  }
+}
+btf.addGlobalFn('pjaxSendOnce', () => {
+  window.typedJSFn._seq++
+  typed && typed.destroy()
+  window.typed = null
+}, 'typedDestroy')
+</script><script>function subtitleType () {
+  typedJSFn.processSubtitle(["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."])
+}
+typedJSFn.run(subtitleType)</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

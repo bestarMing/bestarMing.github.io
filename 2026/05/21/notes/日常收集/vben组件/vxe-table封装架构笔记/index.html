@@ -1,0 +1,715 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>vben vxe-table 封装架构笔记 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="vben vxe-table 封装架构笔记目录定位目录位置：  packages&#x2F;effects&#x2F;plugins&#x2F;src&#x2F;vxe-table&#x2F;  这一层不是简单包装 vxe-table，而是围绕后台表格场景做了一套完整封装，统一了：  表格实例控制 搜索表单 toolbar 行为 proxy 请求增强 主题与国际化 空状态与 loading 样式体系适配  目标是把原生 vxe-grid 变成符合">
+<meta property="og:type" content="article">
+<meta property="og:title" content="vben vxe-table 封装架构笔记">
+<meta property="og:url" content="https://bestarming.github.io/2026/05/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/vxe-table%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="vben vxe-table 封装架构笔记目录定位目录位置：  packages&#x2F;effects&#x2F;plugins&#x2F;src&#x2F;vxe-table&#x2F;  这一层不是简单包装 vxe-table，而是围绕后台表格场景做了一套完整封装，统一了：  表格实例控制 搜索表单 toolbar 行为 proxy 请求增强 主题与国际化 空状态与 loading 样式体系适配  目标是把原生 vxe-grid 变成符合">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-05-21T00:52:51.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.795Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "vben vxe-table 封装架构笔记",
+  "url": "https://bestarming.github.io/2026/05/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/vxe-table%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-05-21T00:52:51.000Z",
+  "dateModified": "2026-12-31T09:38:53.795Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/05/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/vxe-table%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'vben vxe-table 封装架构笔记',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">vben vxe-table 封装架构笔记</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">vben vxe-table 封装架构笔记</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-05-21T00:52:51.000Z" title="发表于 2026-05-21 08:52:51">2026-05-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.795Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/">vben组件</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="vben-vxe-table-封装架构笔记"><a href="#vben-vxe-table-封装架构笔记" class="headerlink" title="vben vxe-table 封装架构笔记"></a>vben <code>vxe-table</code> 封装架构笔记</h1><h2 id="目录定位"><a href="#目录定位" class="headerlink" title="目录定位"></a>目录定位</h2><p>目录位置：</p>
+<ul>
+<li><code>packages/effects/plugins/src/vxe-table/</code></li>
+</ul>
+<p>这一层不是简单包装 <code>vxe-table</code>，而是围绕后台表格场景做了一套完整封装，统一了：</p>
+<ul>
+<li>表格实例控制</li>
+<li>搜索表单</li>
+<li>toolbar 行为</li>
+<li>proxy 请求增强</li>
+<li>主题与国际化</li>
+<li>空状态与 loading</li>
+<li>样式体系适配</li>
+</ul>
+<p>目标是把原生 <code>vxe-grid</code> 变成符合 <code>vue-vben-admin</code> 体系的表格解决方案。</p>
+<hr>
+<h2 id="目录结构职责"><a href="#目录结构职责" class="headerlink" title="目录结构职责"></a>目录结构职责</h2><h3 id="index-ts"><a href="#index-ts" class="headerlink" title="index.ts"></a><code>index.ts</code></h3><p>统一出口。</p>
+<p>负责导出：</p>
+<ul>
+<li><code>setupVbenVxeTable</code></li>
+<li><code>VxeTableGridOptions</code></li>
+<li><code>useVbenVxeGrid</code></li>
+<li><code>VbenVxeGrid</code></li>
+<li>部分 <code>vxe-table</code> 类型</li>
+</ul>
+<p>它是外部接入这套封装的总入口。</p>
+<hr>
+<h3 id="init-ts"><a href="#init-ts" class="headerlink" title="init.ts"></a><code>init.ts</code></h3><p>全局初始化层。</p>
+<p>主要职责：</p>
+<ul>
+<li>注册 <code>vxe-table</code> 和 <code>vxe-pc-ui</code> 所需组件到 <code>VxeUI</code></li>
+<li>监听主题与语言变化，同步给 <code>VxeUI</code></li>
+<li>注册默认 formatter</li>
+<li>接收并保存 <code>useVbenForm</code>，供表格搜索表单使用</li>
+</ul>
+<p>设计要点：</p>
+<ol>
+<li>使用 <code>isInit</code> 防止重复初始化</li>
+<li>某些组件虽然不直接使用，但如果不注册，<code>vxe-table</code> 内部会报错，因此通过虚拟组件兜底</li>
+<li>通过模块级变量 <code>useTableForm</code> 共享 form 创建能力</li>
+</ol>
+<p>这说明 <code>setupVbenVxeTable()</code> 是启动阶段的前置步骤。</p>
+<hr>
+<h3 id="types-ts"><a href="#types-ts" class="headerlink" title="types.ts"></a><code>types.ts</code></h3><p>类型定义层。</p>
+<p>核心类型：</p>
+<h4 id="VxeGridProps"><a href="#VxeGridProps" class="headerlink" title="VxeGridProps"></a><code>VxeGridProps</code></h4><p>它不是原生 <code>VxeGridProps</code>，而是封装后的表格 props，包含：</p>
+<ul>
+<li><code>tableTitle</code></li>
+<li><code>tableTitleHelp</code></li>
+<li><code>class</code></li>
+<li><code>gridClass</code></li>
+<li><code>gridOptions</code></li>
+<li><code>gridEvents</code></li>
+<li><code>formOptions</code></li>
+<li><code>showSearchForm</code></li>
+<li><code>separator</code></li>
+</ul>
+<p>说明这套封装不仅管理表格，还管理搜索区和标题区。</p>
+<h4 id="VxeTableGridOptions"><a href="#VxeTableGridOptions" class="headerlink" title="VxeTableGridOptions"></a><code>VxeTableGridOptions</code></h4><p>在原生 <code>VxeGridProps</code> 基础上扩展了：</p>
+<ul>
+<li><code>toolbarConfig.search</code></li>
+</ul>
+<p>表示工具栏是否显示“切换搜索表单”按钮。</p>
+<h4 id="ExtendedVxeGridApi"><a href="#ExtendedVxeGridApi" class="headerlink" title="ExtendedVxeGridApi"></a><code>ExtendedVxeGridApi</code></h4><p>在 <code>VxeGridApi</code> 基础上补充：</p>
+<ul>
+<li><code>useStore(selector?)</code></li>
+</ul>
+<p>用于响应式订阅内部状态。</p>
+<hr>
+<h3 id="api-ts"><a href="#api-ts" class="headerlink" title="api.ts"></a><code>api.ts</code></h3><p>运行时控制中心。</p>
+<p>核心类：</p>
+<ul>
+<li><code>VxeGridApi</code></li>
+</ul>
+<p>它持有：</p>
+<ul>
+<li><code>grid: VxeGridInstance</code></li>
+<li><code>formApi: ExtendedFormApi</code></li>
+<li><code>store: Store&lt;VxeGridProps&lt;T&gt;&gt;</code></li>
+<li><code>state</code></li>
+<li><code>isMounted</code></li>
+<li><code>stateHandler</code></li>
+</ul>
+<p>它是整个表格封装的中枢，不负责渲染，但负责：</p>
+<ul>
+<li>管理状态</li>
+<li>持有实例</li>
+<li>提供命令式方法</li>
+<li>协调 grid 与 form</li>
+</ul>
+<hr>
+<h3 id="use-vxe-grid-ts"><a href="#use-vxe-grid-ts" class="headerlink" title="use-vxe-grid.ts"></a><code>use-vxe-grid.ts</code></h3><p>组合式桥接层。</p>
+<p>作用：</p>
+<ul>
+<li>创建 <code>VxeGridApi</code></li>
+<li>扩展 <code>api.useStore</code></li>
+<li>动态定义 <code>Grid</code> 组件</li>
+<li>将组件 props 同步到 <code>api</code></li>
+<li>返回 <code>[Grid, api]</code></li>
+</ul>
+<p>典型使用方式：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> [<span class="title class_">Grid</span>, gridApi] = <span class="title function_">useVbenVxeGrid</span>(options);</span><br></pre></td></tr></table></figure>
+
+<p>这是一种“组件 + 控制器”分离的用法。</p>
+<hr>
+<h3 id="use-vxe-grid-vue"><a href="#use-vxe-grid-vue" class="headerlink" title="use-vxe-grid.vue"></a><code>use-vxe-grid.vue</code></h3><p>视图容器层，也是功能编排的核心。</p>
+<p>主要负责：</p>
+<ul>
+<li>渲染 <code>VxeGrid</code></li>
+<li>创建并接管搜索表单</li>
+<li>统一 toolbar 区域</li>
+<li>合并全局配置与局部配置</li>
+<li>接管空状态和 loading</li>
+<li>处理代理请求与首屏加载</li>
+<li>透传插槽</li>
+</ul>
+<p>这是实际的功能主体。</p>
+<hr>
+<h3 id="extends-ts"><a href="#extends-ts" class="headerlink" title="extends.ts"></a><code>extends.ts</code></h3><p>增强层。</p>
+<p>主要做两件事：</p>
+<ol>
+<li>包装 <code>proxyConfig.ajax</code></li>
+<li>注册默认 formatter</li>
+</ol>
+<p>其中 <code>extendProxyOptions()</code> 会把表单值自动合并到查询参数里，减少每个页面手工拼接搜索参数的重复代码。</p>
+<hr>
+<h3 id="style-css"><a href="#style-css" class="headerlink" title="style.css"></a><code>style.css</code></h3><p>样式适配层。</p>
+<p>主要作用：</p>
+<ul>
+<li>将 <code>vxe</code> 的 CSS 变量映射到项目设计 token</li>
+<li>统一分页、toolbar、hover、空隙等样式</li>
+<li>修正布局表现</li>
+</ul>
+<p>这一层保证 <code>vxe-table</code> 的视觉表现和 vben 设计体系保持一致。</p>
+<hr>
+<h2 id="整体架构分层"><a href="#整体架构分层" class="headerlink" title="整体架构分层"></a>整体架构分层</h2><p>可以把这套封装理解成以下几层：</p>
+<ol>
+<li><p><strong>入口层</strong></p>
+<ul>
+<li><code>index.ts</code></li>
+</ul>
+</li>
+<li><p><strong>全局初始化层</strong></p>
+<ul>
+<li><code>init.ts</code></li>
+</ul>
+</li>
+<li><p><strong>类型层</strong></p>
+<ul>
+<li><code>types.ts</code></li>
+</ul>
+</li>
+<li><p><strong>运行时控制层</strong></p>
+<ul>
+<li><code>api.ts</code></li>
+</ul>
+</li>
+<li><p><strong>组合式桥接层</strong></p>
+<ul>
+<li><code>use-vxe-grid.ts</code></li>
+</ul>
+</li>
+<li><p><strong>视图容器层</strong></p>
+<ul>
+<li><code>use-vxe-grid.vue</code></li>
+</ul>
+</li>
+<li><p><strong>增强层</strong></p>
+<ul>
+<li><code>extends.ts</code></li>
+</ul>
+</li>
+<li><p><strong>样式适配层</strong></p>
+<ul>
+<li><code>style.css</code></li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="核心设计思路"><a href="#核心设计思路" class="headerlink" title="核心设计思路"></a>核心设计思路</h2><p>这套封装的核心不是“把 <code>VxeGrid</code> 包一下”，而是建立一个统一后台表格方案。</p>
+<h3 id="1-组件与控制器分离"><a href="#1-组件与控制器分离" class="headerlink" title="1. 组件与控制器分离"></a>1. 组件与控制器分离</h3><p>通过 <code>useVbenVxeGrid()</code> 返回：</p>
+<ul>
+<li><code>Grid</code>：负责渲染</li>
+<li><code>api</code>：负责控制</li>
+</ul>
+<p>这样业务层可以在组件外部通过 <code>api.reload()</code>、<code>api.setLoading()</code> 等方式控制表格，而不需要直接碰组件实例。</p>
+<hr>
+<h3 id="2-搜索表单统一由-vben-form-接管"><a href="#2-搜索表单统一由-vben-form-接管" class="headerlink" title="2. 搜索表单统一由 vben-form 接管"></a>2. 搜索表单统一由 <code>vben-form</code> 接管</h3><p>不使用原生 <code>vxe-grid.formConfig</code>，而是统一使用：</p>
+<ul>
+<li><code>formOptions</code></li>
+</ul>
+<p>优点：</p>
+<ul>
+<li>与项目内其他表单保持一致</li>
+<li>复用 <code>vben-form</code> 的能力</li>
+<li>搜索提交 &#x2F; 重置行为统一</li>
+<li>表单值与表格请求联动更可控</li>
+</ul>
+<p>因此这套封装实际管理的是：</p>
+<ul>
+<li>表格</li>
+<li>搜索表单</li>
+<li>两者之间的交互</li>
+</ul>
+<hr>
+<h3 id="3-请求代理统一增强"><a href="#3-请求代理统一增强" class="headerlink" title="3. 请求代理统一增强"></a>3. 请求代理统一增强</h3><p><code>proxyConfig.ajax</code> 会被二次包装。</p>
+<p>包装后的能力：</p>
+<ul>
+<li>自动获取表单值</li>
+<li>自动合并到请求参数</li>
+<li>过滤 <code>PointerEvent</code> 这类误传参数</li>
+<li>统一 query &#x2F; reload 相关行为</li>
+</ul>
+<p>这是一种“对第三方库进行协议增强”的思路。</p>
+<hr>
+<h3 id="4-首屏加载改为受控触发"><a href="#4-首屏加载改为受控触发" class="headerlink" title="4. 首屏加载改为受控触发"></a>4. 首屏加载改为受控触发</h3><p>原生 <code>vxe-table</code> 可以通过 <code>proxyConfig.autoLoad</code> 自动加载。</p>
+<p>但在这里，组件内部会：</p>
+<ul>
+<li>先读取原始 <code>autoLoad</code></li>
+<li>再关闭原生自动加载</li>
+<li>等 form 默认值准备好后，手动触发首次查询</li>
+</ul>
+<p>这样避免了：</p>
+<ul>
+<li>表单默认值还没就绪</li>
+<li>首次请求丢参数</li>
+<li>表格和表单初始化时序不一致</li>
+</ul>
+<hr>
+<h3 id="5-工具栏配置被“半接管”"><a href="#5-工具栏配置被“半接管”" class="headerlink" title="5. 工具栏配置被“半接管”"></a>5. 工具栏配置被“半接管”</h3><p>toolbar 不是完全开放自定义，而是统一约束结构：</p>
+<ul>
+<li>左侧：标题 &#x2F; toolbar-actions</li>
+<li>右侧：toolbar-tools</li>
+<li>可自动注入搜索按钮</li>
+</ul>
+<p>这样做的目的：</p>
+<ul>
+<li>降低使用复杂度</li>
+<li>减少不同页面 toolbar 结构失控</li>
+<li>降低后续维护成本</li>
+</ul>
+<hr>
+<h2 id="api-ts-的设计模式与架构"><a href="#api-ts-的设计模式与架构" class="headerlink" title="api.ts 的设计模式与架构"></a><code>api.ts</code> 的设计模式与架构</h2><p>文件位置：</p>
+<ul>
+<li><code>packages/effects/plugins/src/vxe-table/api.ts</code></li>
+</ul>
+<p>这个文件是整个封装的“无 UI 控制核心”。</p>
+<h3 id="一句话定义"><a href="#一句话定义" class="headerlink" title="一句话定义"></a>一句话定义</h3><p><code>VxeGridApi</code> 是一个面向业务层的表格控制器 &#x2F; 外观对象，用于统一封装表格实例、表单实例、状态仓库和命令式操作。</p>
+<hr>
+<h2 id="VxeGridApi-的职责"><a href="#VxeGridApi-的职责" class="headerlink" title="VxeGridApi 的职责"></a><code>VxeGridApi</code> 的职责</h2><h3 id="1-持有运行时依赖"><a href="#1-持有运行时依赖" class="headerlink" title="1. 持有运行时依赖"></a>1. 持有运行时依赖</h3><ul>
+<li><code>grid</code></li>
+<li><code>formApi</code></li>
+<li><code>store</code></li>
+</ul>
+<h3 id="2-管理内部状态"><a href="#2-管理内部状态" class="headerlink" title="2. 管理内部状态"></a>2. 管理内部状态</h3><ul>
+<li>默认状态初始化</li>
+<li>状态更新</li>
+<li>状态快照同步</li>
+</ul>
+<h3 id="3-提供命令式操作"><a href="#3-提供命令式操作" class="headerlink" title="3. 提供命令式操作"></a>3. 提供命令式操作</h3><ul>
+<li><code>query</code></li>
+<li><code>reload</code></li>
+<li><code>setGridOptions</code></li>
+<li><code>setLoading</code></li>
+<li><code>setState</code></li>
+<li><code>toggleSearchForm</code></li>
+</ul>
+<h3 id="4-管理生命周期"><a href="#4-管理生命周期" class="headerlink" title="4. 管理生命周期"></a>4. 管理生命周期</h3><ul>
+<li><code>mount</code></li>
+<li><code>unmount</code></li>
+</ul>
+<hr>
+<h2 id="api-ts-体现的设计模式"><a href="#api-ts-体现的设计模式" class="headerlink" title="api.ts 体现的设计模式"></a><code>api.ts</code> 体现的设计模式</h2><h3 id="1-Facade-模式"><a href="#1-Facade-模式" class="headerlink" title="1. Facade 模式"></a>1. Facade 模式</h3><p><code>VxeGridApi</code> 对外暴露统一 API，屏蔽底层细节。</p>
+<p>业务只需要调用：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">api.<span class="title function_">reload</span>();</span><br><span class="line">api.<span class="title function_">setLoading</span>(<span class="literal">true</span>);</span><br><span class="line">api.<span class="title function_">toggleSearchForm</span>();</span><br></pre></td></tr></table></figure>
+
+<p>不需要知道：</p>
+<ul>
+<li><code>grid.commitProxy</code> 细节</li>
+<li><code>store.setState</code> 细节</li>
+<li>表单实例何时可用</li>
+<li>状态如何深度合并</li>
+</ul>
+<p>因此它首先是一个 Facade。</p>
+<hr>
+<h3 id="2-Controller-模式"><a href="#2-Controller-模式" class="headerlink" title="2. Controller 模式"></a>2. Controller 模式</h3><p>它不直接渲染 UI，但负责驱动 UI 行为和状态流转。</p>
+<p>典型表现：</p>
+<ul>
+<li><code>mount()</code> 绑定真实实例</li>
+<li><code>reload()</code> 驱动表格请求</li>
+<li><code>setState()</code> 驱动视图响应</li>
+<li><code>unmount()</code> 管理生命周期结束</li>
+</ul>
+<p>所以它也可以看作一个前端控制器对象。</p>
+<hr>
+<h3 id="3-Store-模式"><a href="#3-Store-模式" class="headerlink" title="3. Store 模式"></a>3. Store 模式</h3><p>内部状态并没有只依赖 Vue <code>ref/reactive</code>，而是使用独立 <code>Store</code> 承载。</p>
+<p>这样带来的好处：</p>
+<ul>
+<li>API 可以独立于组件存在</li>
+<li>组件通过 <code>useStore</code> 订阅状态</li>
+<li>状态更新路径统一</li>
+</ul>
+<p>这是一种“控制器 + 独立状态容器”的结构。</p>
+<hr>
+<h3 id="4-Command-风格接口"><a href="#4-Command-风格接口" class="headerlink" title="4. Command 风格接口"></a>4. Command 风格接口</h3><p>以下方法都属于明确意图的命令：</p>
+<ul>
+<li><code>query()</code></li>
+<li><code>reload()</code></li>
+<li><code>setLoading()</code></li>
+<li><code>toggleSearchForm()</code></li>
+</ul>
+<p>调用方表达的是“要做什么”，而不是“如何修改内部对象”。</p>
+<p>这比直接改内部字段更稳定，也更容易维护。</p>
+<hr>
+<h3 id="5-Strategy-风格状态更新"><a href="#5-Strategy-风格状态更新" class="headerlink" title="5. Strategy 风格状态更新"></a>5. Strategy 风格状态更新</h3><p><code>setState()</code> 支持两种更新方式：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">api.<span class="title function_">setState</span>(&#123; <span class="attr">showSearchForm</span>: <span class="literal">false</span> &#125;);</span><br><span class="line">api.<span class="title function_">setState</span>(<span class="function">(<span class="params">prev</span>) =&gt;</span> (&#123; <span class="attr">showSearchForm</span>: !prev.<span class="property">showSearchForm</span> &#125;));</span><br></pre></td></tr></table></figure>
+
+<p>这是一种“对象更新 + 函数更新”的双策略接口，类似 React 风格状态更新方式。</p>
+<hr>
+<h3 id="6-Factory-风格默认状态初始化"><a href="#6-Factory-风格默认状态初始化" class="headerlink" title="6. Factory 风格默认状态初始化"></a>6. Factory 风格默认状态初始化</h3><p><code>getDefaultState()</code> 用来集中创建默认状态，而不是把默认值散落在构造函数里。</p>
+<p>它是一个轻量的工厂函数。</p>
+<hr>
+<h2 id="VxeGridApi-的初始化流程"><a href="#VxeGridApi-的初始化流程" class="headerlink" title="VxeGridApi 的初始化流程"></a><code>VxeGridApi</code> 的初始化流程</h2><h3 id="默认状态"><a href="#默认状态" class="headerlink" title="默认状态"></a>默认状态</h3><p>默认状态包括：</p>
+<ul>
+<li><code>class</code></li>
+<li><code>gridClass</code></li>
+<li><code>gridOptions</code></li>
+<li><code>gridEvents</code></li>
+<li><code>formOptions</code></li>
+<li><code>showSearchForm</code></li>
+</ul>
+<p>说明它管理的不只是表格，还包括外层布局和搜索区状态。</p>
+<h3 id="构造过程"><a href="#构造过程" class="headerlink" title="构造过程"></a>构造过程</h3><p>构造函数主要做：</p>
+<ol>
+<li>拷贝外部传入的 <code>options</code></li>
+<li>生成默认状态</li>
+<li>通过 <code>mergeWithArrayOverride()</code> 合并</li>
+<li>创建 <code>Store</code></li>
+<li>在 <code>onUpdate</code> 中同步 <code>this.state</code></li>
+<li>初始化 <code>StateHandler</code></li>
+<li>调用 <code>bindMethods(this)</code></li>
+</ol>
+<p>这说明对象创建时就已经建立了完整的状态与方法运行环境。</p>
+<hr>
+<h2 id="api-ts-的结构特点"><a href="#api-ts-的结构特点" class="headerlink" title="api.ts 的结构特点"></a><code>api.ts</code> 的结构特点</h2><h3 id="1-命令式-API-友好"><a href="#1-命令式-API-友好" class="headerlink" title="1. 命令式 API 友好"></a>1. 命令式 API 友好</h3><p>非常适合业务层写法：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">gridApi.<span class="title function_">reload</span>();</span><br><span class="line">gridApi.<span class="title function_">setLoading</span>(<span class="literal">true</span>);</span><br><span class="line">gridApi.<span class="title function_">setGridOptions</span>(&#123; <span class="attr">loading</span>: <span class="literal">false</span> &#125;);</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-与组件解耦"><a href="#2-与组件解耦" class="headerlink" title="2. 与组件解耦"></a>2. 与组件解耦</h3><p><code>api</code> 可以在组件外持有并调用，不依赖模板内直接操作。</p>
+<h3 id="3-支持深度局部更新"><a href="#3-支持深度局部更新" class="headerlink" title="3. 支持深度局部更新"></a>3. 支持深度局部更新</h3><p>通过 <code>mergeWithArrayOverride()</code>，可以只改局部配置，而不用每次覆盖整个 <code>gridOptions</code>。</p>
+<h3 id="4-具备生命周期意识"><a href="#4-具备生命周期意识" class="headerlink" title="4. 具备生命周期意识"></a>4. 具备生命周期意识</h3><p>只有在 <code>mount()</code> 之后，<code>grid</code> 和 <code>formApi</code> 才是真正可用的。</p>
+<p>因此这是一个有运行阶段概念的控制器，不是普通工具类。</p>
+<hr>
+<h2 id="api-ts-在整体架构中的位置"><a href="#api-ts-在整体架构中的位置" class="headerlink" title="api.ts 在整体架构中的位置"></a><code>api.ts</code> 在整体架构中的位置</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">  A[业务页面] --&gt; B[VxeGridApi]</span><br><span class="line">  B --&gt; C[Store]</span><br><span class="line">  B --&gt; D[VxeGridInstance]</span><br><span class="line">  B --&gt; E[ExtendedFormApi]</span><br><span class="line">  F[use-vxe-grid.vue] --&gt; B</span><br><span class="line">  F --&gt; C</span><br></pre></td></tr></table></figure>
+
+<p>职责关系：</p>
+<ul>
+<li>业务页面调用 <code>api</code></li>
+<li><code>api</code> 协调状态和命令</li>
+<li>Vue 组件负责渲染和挂载实例</li>
+<li>Store 保存响应式状态</li>
+<li>真正执行查询的是 <code>VxeGridInstance</code></li>
+</ul>
+<hr>
+<h2 id="use-vxe-grid-vue-的关键编排逻辑"><a href="#use-vxe-grid-vue-的关键编排逻辑" class="headerlink" title="use-vxe-grid.vue 的关键编排逻辑"></a><code>use-vxe-grid.vue</code> 的关键编排逻辑</h2><h3 id="1-状态优先级合并"><a href="#1-状态优先级合并" class="headerlink" title="1. 状态优先级合并"></a>1. 状态优先级合并</h3><p>通过 <code>usePriorityValues(props, state)</code> 合并：</p>
+<ul>
+<li>外部 props</li>
+<li>内部 store 状态</li>
+</ul>
+<p>说明它同时支持：</p>
+<ul>
+<li>外部受控</li>
+<li>API 动态控制</li>
+</ul>
+<hr>
+<h3 id="2-搜索表单创建"><a href="#2-搜索表单创建" class="headerlink" title="2. 搜索表单创建"></a>2. 搜索表单创建</h3><p>内部通过 <code>useTableForm()</code> 创建统一搜索表单，并约定：</p>
+<ul>
+<li>提交时刷新表格</li>
+<li>重置时根据值变化决定是否刷新</li>
+<li>自动记录最新提交值</li>
+</ul>
+<p>这样查询参数始终以“最后一次提交的表单值”为准。</p>
+<hr>
+<h3 id="3-toolbar-统一计算"><a href="#3-toolbar-统一计算" class="headerlink" title="3. toolbar 统一计算"></a>3. toolbar 统一计算</h3><p>toolbar 会综合：</p>
+<ul>
+<li><code>table-title</code></li>
+<li><code>toolbar-actions</code></li>
+<li><code>toolbar-tools</code></li>
+<li><code>toolbarConfig.search</code></li>
+</ul>
+<p>统一生成最终 <code>toolbarConfig</code>，并在需要时自动补上搜索按钮。</p>
+<hr>
+<h3 id="4-最终-options-统一合并"><a href="#4-最终-options-统一合并" class="headerlink" title="4. 最终 options 统一合并"></a>4. 最终 <code>options</code> 统一合并</h3><p>合并来源包括：</p>
+<ul>
+<li>toolbarOptions</li>
+<li>局部 gridOptions</li>
+<li>全局 grid 配置</li>
+</ul>
+<p>合并后再统一修正：</p>
+<ul>
+<li><code>proxyConfig.enabled</code></li>
+<li><code>proxyConfig.autoLoad</code></li>
+<li><code>pagerConfig</code></li>
+<li><code>formConfig.enabled = false</code></li>
+</ul>
+<p>说明组件层对原生配置做了“收口治理”。</p>
+<hr>
+<h3 id="5-首次受控加载"><a href="#5-首次受控加载" class="headerlink" title="5. 首次受控加载"></a>5. 首次受控加载</h3><p>在 <code>init()</code> 中读取 <code>proxyConfig.autoLoad</code>，然后在 form 就绪后主动触发首次查询。</p>
+<p>这是解决“表单默认值与自动加载时序冲突”的关键手段。</p>
+<hr>
+<h2 id="这套封装的优点"><a href="#这套封装的优点" class="headerlink" title="这套封装的优点"></a>这套封装的优点</h2><h3 id="1-降低业务接入复杂度"><a href="#1-降低业务接入复杂度" class="headerlink" title="1. 降低业务接入复杂度"></a>1. 降低业务接入复杂度</h3><p>业务方只要关心：</p>
+<ul>
+<li>列定义</li>
+<li>请求定义</li>
+<li>搜索项定义</li>
+<li>toolbar 插槽</li>
+<li>表格操作 API</li>
+</ul>
+<p>其他细节都被封装掉。</p>
+<h3 id="2-强一致性"><a href="#2-强一致性" class="headerlink" title="2. 强一致性"></a>2. 强一致性</h3><p>统一了：</p>
+<ul>
+<li>表单行为</li>
+<li>分页行为</li>
+<li>空状态</li>
+<li>loading</li>
+<li>toolbar</li>
+<li>主题</li>
+<li>国际化</li>
+<li>样式</li>
+</ul>
+<h3 id="3-命令式与响应式兼顾"><a href="#3-命令式与响应式兼顾" class="headerlink" title="3. 命令式与响应式兼顾"></a>3. 命令式与响应式兼顾</h3><ul>
+<li>命令式：<code>api.reload()</code></li>
+<li>响应式：<code>api.useStore()</code></li>
+</ul>
+<h3 id="4-适合后台复杂表格场景"><a href="#4-适合后台复杂表格场景" class="headerlink" title="4. 适合后台复杂表格场景"></a>4. 适合后台复杂表格场景</h3><p>特别适用于“搜索 + 分页 + 代理请求 + 自定义 toolbar + 外部刷新”的后台页面。</p>
+<hr>
+<h2 id="这套封装的代价"><a href="#这套封装的代价" class="headerlink" title="这套封装的代价"></a>这套封装的代价</h2><h3 id="1-自由度下降"><a href="#1-自由度下降" class="headerlink" title="1. 自由度下降"></a>1. 自由度下降</h3><p>为了统一性，牺牲了原生 <code>vxe-grid</code> 的部分开放能力，例如：</p>
+<ul>
+<li><code>formConfig</code> 不再推荐使用</li>
+<li>toolbar 结构被部分接管</li>
+</ul>
+<h3 id="2-理解成本上升"><a href="#2-理解成本上升" class="headerlink" title="2. 理解成本上升"></a>2. 理解成本上升</h3><p>需要先理解：</p>
+<ul>
+<li><code>api</code></li>
+<li><code>store</code></li>
+<li><code>props</code></li>
+<li><code>.vue</code> 组件</li>
+<li><code>proxyConfig</code> 增强逻辑</li>
+</ul>
+<p>它不是简单组件，而是一整套小框架。</p>
+<h3 id="3-初始化有前置条件"><a href="#3-初始化有前置条件" class="headerlink" title="3. 初始化有前置条件"></a>3. 初始化有前置条件</h3><p>必须先执行：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">setupVbenVxeTable</span>(...)</span><br></pre></td></tr></table></figure>
+
+<p>否则内部 form 能力无法正常工作。</p>
+<hr>
+<h2 id="一句话总结"><a href="#一句话总结" class="headerlink" title="一句话总结"></a>一句话总结</h2><p>这套 <code>vxe-table</code> 封装的本质是：</p>
+<blockquote>
+<p>以 <code>VxeGridApi</code> 作为控制中枢，以 <code>use-vxe-grid.vue</code> 作为渲染容器，以 <code>vben-form</code> 替代原生搜索表单，以增强层统一处理请求与格式化，最终把原生 <code>vxe-grid</code> 提升为符合 vben 后台体系的标准化表格解决方案。</p>
+</blockquote>
+<hr>
+<h2 id="推荐阅读顺序"><a href="#推荐阅读顺序" class="headerlink" title="推荐阅读顺序"></a>推荐阅读顺序</h2><p>如果从“使用方式”理解：</p>
+<ol>
+<li><code>packages/effects/plugins/src/vxe-table/use-vxe-grid.ts</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/use-vxe-grid.vue</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/api.ts</code></li>
+</ol>
+<p>如果从“架构设计”理解：</p>
+<ol>
+<li><code>packages/effects/plugins/src/vxe-table/types.ts</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/init.ts</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/extends.ts</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/api.ts</code></li>
+</ol>
+<hr>
+<h2 id="重点文件索引"><a href="#重点文件索引" class="headerlink" title="重点文件索引"></a>重点文件索引</h2><ul>
+<li><code>packages/effects/plugins/src/vxe-table/index.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/init.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/types.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/api.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/use-vxe-grid.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/use-vxe-grid.vue:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/extends.ts:1</code></li>
+<li><code>packages/effects/plugins/src/vxe-table/style.css:1</code></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/05/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/vxe-table%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/">https://bestarming.github.io/2026/05/21/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/vxe-table%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/06/11/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/python/flask-tutorial/" title="Flask 使用教程 ⭐⭐⭐ 全面入门指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Flask 使用教程 ⭐⭐⭐ 全面入门指南</div></div><div class="info-2"><div class="info-item-1">Flask 使用教程 ⭐~⭐⭐ 全面入门指南 目标读者：有 Python 基础，第一次接触 Flask 的开发者预计时间：60-90 分钟（含动手练习）前置要求：Python 3.8+ 基础语法、pip 包管理、命令行基本操作学习路径：用户路径 — 第 1~2 阶段Flask 版本：3.x（示例代码基于 Flask 3.1）   完成本教程后，你将能够：  独立搭建 Flask 开发环境并运行第一个应用 理解路由（Routing）、视图函数（View Function）和请求-响应循环的工作方式 使用 Jinja2 模板引擎渲染动态页面 处理表单提交和数据验证 通过 Flask-SQLAlchemy 完成数据库的增删改查 用蓝图（Blueprint）组织项目结构 把应用部署到生产环境   1. Flask 是什么Flask 是一个用 Python 编写的 Web 应用框架。它由 Armin Ronacher 在 2010 年发布，设计哲学是”微框架（Microframework）”——只内置路由、请求&#x2F;响应处理和模板渲染这些 Web 开发中最常用的功能，其余能力（数据库...</div></div></div></a><a class="pagination-related" href="/2026/05/06/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/js%E4%B8%BB%E7%BA%BF%E7%A8%8B%E5%A0%B5%E5%A1%9E%E5%A4%84%E7%90%86/" title="js主线程堵塞处理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">js主线程堵塞处理</div></div><div class="info-2"><div class="info-item-1">以下是针对前端主线程（Main Thread）堵塞问题的系统性处理方案，分为 诊断 → 紧急止血 → 根治优化 → 长效预防 四个层级。  一、诊断与定位（先确认病因）在动手修复前，需明确是哪种堵塞：    症状 可能原因 诊断工具    点击无反应，动画卡顿 JS 长任务（Long Task &gt; 50ms） Chrome Performance 面板、Long Tasks API   滚动掉帧，页面撕裂 渲染阻塞（重排&#x2F;重绘、层爆炸） Layers 面板、Paint Profiler   内存飙升后崩溃 内存泄漏（闭包、定时器、DOM 引用） Memory 面板、Performance Monitor   首屏白屏时间长 阻塞式资源加载（同步脚本、大 CSS） Network 面板、Lighthouse   关键指标（RAIL 模型）：  Response: 用户输入响应 &lt; 100ms  Animation: 每帧生成 &lt; 16ms (60fps)  Idle: 主线程空闲切片利用  Load: 关键路径资源 &lt; 1s    二、紧急处理方案...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#vben-vxe-table-%E5%B0%81%E8%A3%85%E6%9E%B6%E6%9E%84%E7%AC%94%E8%AE%B0"><span class="toc-number">1.</span> <span class="toc-text">vben vxe-table 封装架构笔记</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95%E5%AE%9A%E4%BD%8D"><span class="toc-number">1.1.</span> <span class="toc-text">目录定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%E8%81%8C%E8%B4%A3"><span class="toc-number">1.2.</span> <span class="toc-text">目录结构职责</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#index-ts"><span class="toc-number">1.2.1.</span> <span class="toc-text">index.ts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#init-ts"><span class="toc-number">1.2.2.</span> <span class="toc-text">init.ts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#types-ts"><span class="toc-number">1.2.3.</span> <span class="toc-text">types.ts</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#VxeGridProps"><span class="toc-number">1.2.3.1.</span> <span class="toc-text">VxeGridProps</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#VxeTableGridOptions"><span class="toc-number">1.2.3.2.</span> <span class="toc-text">VxeTableGridOptions</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#ExtendedVxeGridApi"><span class="toc-number">1.2.3.3.</span> <span class="toc-text">ExtendedVxeGridApi</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#api-ts"><span class="toc-number">1.2.4.</span> <span class="toc-text">api.ts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#use-vxe-grid-ts"><span class="toc-number">1.2.5.</span> <span class="toc-text">use-vxe-grid.ts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#use-vxe-grid-vue"><span class="toc-number">1.2.6.</span> <span class="toc-text">use-vxe-grid.vue</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#extends-ts"><span class="toc-number">1.2.7.</span> <span class="toc-text">extends.ts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#style-css"><span class="toc-number">1.2.8.</span> <span class="toc-text">style.css</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E5%88%86%E5%B1%82"><span class="toc-number">1.3.</span> <span class="toc-text">整体架构分层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF"><span class="toc-number">1.4.</span> <span class="toc-text">核心设计思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%BB%84%E4%BB%B6%E4%B8%8E%E6%8E%A7%E5%88%B6%E5%99%A8%E5%88%86%E7%A6%BB"><span class="toc-number">1.4.1.</span> <span class="toc-text">1. 组件与控制器分离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%90%9C%E7%B4%A2%E8%A1%A8%E5%8D%95%E7%BB%9F%E4%B8%80%E7%94%B1-vben-form-%E6%8E%A5%E7%AE%A1"><span class="toc-number">1.4.2.</span> <span class="toc-text">2. 搜索表单统一由 vben-form 接管</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AF%B7%E6%B1%82%E4%BB%A3%E7%90%86%E7%BB%9F%E4%B8%80%E5%A2%9E%E5%BC%BA"><span class="toc-number">1.4.3.</span> <span class="toc-text">3. 请求代理统一增强</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%A6%96%E5%B1%8F%E5%8A%A0%E8%BD%BD%E6%94%B9%E4%B8%BA%E5%8F%97%E6%8E%A7%E8%A7%A6%E5%8F%91"><span class="toc-number">1.4.4.</span> <span class="toc-text">4. 首屏加载改为受控触发</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E5%B7%A5%E5%85%B7%E6%A0%8F%E9%85%8D%E7%BD%AE%E8%A2%AB%E2%80%9C%E5%8D%8A%E6%8E%A5%E7%AE%A1%E2%80%9D"><span class="toc-number">1.4.5.</span> <span class="toc-text">5. 工具栏配置被“半接管”</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#api-ts-%E7%9A%84%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%9E%B6%E6%9E%84"><span class="toc-number">1.5.</span> <span class="toc-text">api.ts 的设计模式与架构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E5%AE%9A%E4%B9%89"><span class="toc-number">1.5.1.</span> <span class="toc-text">一句话定义</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#VxeGridApi-%E7%9A%84%E8%81%8C%E8%B4%A3"><span class="toc-number">1.6.</span> <span class="toc-text">VxeGridApi 的职责</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%8C%81%E6%9C%89%E8%BF%90%E8%A1%8C%E6%97%B6%E4%BE%9D%E8%B5%96"><span class="toc-number">1.6.1.</span> <span class="toc-text">1. 持有运行时依赖</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E7%AE%A1%E7%90%86%E5%86%85%E9%83%A8%E7%8A%B6%E6%80%81"><span class="toc-number">1.6.2.</span> <span class="toc-text">2. 管理内部状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%8F%90%E4%BE%9B%E5%91%BD%E4%BB%A4%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-number">1.6.3.</span> <span class="toc-text">3. 提供命令式操作</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E7%AE%A1%E7%90%86%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">1.6.4.</span> <span class="toc-text">4. 管理生命周期</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#api-ts-%E4%BD%93%E7%8E%B0%E7%9A%84%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F"><span class="toc-number">1.7.</span> <span class="toc-text">api.ts 体现的设计模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Facade-%E6%A8%A1%E5%BC%8F"><span class="toc-number">1.7.1.</span> <span class="toc-text">1. Facade 模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Controller-%E6%A8%A1%E5%BC%8F"><span class="toc-number">1.7.2.</span> <span class="toc-text">2. Controller 模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Store-%E6%A8%A1%E5%BC%8F"><span class="toc-number">1.7.3.</span> <span class="toc-text">3. Store 模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Command-%E9%A3%8E%E6%A0%BC%E6%8E%A5%E5%8F%A3"><span class="toc-number">1.7.4.</span> <span class="toc-text">4. Command 风格接口</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-Strategy-%E9%A3%8E%E6%A0%BC%E7%8A%B6%E6%80%81%E6%9B%B4%E6%96%B0"><span class="toc-number">1.7.5.</span> <span class="toc-text">5. Strategy 风格状态更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-Factory-%E9%A3%8E%E6%A0%BC%E9%BB%98%E8%AE%A4%E7%8A%B6%E6%80%81%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-number">1.7.6.</span> <span class="toc-text">6. Factory 风格默认状态初始化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#VxeGridApi-%E7%9A%84%E5%88%9D%E5%A7%8B%E5%8C%96%E6%B5%81%E7%A8%8B"><span class="toc-number">1.8.</span> <span class="toc-text">VxeGridApi 的初始化流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%BB%98%E8%AE%A4%E7%8A%B6%E6%80%81"><span class="toc-number">1.8.1.</span> <span class="toc-text">默认状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E8%BF%87%E7%A8%8B"><span class="toc-number">1.8.2.</span> <span class="toc-text">构造过程</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#api-ts-%E7%9A%84%E7%BB%93%E6%9E%84%E7%89%B9%E7%82%B9"><span class="toc-number">1.9.</span> <span class="toc-text">api.ts 的结构特点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%91%BD%E4%BB%A4%E5%BC%8F-API-%E5%8F%8B%E5%A5%BD"><span class="toc-number">1.9.1.</span> <span class="toc-text">1. 命令式 API 友好</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%8E%E7%BB%84%E4%BB%B6%E8%A7%A3%E8%80%A6"><span class="toc-number">1.9.2.</span> <span class="toc-text">2. 与组件解耦</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%94%AF%E6%8C%81%E6%B7%B1%E5%BA%A6%E5%B1%80%E9%83%A8%E6%9B%B4%E6%96%B0"><span class="toc-number">1.9.3.</span> <span class="toc-text">3. 支持深度局部更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%85%B7%E5%A4%87%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%84%8F%E8%AF%86"><span class="toc-number">1.9.4.</span> <span class="toc-text">4. 具备生命周期意识</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#api-ts-%E5%9C%A8%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%AD%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="toc-number">1.10.</span> <span class="toc-text">api.ts 在整体架构中的位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#use-vxe-grid-vue-%E7%9A%84%E5%85%B3%E9%94%AE%E7%BC%96%E6%8E%92%E9%80%BB%E8%BE%91"><span class="toc-number">1.11.</span> <span class="toc-text">use-vxe-grid.vue 的关键编排逻辑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%8A%B6%E6%80%81%E4%BC%98%E5%85%88%E7%BA%A7%E5%90%88%E5%B9%B6"><span class="toc-number">1.11.1.</span> <span class="toc-text">1. 状态优先级合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%90%9C%E7%B4%A2%E8%A1%A8%E5%8D%95%E5%88%9B%E5%BB%BA"><span class="toc-number">1.11.2.</span> <span class="toc-text">2. 搜索表单创建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-toolbar-%E7%BB%9F%E4%B8%80%E8%AE%A1%E7%AE%97"><span class="toc-number">1.11.3.</span> <span class="toc-text">3. toolbar 统一计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E6%9C%80%E7%BB%88-options-%E7%BB%9F%E4%B8%80%E5%90%88%E5%B9%B6"><span class="toc-number">1.11.4.</span> <span class="toc-text">4. 最终 options 统一合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E9%A6%96%E6%AC%A1%E5%8F%97%E6%8E%A7%E5%8A%A0%E8%BD%BD"><span class="toc-number">1.11.5.</span> <span class="toc-text">5. 首次受控加载</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E5%A5%97%E5%B0%81%E8%A3%85%E7%9A%84%E4%BC%98%E7%82%B9"><span class="toc-number">1.12.</span> <span class="toc-text">这套封装的优点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%99%8D%E4%BD%8E%E4%B8%9A%E5%8A%A1%E6%8E%A5%E5%85%A5%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-number">1.12.1.</span> <span class="toc-text">1. 降低业务接入复杂度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BC%BA%E4%B8%80%E8%87%B4%E6%80%A7"><span class="toc-number">1.12.2.</span> <span class="toc-text">2. 强一致性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%91%BD%E4%BB%A4%E5%BC%8F%E4%B8%8E%E5%93%8D%E5%BA%94%E5%BC%8F%E5%85%BC%E9%A1%BE"><span class="toc-number">1.12.3.</span> <span class="toc-text">3. 命令式与响应式兼顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%80%82%E5%90%88%E5%90%8E%E5%8F%B0%E5%A4%8D%E6%9D%82%E8%A1%A8%E6%A0%BC%E5%9C%BA%E6%99%AF"><span class="toc-number">1.12.4.</span> <span class="toc-text">4. 适合后台复杂表格场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E5%A5%97%E5%B0%81%E8%A3%85%E7%9A%84%E4%BB%A3%E4%BB%B7"><span class="toc-number">1.13.</span> <span class="toc-text">这套封装的代价</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%87%AA%E7%94%B1%E5%BA%A6%E4%B8%8B%E9%99%8D"><span class="toc-number">1.13.1.</span> <span class="toc-text">1. 自由度下降</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E7%90%86%E8%A7%A3%E6%88%90%E6%9C%AC%E4%B8%8A%E5%8D%87"><span class="toc-number">1.13.2.</span> <span class="toc-text">2. 理解成本上升</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%9C%89%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="toc-number">1.13.3.</span> <span class="toc-text">3. 初始化有前置条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%80%BB%E7%BB%93"><span class="toc-number">1.14.</span> <span class="toc-text">一句话总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E9%98%85%E8%AF%BB%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.15.</span> <span class="toc-text">推荐阅读顺序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E7%82%B9%E6%96%87%E4%BB%B6%E7%B4%A2%E5%BC%95"><span class="toc-number">1.16.</span> <span class="toc-text">重点文件索引</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>页面布局 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="在 UniApp 开发微信小程序时，由于移动端设备屏幕尺寸千差万别（从折叠屏到小屏手机），处理好页面宽高是实现响应式布局的关键。 以下是针对不同场景的几种主流处理方案：  1. 基础方案：使用 rpx (Responsive Pixel)这是微信小程序官方及 UniApp 最推荐的单位。  原理：规定屏幕宽度为 750rpx。无论手机屏幕真实物理像素是多少，都会等比例缩放。  计算公式：$1rpx">
+<meta property="og:type" content="article">
+<meta property="og:title" content="页面布局">
+<meta property="og:url" content="https://bestarming.github.io/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="在 UniApp 开发微信小程序时，由于移动端设备屏幕尺寸千差万别（从折叠屏到小屏手机），处理好页面宽高是实现响应式布局的关键。 以下是针对不同场景的几种主流处理方案：  1. 基础方案：使用 rpx (Responsive Pixel)这是微信小程序官方及 UniApp 最推荐的单位。  原理：规定屏幕宽度为 750rpx。无论手机屏幕真实物理像素是多少，都会等比例缩放。  计算公式：$1rpx">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-01-29T23:53:22.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.838Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "页面布局",
+  "url": "https://bestarming.github.io/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-01-29T23:53:22.000Z",
+  "dateModified": "2026-12-31T09:38:53.838Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '页面布局',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">页面布局</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">页面布局</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-01-29T23:53:22.000Z" title="发表于 2026-01-30 07:53:22">2026-01-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.838Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/">小程序</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>在 UniApp 开发微信小程序时，由于移动端设备屏幕尺寸千差万别（从折叠屏到小屏手机），处理好页面宽高是实现<strong>响应式布局</strong>的关键。</p>
+<p>以下是针对不同场景的几种主流处理方案：</p>
+<hr>
+<h3 id="1-基础方案：使用-rpx-Responsive-Pixel"><a href="#1-基础方案：使用-rpx-Responsive-Pixel" class="headerlink" title="1. 基础方案：使用 rpx (Responsive Pixel)"></a>1. 基础方案：使用 <code>rpx</code> (Responsive Pixel)</h3><p>这是微信小程序官方及 UniApp 最推荐的单位。</p>
+<ul>
+<li><p><strong>原理</strong>：规定屏幕宽度为 <strong>750rpx</strong>。无论手机屏幕真实物理像素是多少，都会等比例缩放。</p>
+</li>
+<li><p><strong>计算公式</strong>：$1rpx &#x3D; (\text{屏幕宽度} &#x2F; 750) px$。</p>
+</li>
+<li><p><strong>适用场景</strong>：绝大多数的 UI 组件、间距、字体大小。</p>
+</li>
+</ul>
+<h3 id="2-高度适配：利用-vh-与-100"><a href="#2-高度适配：利用-vh-与-100" class="headerlink" title="2. 高度适配：利用 vh 与 100%"></a>2. 高度适配：利用 <code>vh</code> 与 <code>100%</code></h3><p>处理“全屏”背景或滚动区域时，高度往往比宽度更棘手。</p>
+<ul>
+<li><p>**<code>100vh</code>**：视口高度的 100%。常用于设置容器占满整个屏幕。</p>
+</li>
+<li><p>**<code>min-height: 100vh</code>**：保证内容不满一屏时背景不截断。</p>
+</li>
+<li><p><strong>注意</strong>：在小程序中，<code>100vh</code> 包含导航栏和 TabBar。</p>
+</li>
+</ul>
+<h3 id="3-系统兼容：处理顶部与底部安全区"><a href="#3-系统兼容：处理顶部与底部安全区" class="headerlink" title="3. 系统兼容：处理顶部与底部安全区"></a>3. 系统兼容：处理顶部与底部安全区</h3><p>不同机型（如 iPhone 14&#x2F;15 的“刘海”和底部横条）会导致 UI 被遮挡。</p>
+<ul>
+<li><p><strong>顶部安全距离</strong>：通过 <code>uni.getSystemInfoSync().statusBarHeight</code> 获取状态栏高度。</p>
+</li>
+<li><p><strong>底部安全距离</strong>：使用 CSS 变量（推荐）：</p>
+<p>  CSS</p>
+  <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">.container &#123;</span><br><span class="line">  padding-bottom: constant(safe-area-inset-bottom); /* 兼容 iOS &lt; 11.2 */</span><br><span class="line">  padding-bottom: env(safe-area-inset-bottom);    /* 兼容 iOS &gt;= 11.2 */</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<hr>
+<h3 id="4-动态计算：uni-getSystemInfo"><a href="#4-动态计算：uni-getSystemInfo" class="headerlink" title="4. 动态计算：uni.getSystemInfo()"></a>4. 动态计算：<code>uni.getSystemInfo()</code></h3><p>当你需要精确计算除去导航栏后剩余的可用高度（如实现局部滚动组件）时，可以使用 JS 计算。</p>
+<p><strong>常用逻辑：</strong></p>
+<ol>
+<li><p>获取系统信息：<code>windowHeight</code> (可用窗口高度)。</p>
+</li>
+<li><p>减去自定义导航栏高度。</p>
+</li>
+<li><p>动态赋值给组件的 <code>style</code>。</p>
+</li>
+</ol>
+<p>JavaScript</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">// 示例代码</span><br><span class="line">const res = uni.getSystemInfoSync();</span><br><span class="line">this.contentHeight = res.windowHeight - 44; // 假设导航栏 44px</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-布局利器：Flex-布局"><a href="#5-布局利器：Flex-布局" class="headerlink" title="5. 布局利器：Flex 布局"></a>5. 布局利器：Flex 布局</h3><p>为了避免硬编码宽高，应尽可能使用 Flex 弹性布局。</p>
+<ul>
+<li><p><strong>容器</strong>：<code>display: flex; flex-direction: column;</code></p>
+</li>
+<li><p><strong>自适应区域</strong>：<code>flex: 1;</code>（让该部分自动撑开占满剩余空间）。</p>
+</li>
+<li><p>**配合 <code>scroll-view</code>**：局部滚动区域必须指定明确的高度或使用 Flex 填充。</p>
+</li>
+</ul>
+<hr>
+<h3 id="总结与建议方案"><a href="#总结与建议方案" class="headerlink" title="总结与建议方案"></a>总结与建议方案</h3><table>
+<thead>
+<tr>
+<th><strong>维度</strong></th>
+<th><strong>推荐单位&#x2F;方法</strong></th>
+<th><strong>备注</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>通用宽度</strong></td>
+<td><code>rpx</code></td>
+<td>适配不同宽度的手机</td>
+</tr>
+<tr>
+<td><strong>全屏高度</strong></td>
+<td><code>min-height: 100vh</code></td>
+<td>保证背景铺满</td>
+</tr>
+<tr>
+<td><strong>底部适配</strong></td>
+<td><code>env(safe-area-inset-bottom)</code></td>
+<td>防止底部按钮被横条遮挡</td>
+</tr>
+<tr>
+<td><strong>精确布局</strong></td>
+<td><code>uni.getSystemInfoSync()</code></td>
+<td>用于 JS 逻辑中的尺寸计算</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>避坑指南</strong>：避免在 <code>rpx</code> 和 <code>px</code> 之间频繁手动转换，容易产生 1px 的缝隙误差。如果是极小的边框，建议直接使用 <code>1px</code>。</p>
+</blockquote>
+<p><strong>您目前的页面是遇到了内容溢出问题，还是在特定机型（如折叠屏）上显示异常？</strong> 如果有具体的布局代码，我可以帮您优化。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/">https://bestarming.github.io/2026/01/30/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E5%B0%8F%E7%A8%8B%E5%BA%8F/%E9%A1%B5%E9%9D%A2%E5%B8%83%E5%B1%80/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/03/03/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%9E%84%E5%BB%BA%E5%B7%A5%E5%85%B7/turborepo/" title="Turborepo 入门教程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Turborepo 入门教程</div></div><div class="info-2"><div class="info-item-1">Turborepo 入门教程一、什么是 Turborepo？Turborepo 是一个高性能构建系统，专为 JavaScript 和 TypeScript 代码库设计。它主要用于Monorepo（单体仓库）的构建优化，让大型项目的构建、测试、部署变得更快更高效。 核心特点   特性 说明    智能缓存 构建过的内容会被缓存，相同输入不会重复构建   并行执行 自动分析依赖关系，并行运行可并行的任务   远程缓存 团队共享构建缓存，CI 不做重复工作   渐进式采用 几分钟即可接入现有项目   包管理器无关 支持 npm、yarn、pnpm、bun    二、为什么需要 Turborepo？Monorepo 的痛点在 Monorepo 中，一个仓库可能包含多个应用和共享库： 123456789my-monorepo/├── apps/│   ├── web/          # Web 应用│   ├── docs/         # 文档站点│   └── admin/        # 管理后台└── packages/    ├── ui/           # UI...</div></div></div></a><a class="pagination-related" href="/2026/01/29/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/composedPath%E7%94%A8%E6%B3%95/" title="composedPath用法"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">composedPath用法</div></div><div class="info-2"><div class="info-item-1">在 Web 开发中，event.composedPath() 是一个非常实用但有时被忽视的方法，尤其是在处理 Shadow DOM 或复杂的嵌套结构时。 简单来说，它返回一个数组，包含了事件传播（冒泡或捕获）过程中经过的所有对象（包括 window、document、html 以及各级父元素）。  1. 基本语法JavaScript 1const path = event.composedPath();   返回值：一个由 DOM 节点组成的数组。  顺序：数组的第一项（path[0]）是事件触发的源目标（Event Target），最后一项通常是 window。    2. 核心作用：穿透 Shadow DOM这是它与 event.target 最本质的区别。  event.target 的局限性：如果你在 Shadow DOM 内部点击了一个按钮，在外部监听该事件时，event.target 会被“重定向（Retargeting）”指向 Shadow Host（宿主元素），从而隐藏了内部细节。  event.composedPath() 的优势：它能让你看到事件在 Shado...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E6%96%B9%E6%A1%88%EF%BC%9A%E4%BD%BF%E7%94%A8-rpx-Responsive-Pixel"><span class="toc-number">1.</span> <span class="toc-text">1. 基础方案：使用 rpx (Responsive Pixel)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%AB%98%E5%BA%A6%E9%80%82%E9%85%8D%EF%BC%9A%E5%88%A9%E7%94%A8-vh-%E4%B8%8E-100"><span class="toc-number">2.</span> <span class="toc-text">2. 高度适配：利用 vh 与 100%</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%B3%BB%E7%BB%9F%E5%85%BC%E5%AE%B9%EF%BC%9A%E5%A4%84%E7%90%86%E9%A1%B6%E9%83%A8%E4%B8%8E%E5%BA%95%E9%83%A8%E5%AE%89%E5%85%A8%E5%8C%BA"><span class="toc-number">3.</span> <span class="toc-text">3. 系统兼容：处理顶部与底部安全区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8A%A8%E6%80%81%E8%AE%A1%E7%AE%97%EF%BC%9Auni-getSystemInfo"><span class="toc-number">4.</span> <span class="toc-text">4. 动态计算：uni.getSystemInfo()</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E5%B8%83%E5%B1%80%E5%88%A9%E5%99%A8%EF%BC%9AFlex-%E5%B8%83%E5%B1%80"><span class="toc-number">5.</span> <span class="toc-text">5. 布局利器：Flex 布局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%BB%E7%BB%93%E4%B8%8E%E5%BB%BA%E8%AE%AE%E6%96%B9%E6%A1%88"><span class="toc-number">6.</span> <span class="toc-text">总结与建议方案</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

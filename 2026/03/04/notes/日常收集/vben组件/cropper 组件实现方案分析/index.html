@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Cropper 图片裁剪组件实现方案分析 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="Cropper 图片裁剪组件实现方案分析分析日期: 2026-03-04文件位置: packages\effects\common-ui\src\components\cropper\cropper.vue  一、整体架构设计1.1 设计目标12345678910111213┌─────────────────────────────────────────────────────┐│">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cropper 图片裁剪组件实现方案分析">
+<meta property="og:url" content="https://bestarming.github.io/2026/03/04/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/cropper%20%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="Cropper 图片裁剪组件实现方案分析分析日期: 2026-03-04文件位置: packages\effects\common-ui\src\components\cropper\cropper.vue  一、整体架构设计1.1 设计目标12345678910111213┌─────────────────────────────────────────────────────┐│">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-03-03T19:23:48.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.790Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cropper 图片裁剪组件实现方案分析",
+  "url": "https://bestarming.github.io/2026/03/04/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/cropper%20%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-03-03T19:23:48.000Z",
+  "dateModified": "2026-12-31T09:38:53.790Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/03/04/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/cropper%20%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Cropper 图片裁剪组件实现方案分析',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">Cropper 图片裁剪组件实现方案分析</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Cropper 图片裁剪组件实现方案分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-03-03T19:23:48.000Z" title="发表于 2026-03-04 03:23:48">2026-03-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.790Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/">vben组件</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Cropper-图片裁剪组件实现方案分析"><a href="#Cropper-图片裁剪组件实现方案分析" class="headerlink" title="Cropper 图片裁剪组件实现方案分析"></a>Cropper 图片裁剪组件实现方案分析</h1><p><strong>分析日期</strong>: 2026-03-04<br><strong>文件位置</strong>: <code>packages\effects\common-ui\src\components\cropper\cropper.vue</code></p>
+<hr>
+<h2 id="一、整体架构设计"><a href="#一、整体架构设计" class="headerlink" title="一、整体架构设计"></a>一、整体架构设计</h2><h3 id="1-1-设计目标"><a href="#1-1-设计目标" class="headerlink" title="1.1 设计目标"></a>1.1 设计目标</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────┐</span><br><span class="line">│                   用户交互层                         │</span><br><span class="line">│  (拖拽裁剪框、调整大小、移动位置)                     │</span><br><span class="line">├─────────────────────────────────────────────────────┤</span><br><span class="line">│                   状态管理层                         │</span><br><span class="line">│  (尺寸、位置、比例、拖拽状态)                         │</span><br><span class="line">├─────────────────────────────────────────────────────┤</span><br><span class="line">│                   渲染层                             │</span><br><span class="line">│  (遮罩、裁剪框、辅助线、拖拽点)                       │</span><br><span class="line">├─────────────────────────────────────────────────────┤</span><br><span class="line">│                   输出层                             │</span><br><span class="line">│  (Canvas 裁剪、高清适配、格式转换)                    │</span><br><span class="line">└─────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-2-核心技术选型"><a href="#1-2-核心技术选型" class="headerlink" title="1.2 核心技术选型"></a>1.2 核心技术选型</h3><table>
+<thead>
+<tr>
+<th>技术点</th>
+<th>选型</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>框架</strong></td>
+<td>Vue 3 Composition API</td>
+<td>响应式系统 + 类型安全</td>
+</tr>
+<tr>
+<td><strong>状态管理</strong></td>
+<td><code>ref</code> + 手动计算</td>
+<td>裁剪逻辑高度耦合，无需复杂状态库</td>
+</tr>
+<tr>
+<td><strong>渲染方式</strong></td>
+<td>CSS <code>clip-path</code> + Canvas</td>
+<td>遮罩用 CSS，导出用 Canvas</td>
+</tr>
+<tr>
+<td><strong>拖拽实现</strong></td>
+<td>全局事件监听</td>
+<td>防止鼠标移出组件丢失事件</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、核心实现思路"><a href="#二、核心实现思路" class="headerlink" title="二、核心实现思路"></a>二、核心实现思路</h2><h3 id="2-1-尺寸表示法：Inset-模型"><a href="#2-1-尺寸表示法：Inset-模型" class="headerlink" title="2.1 尺寸表示法：Inset 模型"></a>2.1 尺寸表示法：Inset 模型</h3><p><strong>关键设计决策</strong>：不使用常规的 <code>(x, y, width, height)</code>，而是采用 <strong><code>[top, right, bottom, left]</code></strong> 四边距模型。</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> <span class="title class_">Dimension</span> = [<span class="built_in">number</span>, <span class="built_in">number</span>, <span class="built_in">number</span>, <span class="built_in">number</span>]; <span class="comment">// [top, right, bottom, left]</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 示例：容器 500x400，裁剪框居中的表示</span></span><br><span class="line"><span class="keyword">const</span> <span class="attr">dimension</span>: <span class="title class_">Dimension</span> = [<span class="number">50</span>, <span class="number">50</span>, <span class="number">50</span>, <span class="number">50</span>];</span><br><span class="line"><span class="comment">// 意味着：上边距 50，右边距 50，下边距 50，左边距 50</span></span><br><span class="line"><span class="comment">// 裁剪框实际尺寸：宽 400 (500-50-50)，高 300 (400-50-50)</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>为什么这样设计？</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│ ← left=50 ┌────────────┐ right=50 → │</span><br><span class="line">│           │  裁剪区域   │            │</span><br><span class="line">│  top=50   │  400x300   │ bottom=50  │</span><br><span class="line">│           │            │            │</span><br><span class="line">└───────────┴────────────┴────────────┘</span><br><span class="line">      容器宽度 = 500</span><br></pre></td></tr></table></figure>
+
+<p><strong>优势</strong>：</p>
+<ol>
+<li><strong>边界计算简单</strong>：只需确保四边距 ≥ 0</li>
+<li><strong>CSS <code>clip-path</code> 原生支持</strong>：<code>inset(50px 50px 50px 50px)</code></li>
+<li><strong>拖拽逻辑统一</strong>：每个方向独立控制</li>
+</ol>
+<hr>
+<h3 id="2-2-拖拽系统：方向向量设计"><a href="#2-2-拖拽系统：方向向量设计" class="headerlink" title="2.2 拖拽系统：方向向量设计"></a>2.2 拖拽系统：方向向量设计</h3><p>这是整个组件<strong>最巧妙的部分</strong>。</p>
+<h4 id="问题：如何统一处理-8-个方向的拖拽？"><a href="#问题：如何统一处理-8-个方向的拖拽？" class="headerlink" title="问题：如何统一处理 8 个方向的拖拽？"></a>问题：如何统一处理 8 个方向的拖拽？</h4><p><strong>传统做法</strong>：8 个独立的处理函数 → 代码重复严重</p>
+<p><strong>本组件的做法</strong>：方向向量 + 统一处理</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方向向量：[top, right, bottom, left]</span></span><br><span class="line"><span class="keyword">const</span> direction = ref&lt;<span class="title class_">Dimension</span>&gt;([<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>]);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 不同拖拽类型设置不同的方向向量</span></span><br><span class="line"><span class="keyword">const</span> <span class="attr">directionMap</span>: <span class="title class_">Record</span>&lt;<span class="title class_">DragAction</span>, <span class="title class_">Dimension</span>&gt; = &#123;</span><br><span class="line">  <span class="string">&#x27;move&#x27;</span>:         [<span class="number">1</span>, -<span class="number">1</span>, -<span class="number">1</span>, <span class="number">1</span>],   <span class="comment">// 整体移动</span></span><br><span class="line">  <span class="string">&#x27;top&#x27;</span>:          [<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;bottom&#x27;</span>:       [<span class="number">0</span>,  <span class="number">0</span>, -<span class="number">1</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;left&#x27;</span>:         [<span class="number">0</span>,  <span class="number">0</span>,  <span class="number">0</span>,  <span class="number">1</span>],</span><br><span class="line">  <span class="string">&#x27;right&#x27;</span>:        [<span class="number">0</span>, -<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;top-left&#x27;</span>:     [<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>,  <span class="number">1</span>],</span><br><span class="line">  <span class="string">&#x27;top-right&#x27;</span>:    [<span class="number">1</span>, -<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;bottom-left&#x27;</span>:  [<span class="number">0</span>,  <span class="number">0</span>, -<span class="number">1</span>,  <span class="number">1</span>],</span><br><span class="line">  <span class="string">&#x27;bottom-right&#x27;</span>: [<span class="number">0</span>,  <span class="number">0</span>, -<span class="number">1</span>, -<span class="number">1</span>],</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h4 id="方向向量含义"><a href="#方向向量含义" class="headerlink" title="方向向量含义"></a>方向向量含义</h4><table>
+<thead>
+<tr>
+<th>值</th>
+<th>含义</th>
+<th>数学效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>1</code></strong></td>
+<td>边距随鼠标移动<strong>增加</strong></td>
+<td><code>newEdge = startEdge + 1 * diff</code></td>
+</tr>
+<tr>
+<td><strong><code>-1</code></strong></td>
+<td>边距随鼠标移动<strong>减少</strong></td>
+<td><code>newEdge = startEdge + (-1) * diff</code></td>
+</tr>
+<tr>
+<td><strong><code>0</code></strong></td>
+<td>边距<strong>不变</strong></td>
+<td><code>newEdge = startEdge + 0 * diff</code></td>
+</tr>
+</tbody></table>
+<h4 id="拖拽处理流程"><a href="#拖拽处理流程" class="headerlink" title="拖拽处理流程"></a>拖拽处理流程</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">1. mousedown → 记录起点 + 起始尺寸 + 方向向量</span><br><span class="line">       ↓</span><br><span class="line">2. mousemove → 计算偏移量 (diffX, diffY)</span><br><span class="line">       ↓</span><br><span class="line">3. 根据方向向量应用偏移</span><br><span class="line">   direction[0]=1 → top += diffY</span><br><span class="line">   direction[1]=-1 → right -= diffX</span><br><span class="line">   ...</span><br><span class="line">       ↓</span><br><span class="line">4. 边界检查 → 确保裁剪框不超出容器</span><br><span class="line">       ↓</span><br><span class="line">5. 更新 dimension → 触发视图更新</span><br></pre></td></tr></table></figure>
+
+<p><strong>代码示例</strong>（自由比例调整）：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> <span class="title function_">handleFreeAspectResize</span> = (<span class="params">diffX: <span class="built_in">number</span>, diffY: <span class="built_in">number</span></span>) =&gt; &#123;</span><br><span class="line">  <span class="comment">// 根据方向向量应用偏移</span></span><br><span class="line">  currentDimensionNew[<span class="number">0</span>] = startDimension.<span class="property">value</span>[<span class="number">0</span>] + direction.<span class="property">value</span>[<span class="number">0</span>] * diffY;</span><br><span class="line">  currentDimensionNew[<span class="number">1</span>] = startDimension.<span class="property">value</span>[<span class="number">1</span>] + direction.<span class="property">value</span>[<span class="number">1</span>] * diffX;</span><br><span class="line">  currentDimensionNew[<span class="number">2</span>] = startDimension.<span class="property">value</span>[<span class="number">2</span>] + direction.<span class="property">value</span>[<span class="number">2</span>] * diffY;</span><br><span class="line">  currentDimensionNew[<span class="number">3</span>] = startDimension.<span class="property">value</span>[<span class="number">3</span>] + direction.<span class="property">value</span>[<span class="number">3</span>] * diffX;</span><br><span class="line">  </span><br><span class="line">  <span class="comment">// 边界检查...</span></span><br><span class="line">  <span class="title function_">setDimension</span>(currentDimensionNew);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="2-3-固定比例裁剪：数学推导"><a href="#2-3-固定比例裁剪：数学推导" class="headerlink" title="2.3 固定比例裁剪：数学推导"></a>2.3 固定比例裁剪：数学推导</h3><p><strong>问题</strong>：用户拖动右边框时，如何保持高度不变但自动调整高度以维持比例？</p>
+<p><strong>解决方案</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> ratio = validAspectRatio.<span class="property">value</span>; <span class="comment">// 如 16/9 = 1.778</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 计算当前变化量</span></span><br><span class="line"><span class="keyword">if</span> (direction.<span class="property">value</span>[<span class="number">1</span>] === -<span class="number">1</span>) &#123;  <span class="comment">// 向右拖</span></span><br><span class="line">  widthChange = diffX;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 根据主导变化决定计算基准</span></span><br><span class="line"><span class="keyword">if</span> (isCornerDrag) &#123;  <span class="comment">// 角落拖拽：同时改变宽高</span></span><br><span class="line">  <span class="keyword">if</span> (<span class="title class_">Math</span>.<span class="title function_">abs</span>(widthChange) &gt; <span class="title class_">Math</span>.<span class="title function_">abs</span>(heightChange)) &#123;</span><br><span class="line">    newWidth = currentWidth + widthChange;</span><br><span class="line">    newHeight = newWidth / ratio;  <span class="comment">// 按比例推导高度</span></span><br><span class="line">  &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    newHeight = currentHeight + heightChange;</span><br><span class="line">    newWidth = newHeight * ratio;  <span class="comment">// 按比例推导宽度</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 位置调整（保持裁剪框中心或边缘对齐）</span></span><br><span class="line"><span class="keyword">if</span> (direction.<span class="property">value</span>[<span class="number">1</span>] === -<span class="number">1</span>) &#123;  <span class="comment">// 右边框拖动</span></span><br><span class="line">  newRight = cropperWidth - newWidth - startDimension.<span class="property">value</span>[<span class="number">3</span>];</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>可视化</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">初始状态：                    用户向右拖动右边框：</span><br><span class="line">┌────────────────────┐        ┌────────────────────────┐</span><br><span class="line">│ ← 50 → ┌─────┐     │        │ ← 50 → ┌─────────┐     │</span><br><span class="line">│        │裁剪框│ 50 │        │        │ 裁剪框   │ 50 │</span><br><span class="line">│        │16:9 │ ←  │        │        │ 16:9    │ ← │</span><br><span class="line">│        └─────┘     │   →    │        └─────────┘   │</span><br><span class="line">│           50       │        │           50         │</span><br><span class="line">└────────────────────┘        └────────────────────────┘</span><br><span class="line"></span><br><span class="line">宽度增加 → 高度自动按比例增加 → 右边距重新计算</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="2-4-图片导出：坐标转换链"><a href="#2-4-图片导出：坐标转换链" class="headerlink" title="2.4 图片导出：坐标转换链"></a>2.4 图片导出：坐标转换链</h3><p>这是<strong>最容易出错</strong>的部分。</p>
+<h4 id="问题场景"><a href="#问题场景" class="headerlink" title="问题场景"></a>问题场景</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">容器 (500x400)</span><br><span class="line">├─ 图片实际渲染尺寸 (400x300) - 因为 objectFit: contain</span><br><span class="line">│  └─ 图片原始尺寸 (2000x1500) - 原始像素</span><br><span class="line">└─ 裁剪框在容器上的坐标 (left=100, top=50, width=300, height=200)</span><br><span class="line"></span><br><span class="line">如何计算原始图片上对应的裁剪区域？</span><br></pre></td></tr></table></figure>
+
+<h4 id="转换公式"><a href="#转换公式" class="headerlink" title="转换公式"></a>转换公式</h4><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 计算图片在容器中的偏移（居中）</span></span><br><span class="line"><span class="keyword">const</span> imgOffsetX = (containerWidth - renderedImgWidth) / <span class="number">2</span>;</span><br><span class="line"><span class="keyword">const</span> imgOffsetY = (containerHeight - renderedImgHeight) / <span class="number">2</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 裁剪框在容器上的坐标 → 图片渲染区域上的坐标</span></span><br><span class="line"><span class="keyword">const</span> cropOnImgX = cropLeft - imgOffsetX;</span><br><span class="line"><span class="keyword">const</span> cropOnImgY = cropTop - imgOffsetY;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 图片渲染坐标 → 原始图片像素坐标</span></span><br><span class="line"><span class="keyword">const</span> scaleX = tempImg.<span class="property">width</span> / renderedImgWidth;</span><br><span class="line"><span class="keyword">const</span> scaleY = tempImg.<span class="property">height</span> / renderedImgHeight;</span><br><span class="line"><span class="keyword">const</span> originalCropX = cropOnImgX * scaleX;</span><br><span class="line"><span class="keyword">const</span> originalCropY = cropOnImgY * scaleY;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 绘制到 Canvas（考虑 DPR）</span></span><br><span class="line">ctx.<span class="title function_">drawImage</span>(</span><br><span class="line">  tempImg,</span><br><span class="line">  originalCropX, originalCropY, originalCropWidth, originalCropHeight,</span><br><span class="line">  <span class="number">0</span>, <span class="number">0</span>, finalWidth, finalHeight</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h4 id="高清屏适配（Retina）"><a href="#高清屏适配（Retina）" class="headerlink" title="高清屏适配（Retina）"></a>高清屏适配（Retina）</h4><p><strong>问题</strong>：在 Mac Retina 屏上裁剪的图片为什么模糊？</p>
+<p><strong>原因</strong>：</p>
+<ul>
+<li>CSS 像素：100x100</li>
+<li>物理像素：200x200 (DPR&#x3D;2)</li>
+<li>Canvas 默认使用 CSS 像素 → 拉伸后模糊</li>
+</ul>
+<p><strong>解决方案</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> dpr = <span class="variable language_">window</span>.<span class="property">devicePixelRatio</span> || <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. Canvas 物理尺寸放大</span></span><br><span class="line">canvas.<span class="property">width</span> = finalWidth * dpr;</span><br><span class="line">canvas.<span class="property">height</span> = finalHeight * dpr;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 视觉尺寸保持不变</span></span><br><span class="line">canvas.<span class="property">style</span>.<span class="property">width</span> = <span class="string">`<span class="subst">$&#123;finalWidth&#125;</span>px`</span>;</span><br><span class="line">canvas.<span class="property">style</span>.<span class="property">height</span> = <span class="string">`<span class="subst">$&#123;finalHeight&#125;</span>px`</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 绘制上下文缩放</span></span><br><span class="line">ctx.<span class="title function_">scale</span>(dpr, dpr);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 绘制时使用逻辑尺寸（DPR 已缩放）</span></span><br><span class="line">ctx.<span class="title function_">drawImage</span>(..., <span class="number">0</span>, <span class="number">0</span>, finalWidth, finalHeight);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="三、响应式状态机"><a href="#三、响应式状态机" class="headerlink" title="三、响应式状态机"></a>三、响应式状态机</h2><h3 id="3-1-状态依赖图"><a href="#3-1-状态依赖图" class="headerlink" title="3.1 状态依赖图"></a>3.1 状态依赖图</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">props.aspectRatio</span><br><span class="line">       ↓</span><br><span class="line">validAspectRatio (计算后的比例值)</span><br><span class="line">       ↓</span><br><span class="line">initDimension → currentDimension → clip-path 渲染</span><br><span class="line">       ↓</span><br><span class="line">   getCropImage() 输出</span><br><span class="line"></span><br><span class="line">props.width/height</span><br><span class="line">       ↓</span><br><span class="line">calculateImageFitSize()</span><br><span class="line">       ↓</span><br><span class="line">containerWidth/containerHeight</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-Watch-监听链"><a href="#3-2-Watch-监听链" class="headerlink" title="3.2 Watch 监听链"></a>3.2 Watch 监听链</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 比例变化 → 调整裁剪框</span></span><br><span class="line"><span class="title function_">watch</span>(<span class="function">() =&gt;</span> props.<span class="property">aspectRatio</span>, adjustCropperToAspectRatio);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 容器尺寸变化 → 重新计算适配 + 调整裁剪框</span></span><br><span class="line"><span class="title function_">watch</span>([<span class="function">() =&gt;</span> props.<span class="property">width</span>, <span class="function">() =&gt;</span> props.<span class="property">height</span>], <span class="function">() =&gt;</span> &#123;</span><br><span class="line">  <span class="title function_">calculateImageFitSize</span>();</span><br><span class="line">  <span class="title function_">adjustCropperToAspectRatio</span>();</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="四、关键边界处理"><a href="#四、关键边界处理" class="headerlink" title="四、关键边界处理"></a>四、关键边界处理</h2><h3 id="4-1-最小尺寸限制"><a href="#4-1-最小尺寸限制" class="headerlink" title="4.1 最小尺寸限制"></a>4.1 最小尺寸限制</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> <span class="variable constant_">CROPPER_CONSTANTS</span> = &#123;</span><br><span class="line">  <span class="attr">MIN_WIDTH</span>: <span class="number">60</span>,</span><br><span class="line">  <span class="attr">MIN_HEIGHT</span>: <span class="number">60</span>,</span><br><span class="line">&#125; <span class="keyword">as</span> <span class="keyword">const</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 拖拽时确保不小于最小值</span></span><br><span class="line">currentDimensionNew[<span class="number">0</span>] = <span class="title class_">Math</span>.<span class="title function_">min</span>(</span><br><span class="line">  <span class="title class_">Math</span>.<span class="title function_">max</span>(startDimension.<span class="property">value</span>[<span class="number">0</span>] + direction.<span class="property">value</span>[<span class="number">0</span>] * diffY, <span class="number">0</span>),</span><br><span class="line">  cropperHeight - <span class="variable constant_">CROPPER_CONSTANTS</span>.<span class="property">MIN_HEIGHT</span>,</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-移动裁剪框边界"><a href="#4-2-移动裁剪框边界" class="headerlink" title="4.2 移动裁剪框边界"></a>4.2 移动裁剪框边界</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 计算裁剪框固定尺寸</span></span><br><span class="line"><span class="keyword">const</span> cropWidth = containerWidth - startDimension.<span class="property">value</span>[<span class="number">3</span>] - startDimension.<span class="property">value</span>[<span class="number">1</span>];</span><br><span class="line"><span class="keyword">const</span> cropHeight = containerHeight - startDimension.<span class="property">value</span>[<span class="number">0</span>] - startDimension.<span class="property">value</span>[<span class="number">2</span>];</span><br><span class="line"></span><br><span class="line"><span class="comment">// 限制移动范围：确保不超出容器</span></span><br><span class="line">newDimension[<span class="number">0</span>] = <span class="title class_">Math</span>.<span class="title function_">max</span>(</span><br><span class="line">  <span class="number">0</span>,</span><br><span class="line">  <span class="title class_">Math</span>.<span class="title function_">min</span>(tempTop, containerHeight.<span class="property">value</span> - cropHeight),</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-3-跨域图片处理"><a href="#4-3-跨域图片处理" class="headerlink" title="4.3 跨域图片处理"></a>4.3 跨域图片处理</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 仅对非同源网络图片设置跨域</span></span><br><span class="line"><span class="keyword">if</span> (props.<span class="property">img</span>.<span class="title function_">startsWith</span>(<span class="string">&#x27;http://&#x27;</span>) || props.<span class="property">img</span>.<span class="title function_">startsWith</span>(<span class="string">&#x27;https://&#x27;</span>)) &#123;</span><br><span class="line">  <span class="keyword">const</span> url = <span class="keyword">new</span> <span class="title function_">URL</span>(props.<span class="property">img</span>);</span><br><span class="line">  <span class="keyword">if</span> (url.<span class="property">origin</span> !== location.<span class="property">origin</span>) &#123;</span><br><span class="line">    tempImg.<span class="property">crossOrigin</span> = <span class="string">&#x27;anonymous&#x27;</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>注意</strong>：这要求服务器返回 <code>Access-Control-Allow-Origin</code> 头，否则 Canvas 会被污染导致导出失败。</p>
+<hr>
+<h2 id="五、编程技巧与算法分析"><a href="#五、编程技巧与算法分析" class="headerlink" title="五、编程技巧与算法分析"></a>五、编程技巧与算法分析</h2><h3 id="5-1-向量代数-Vector-Algebra-📐"><a href="#5-1-向量代数-Vector-Algebra-📐" class="headerlink" title="5.1 向量代数 (Vector Algebra) 📐"></a>5.1 向量代数 (Vector Algebra) 📐</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">direction</span>: [top, right, bottom, left] = [<span class="number">1</span>, -<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>]</span><br><span class="line">                    ↑ <span class="number">4</span> 维向量</span><br><span class="line"></span><br><span class="line">newEdge = startEdge + direction[i] * delta</span><br><span class="line">        ↑ 向量点积的简化形式</span><br></pre></td></tr></table></figure>
+
+<p><strong>本质</strong>：将拖拽方向抽象为<strong>向量</strong>，拖拽位移抽象为<strong>标量</strong>，两者相乘得到各边距的变化量。</p>
+<p><strong>类似应用</strong>：</p>
+<ul>
+<li>游戏开发中的移动方向向量</li>
+<li>物理引擎中的力向量分解</li>
+<li>图形学中的变换矩阵</li>
+</ul>
+<hr>
+<h3 id="5-2-数据驱动编程-Data-Driven-Programming-📊"><a href="#5-2-数据驱动编程-Data-Driven-Programming-📊" class="headerlink" title="5.2 数据驱动编程 (Data-Driven Programming) 📊"></a>5.2 数据驱动编程 (Data-Driven Programming) 📊</h3><p><strong>核心思想</strong>：用<strong>数据结构</strong>控制程序流程，而不是用条件分支。</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ❌ 传统写法：8 个独立分支</span></span><br><span class="line"><span class="keyword">if</span> (action === <span class="string">&#x27;top&#x27;</span>) &#123;</span><br><span class="line">  top += diffY;</span><br><span class="line">&#125; <span class="keyword">else</span> <span class="keyword">if</span> (action === <span class="string">&#x27;right&#x27;</span>) &#123;</span><br><span class="line">  right -= diffX;</span><br><span class="line">&#125; <span class="keyword">else</span> <span class="keyword">if</span> (action === <span class="string">&#x27;top-right&#x27;</span>) &#123;</span><br><span class="line">  top += diffY;</span><br><span class="line">  right -= diffX;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// ... 重复 8 次</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ✅ 数据驱动：用向量存储策略</span></span><br><span class="line"><span class="keyword">const</span> <span class="attr">directionMap</span>: <span class="title class_">Record</span>&lt;<span class="title class_">DragAction</span>, <span class="title class_">Dimension</span>&gt; = &#123;</span><br><span class="line">  <span class="string">&#x27;top&#x27;</span>:        [<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;right&#x27;</span>:      [<span class="number">0</span>, -<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="string">&#x27;top-right&#x27;</span>:  [<span class="number">1</span>, -<span class="number">1</span>,  <span class="number">0</span>,  <span class="number">0</span>],</span><br><span class="line">  <span class="comment">// ...</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">direction.<span class="property">value</span> = directionMap[action];</span><br><span class="line"><span class="comment">// 统一处理</span></span><br><span class="line">newEdge = startEdge + direction[i] * delta;</span><br></pre></td></tr></table></figure>
+
+<p><strong>优势</strong>：</p>
+<ul>
+<li>逻辑与数据分离</li>
+<li>新增拖拽类型只需加数据，不改逻辑</li>
+<li>代码量线性减少</li>
+</ul>
+<hr>
+<h3 id="5-3-参数化设计-Parameterization-⚙️"><a href="#5-3-参数化设计-Parameterization-⚙️" class="headerlink" title="5.3 参数化设计 (Parameterization) ⚙️"></a>5.3 参数化设计 (Parameterization) ⚙️</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 变化的是什么？→ 每个边距的变化方向</span></span><br><span class="line"><span class="comment">// 不变的是什么？→ 计算公式：newEdge = startEdge + coeff * delta</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 将变化方向参数化</span></span><br><span class="line"><span class="keyword">const</span> coeff = direction[i];  <span class="comment">// 参数</span></span><br><span class="line"><span class="keyword">const</span> newEdge = startEdge + coeff * delta;  <span class="comment">// 不变公式</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>类似应用</strong>：</p>
+<ul>
+<li>动画缓动函数（easing function）</li>
+<li>着色器中的 uniform 变量</li>
+<li>回调函数&#x2F;策略注入</li>
+</ul>
+<hr>
+<h3 id="5-4-策略模式-Strategy-Pattern-的函数式简化-🎯"><a href="#5-4-策略模式-Strategy-Pattern-的函数式简化-🎯" class="headerlink" title="5.4 策略模式 (Strategy Pattern) 的函数式简化 🎯"></a>5.4 策略模式 (Strategy Pattern) 的函数式简化 🎯</h3><p><strong>传统 OOP 策略模式</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">DragStrategy</span> &#123;</span><br><span class="line">  <span class="title function_">apply</span>(<span class="attr">start</span>: <span class="title class_">Dimension</span>, <span class="attr">delta</span>: <span class="title class_">Point</span>): <span class="title class_">Dimension</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TopRightStrategy</span> <span class="keyword">implements</span> <span class="title class_">DragStrategy</span> &#123;</span><br><span class="line">  <span class="title function_">apply</span>(<span class="params">start, delta</span>) &#123; <span class="comment">/* ... */</span> &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用时</span></span><br><span class="line"><span class="keyword">const</span> strategy = strategyMap[action];</span><br><span class="line"><span class="keyword">const</span> result = strategy.<span class="title function_">apply</span>(start, delta);</span><br></pre></td></tr></table></figure>
+
+<p><strong>本组件的函数式简化</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 用向量代替策略类</span></span><br><span class="line"><span class="keyword">const</span> direction = strategyMap[action];</span><br><span class="line"><span class="keyword">const</span> result = start.<span class="title function_">map</span>(<span class="function">(<span class="params">s, i</span>) =&gt;</span> s + direction[i] * delta);</span><br></pre></td></tr></table></figure>
+
+<p><strong>本质相同</strong>：封装可变算法，统一调用接口。</p>
+<hr>
+<h3 id="5-5-线性插值-Lerp-的基础形式-📈"><a href="#5-5-线性插值-Lerp-的基础形式-📈" class="headerlink" title="5.5 线性插值 (Lerp) 的基础形式 📈"></a>5.5 线性插值 (Lerp) 的基础形式 📈</h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">newEdge = startEdge + direction[i] * delta</span><br><span class="line">         ↑ 本质是 lerp 的特例</span><br></pre></td></tr></table></figure>
+
+<p><strong>标准 lerp 公式</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">lerp</span>(a, b, t) = a + (b - a) * t</span><br></pre></td></tr></table></figure>
+
+<p><strong>类似应用</strong>：</p>
+<ul>
+<li>动画补间</li>
+<li>图像混合</li>
+<li>相机平滑移动</li>
+</ul>
+<hr>
+<h3 id="5-6-综合分类"><a href="#5-6-综合分类" class="headerlink" title="5.6 综合分类"></a>5.6 综合分类</h3><table>
+<thead>
+<tr>
+<th>层面</th>
+<th>归类</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>数学基础</strong></td>
+<td>向量代数、线性变换</td>
+</tr>
+<tr>
+<td><strong>编程范式</strong></td>
+<td>数据驱动编程、函数式编程</td>
+</tr>
+<tr>
+<td><strong>设计模式</strong></td>
+<td>策略模式（简化版）、查表法变体</td>
+</tr>
+<tr>
+<td><strong>算法思想</strong></td>
+<td>参数化、抽象化</td>
+</tr>
+<tr>
+<td><strong>代码质量</strong></td>
+<td>DRY 原则、关注点分离</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="六、实现亮点总结"><a href="#六、实现亮点总结" class="headerlink" title="六、实现亮点总结"></a>六、实现亮点总结</h2><table>
+<thead>
+<tr>
+<th>亮点</th>
+<th>实现方式</th>
+<th>价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>方向向量</strong></td>
+<td><code>[top, right, bottom, left]</code> 统一 8 方向拖拽</td>
+<td>代码量减少 60%+</td>
+</tr>
+<tr>
+<td><strong>Inset 模型</strong></td>
+<td>四边距代替 x&#x2F;y&#x2F;width&#x2F;height</td>
+<td>边界计算简化</td>
+</tr>
+<tr>
+<td><strong>DPR 适配</strong></td>
+<td>Canvas 物理尺寸×DPR，逻辑尺寸缩放</td>
+<td>Retina 屏高清输出</td>
+</tr>
+<tr>
+<td><strong>坐标转换链</strong></td>
+<td>容器→渲染图→原始图三级映射</td>
+<td>精确像素裁剪</td>
+</tr>
+<tr>
+<td><strong>策略模式</strong></td>
+<td>自由裁剪&#x2F;固定比例&#x2F;移动 分离处理</td>
+<td>逻辑清晰易维护</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="七、代码质量评估"><a href="#七、代码质量评估" class="headerlink" title="七、代码质量评估"></a>七、代码质量评估</h2><h3 id="✅-优点"><a href="#✅-优点" class="headerlink" title="✅ 优点"></a>✅ <strong>优点</strong></h3><table>
+<thead>
+<tr>
+<th>方面</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>类型安全</strong></td>
+<td>完整的 TypeScript 类型定义，<code>Dimension</code>&#x2F;<code>Point</code> 别名清晰</td>
+</tr>
+<tr>
+<td><strong>边界处理</strong></td>
+<td>最小尺寸限制、容器边界检查、质量参数修正</td>
+</tr>
+<tr>
+<td><strong>高清屏</strong></td>
+<td>DPR 适配正确，导出图片清晰</td>
+</tr>
+<tr>
+<td><strong>自由裁剪</strong></td>
+<td>支持无固定比例的任意裁剪</td>
+</tr>
+<tr>
+<td><strong>事件清理</strong></td>
+<td><code>onUnmounted</code> 正确移除全局事件监听</td>
+</tr>
+<tr>
+<td><strong>兜底逻辑</strong></td>
+<td><code>getCropImage</code> 有完善的错误处理和 fallback</td>
+</tr>
+</tbody></table>
+<h3 id="⚠️-潜在问题"><a href="#⚠️-潜在问题" class="headerlink" title="⚠️ 潜在问题"></a>⚠️ <strong>潜在问题</strong></h3><table>
+<thead>
+<tr>
+<th>行数</th>
+<th>问题</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>68-69</td>
+<td><code>direction</code> 使用数组索引语义不明确</td>
+<td>考虑用对象 <code>&#123; top: 1, left: 1 &#125;</code></td>
+</tr>
+<tr>
+<td>266-289</td>
+<td><code>handleMouseMove</code> 逻辑分支较多</td>
+<td>可抽取为策略模式</td>
+</tr>
+<tr>
+<td>556-578</td>
+<td>图片加载超时 10 秒可能不够</td>
+<td>大图片&#x2F;慢网络可能需要更长</td>
+</tr>
+<tr>
+<td>643-645</td>
+<td>跨域图片如果 CORS 失败会静默返回</td>
+<td>建议添加错误提示</td>
+</tr>
+<tr>
+<td>160-179</td>
+<td><code>adjustCropperToAspectRatio</code> 比例计算逻辑可简化</td>
+<td>数学推导可优化</td>
+</tr>
+</tbody></table>
+<h3 id="🔧-改进建议"><a href="#🔧-改进建议" class="headerlink" title="🔧 改进建议"></a>🔧 <strong>改进建议</strong></h3><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 添加防抖，避免频繁触发 watch</span></span><br><span class="line"><span class="keyword">const</span> debouncedAdjust = <span class="title function_">useDebounceFn</span>(adjustCropperToAspectRatio, <span class="number">100</span>);</span><br><span class="line"><span class="title function_">watch</span>(<span class="function">() =&gt;</span> props.<span class="property">aspectRatio</span>, debouncedAdjust);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 导出方法增加错误抛出（当前静默失败）</span></span><br><span class="line"><span class="keyword">if</span> (!ctx) <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">Error</span>(<span class="string">&#x27;Canvas 2D context not available&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 添加图片加载错误处理</span></span><br><span class="line"><span class="language-xml"><span class="tag">&lt;<span class="name">img</span> @<span class="attr">error</span>=<span class="string">&quot;handleImageError&quot;</span> <span class="attr">...</span> /&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 考虑使用 requestAnimationFrame 优化拖拽性能</span></span><br><span class="line"><span class="keyword">const</span> <span class="title function_">handleMouseMove</span> = (<span class="params">e: MouseEvent</span>) =&gt; &#123;</span><br><span class="line">  <span class="keyword">if</span> (!dragging.<span class="property">value</span>) <span class="keyword">return</span>;</span><br><span class="line">  <span class="title function_">requestAnimationFrame</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// 更新逻辑</span></span><br><span class="line">  &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="八、潜在优化方向"><a href="#八、潜在优化方向" class="headerlink" title="八、潜在优化方向"></a>八、潜在优化方向</h2><figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 使用 requestAnimationFrame 优化拖拽性能</span></span><br><span class="line"><span class="keyword">const</span> <span class="title function_">handleMouseMove</span> = (<span class="params">e: MouseEvent</span>) =&gt; &#123;</span><br><span class="line">  <span class="keyword">if</span> (!dragging.<span class="property">value</span>) <span class="keyword">return</span>;</span><br><span class="line">  <span class="title function_">requestAnimationFrame</span>(<span class="function">() =&gt;</span> &#123;</span><br><span class="line">    <span class="comment">// 更新逻辑</span></span><br><span class="line">  &#125;);</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 添加撤销/重做功能</span></span><br><span class="line"><span class="keyword">const</span> history = ref&lt;<span class="title class_">Dimension</span>[]&gt;([]);</span><br><span class="line"><span class="keyword">const</span> <span class="title function_">undo</span> = (<span class="params"></span>) =&gt; &#123;</span><br><span class="line">  <span class="keyword">if</span> (history.<span class="property">value</span>.<span class="property">length</span> &gt; <span class="number">1</span>) &#123;</span><br><span class="line">    history.<span class="property">value</span>.<span class="title function_">pop</span>();</span><br><span class="line">    <span class="title function_">setDimension</span>(history.<span class="property">value</span>[history.<span class="property">value</span>.<span class="property">length</span> - <span class="number">1</span>]);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 添加缩放功能（类似 cropperjs 的 zoom）</span></span><br><span class="line"><span class="keyword">const</span> <span class="title function_">zoom</span> = (<span class="params">ratio: <span class="built_in">number</span></span>) =&gt; &#123;</span><br><span class="line">  <span class="comment">// 等比缩放裁剪框</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 添加键盘快捷键</span></span><br><span class="line"><span class="comment">// Arrow keys: 移动裁剪框</span></span><br><span class="line"><span class="comment">// Ctrl+Z: 撤销</span></span><br><span class="line"><span class="comment">// Enter: 确认裁剪</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="九、使用示例"><a href="#九、使用示例" class="headerlink" title="九、使用示例"></a>九、使用示例</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">&lt;template&gt;</span><br><span class="line">  &lt;Cropper </span><br><span class="line">    ref=&quot;cropperRef&quot;</span><br><span class="line">    img=&quot;https://example.com/image.jpg&quot;</span><br><span class="line">    aspect-ratio=&quot;16:9&quot;</span><br><span class="line">    :width=&quot;600&quot;</span><br><span class="line">    :height=&quot;400&quot;</span><br><span class="line">  /&gt;</span><br><span class="line">  &lt;button @click=&quot;handleCrop&quot;&gt;裁剪&lt;/button&gt;</span><br><span class="line">&lt;/template&gt;</span><br><span class="line"></span><br><span class="line">&lt;script setup lang=&quot;ts&quot;&gt;</span><br><span class="line">const cropperRef = ref&lt;InstanceType&lt;typeof Cropper&gt;&gt;();</span><br><span class="line"></span><br><span class="line">const handleCrop = async () =&gt; &#123;</span><br><span class="line">  const blob = await cropperRef.value?.getCropImage(&#x27;image/jpeg&#x27;, 0.9, &#x27;blob&#x27;);</span><br><span class="line">  if (blob) &#123;</span><br><span class="line">    // 上传或预览</span><br><span class="line">    const formData = new FormData();</span><br><span class="line">    formData.append(&#x27;file&#x27;, blob, &#x27;cropped.jpg&#x27;);</span><br><span class="line">    await uploadApi(formData);</span><br><span class="line">  &#125;</span><br><span class="line">&#125;;</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="十、方向向量完整对照表"><a href="#十、方向向量完整对照表" class="headerlink" title="十、方向向量完整对照表"></a>十、方向向量完整对照表</h2><table>
+<thead>
+<tr>
+<th>拖拽位置</th>
+<th>direction <code>[top, right, bottom, left]</code></th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>top</strong></td>
+<td><code>[1, 0, 0, 0]</code></td>
+<td>鼠标下移 → 上边距增加</td>
+</tr>
+<tr>
+<td><strong>right</strong></td>
+<td><code>[0, -1, 0, 0]</code></td>
+<td>鼠标右移 → 右边距减少</td>
+</tr>
+<tr>
+<td><strong>bottom</strong></td>
+<td><code>[0, 0, -1, 0]</code></td>
+<td>鼠标下移 → 下边距减少</td>
+</tr>
+<tr>
+<td><strong>left</strong></td>
+<td><code>[0, 0, 0, 1]</code></td>
+<td>鼠标右移 → 左边距增加</td>
+</tr>
+<tr>
+<td><strong>top-left</strong></td>
+<td><code>[1, 0, 0, 1]</code></td>
+<td>上边距↑ + 左边距↑</td>
+</tr>
+<tr>
+<td><strong>top-right</strong></td>
+<td><code>[1, -1, 0, 0]</code></td>
+<td>上边距↑ + 右边距↓</td>
+</tr>
+<tr>
+<td><strong>bottom-left</strong></td>
+<td><code>[0, 0, -1, 1]</code></td>
+<td>下边距↓ + 左边距↑</td>
+</tr>
+<tr>
+<td><strong>bottom-right</strong></td>
+<td><code>[0, 0, -1, -1]</code></td>
+<td>下边距↓ + 右边距↓</td>
+</tr>
+<tr>
+<td><strong>move（整体移动）</strong></td>
+<td><code>[1, -1, -1, 1]</code></td>
+<td>四边同时变化，尺寸不变</td>
+</tr>
+</tbody></table>
+<h3 id="记忆技巧"><a href="#记忆技巧" class="headerlink" title="记忆技巧"></a>记忆技巧</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────┐</span><br><span class="line">│    top: 1 (下移→上边距↑)    │</span><br><span class="line">│                            │</span><br><span class="line">│ left: 1 (右移→左边距↑)     │</span><br><span class="line">│    ┌──────────────┐        │</span><br><span class="line">│    │   裁剪区域    │ right: -1 (右移→右边距↓)</span><br><span class="line">│    │              │        │</span><br><span class="line">│    └──────────────┘        │</span><br><span class="line">│                            │</span><br><span class="line">│    bottom: -1 (下移→下边距↓)│</span><br><span class="line">└────────────────────────────┘</span><br><span class="line"></span><br><span class="line">规律：</span><br><span class="line">- 上/左边：系数 1（鼠标移动方向与边距变化同向）</span><br><span class="line">- 下/右边：系数 -1（鼠标移动方向与边距变化反向）</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="十一、总结"><a href="#十一、总结" class="headerlink" title="十一、总结"></a>十一、总结</h2><h3 id="核心实现思路"><a href="#核心实现思路" class="headerlink" title="核心实现思路"></a>核心实现思路</h3><ol>
+<li><strong>Inset 模型</strong>：用四边距 <code>[top, right, bottom, left]</code> 代替传统坐标，简化边界计算</li>
+<li><strong>方向向量</strong>：统一处理 8 个方向的拖拽，避免代码重复</li>
+<li><strong>三级坐标转换</strong>：容器坐标 → 渲染图坐标 → 原始图像素，保证裁剪精确</li>
+<li><strong>DPR 适配</strong>：物理尺寸×设备像素比，逻辑尺寸缩放，解决 Retina 模糊</li>
+</ol>
+<h3 id="编程思想价值"><a href="#编程思想价值" class="headerlink" title="编程思想价值"></a>编程思想价值</h3><blockquote>
+<p><strong>向量代数（数学） + 数据驱动（范式） + 参数化（设计） &#x3D; 简洁高效的拖拽系统</strong></p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────┐</span><br><span class="line">│                   问题复杂度                         │</span><br><span class="line">│  8 个拖拽方向 × 3 种模式 = 24 种情况                    │</span><br><span class="line">├─────────────────────────────────────────────────────┤</span><br><span class="line">│                   传统解法                           │</span><br><span class="line">│  24 个 if-else 分支 / 8 个策略类                       │</span><br><span class="line">│  代码量：500+ 行                                      │</span><br><span class="line">├─────────────────────────────────────────────────────┤</span><br><span class="line">│                   向量 + 数据驱动                    │</span><br><span class="line">│  1 个统一公式 + 8 个方向向量                          │</span><br><span class="line">│  代码量：50 行                                        │</span><br><span class="line">└─────────────────────────────────────────────────────┘</span><br><span class="line"></span><br><span class="line">代码量减少 90%，可维护性提升 10 倍</span><br></pre></td></tr></table></figure>
+
+<h3 id="组件特点"><a href="#组件特点" class="headerlink" title="组件特点"></a>组件特点</h3><ul>
+<li>✅ 不依赖第三方库（如 <code>cropperjs</code>）</li>
+<li>✅ 支持自由裁剪 + 固定比例</li>
+<li>✅ Retina 屏高清输出</li>
+<li>✅ 完整的拖拽交互（8 个方向 + 移动）</li>
+<li>✅ TypeScript 类型安全</li>
+</ul>
+<p><strong>适用场景</strong>：需要轻量级、可控性强的图片裁剪功能，且不想引入重型依赖的项目。</p>
+<hr>
+<p><strong>文档生成时间</strong>: 2026-03-04 10:01<br><strong>文件路径</strong>: <code>D:\download\Note\cropper 组件实现方案分析.md</code></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/03/04/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/cropper%20%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90/">https://bestarming.github.io/2026/03/04/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/vben%E7%BB%84%E4%BB%B6/cropper%20%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/03/05/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%B5%81%E8%A1%8C%E5%BA%93/vee-validate/" title="Vee-Validate 完整使用笔记"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Vee-Validate 完整使用笔记</div></div><div class="info-2"><div class="info-item-1">Vee-Validate 完整使用笔记 整理时间：2026-03-05版本：v4.x (Vue 3 Only)官方文档：https://vee-validate.logaretm.com/   目录 核心概念 安装与配置 核心 API 验证规则 表单组件 高级特性 最佳实践 常见问题   1. 核心概念1.1 Vee-Validate 是什么？Vee-Validate 是一个专为 Vue 3 构建的表单验证库，提供：  基于 Composition API 的 hooks（useForm, useField） 声明式组件（&lt;Form&gt;, &lt;Field&gt;, &lt;ErrorMessage&gt;） Schema 验证集成（Zod, Yup, Valibot） 强大的错误处理和表单状态管理  1.2 核心架构123456789101112131415┌─────────────────────────────────────┐│         Vee-Validate v4.x           │├───────────────────────────...</div></div></div></a><a class="pagination-related" href="/2026/03/03/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%9E%84%E5%BB%BA%E5%B7%A5%E5%85%B7/turborepo/" title="Turborepo 入门教程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Turborepo 入门教程</div></div><div class="info-2"><div class="info-item-1">Turborepo 入门教程一、什么是 Turborepo？Turborepo 是一个高性能构建系统，专为 JavaScript 和 TypeScript 代码库设计。它主要用于Monorepo（单体仓库）的构建优化，让大型项目的构建、测试、部署变得更快更高效。 核心特点   特性 说明    智能缓存 构建过的内容会被缓存，相同输入不会重复构建   并行执行 自动分析依赖关系，并行运行可并行的任务   远程缓存 团队共享构建缓存，CI 不做重复工作   渐进式采用 几分钟即可接入现有项目   包管理器无关 支持 npm、yarn、pnpm、bun    二、为什么需要 Turborepo？Monorepo 的痛点在 Monorepo 中，一个仓库可能包含多个应用和共享库： 123456789my-monorepo/├── apps/│   ├── web/          # Web 应用│   ├── docs/         # 文档站点│   └── admin/        # 管理后台└── packages/    ├── ui/           # UI...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Cropper-%E5%9B%BE%E7%89%87%E8%A3%81%E5%89%AA%E7%BB%84%E4%BB%B6%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88%E5%88%86%E6%9E%90"><span class="toc-number">1.</span> <span class="toc-text">Cropper 图片裁剪组件实现方案分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1"><span class="toc-number">1.1.</span> <span class="toc-text">一、整体架构设计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E8%AE%BE%E8%AE%A1%E7%9B%AE%E6%A0%87"><span class="toc-number">1.1.1.</span> <span class="toc-text">1.1 设计目标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E6%A0%B8%E5%BF%83%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B"><span class="toc-number">1.1.2.</span> <span class="toc-text">1.2 核心技术选型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%A0%B8%E5%BF%83%E5%AE%9E%E7%8E%B0%E6%80%9D%E8%B7%AF"><span class="toc-number">1.2.</span> <span class="toc-text">二、核心实现思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%B0%BA%E5%AF%B8%E8%A1%A8%E7%A4%BA%E6%B3%95%EF%BC%9AInset-%E6%A8%A1%E5%9E%8B"><span class="toc-number">1.2.1.</span> <span class="toc-text">2.1 尺寸表示法：Inset 模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E6%8B%96%E6%8B%BD%E7%B3%BB%E7%BB%9F%EF%BC%9A%E6%96%B9%E5%90%91%E5%90%91%E9%87%8F%E8%AE%BE%E8%AE%A1"><span class="toc-number">1.2.2.</span> <span class="toc-text">2.2 拖拽系统：方向向量设计</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%EF%BC%9A%E5%A6%82%E4%BD%95%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86-8-%E4%B8%AA%E6%96%B9%E5%90%91%E7%9A%84%E6%8B%96%E6%8B%BD%EF%BC%9F"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">问题：如何统一处理 8 个方向的拖拽？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E5%90%91%E5%90%91%E9%87%8F%E5%90%AB%E4%B9%89"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">方向向量含义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8B%96%E6%8B%BD%E5%A4%84%E7%90%86%E6%B5%81%E7%A8%8B"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">拖拽处理流程</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E5%9B%BA%E5%AE%9A%E6%AF%94%E4%BE%8B%E8%A3%81%E5%89%AA%EF%BC%9A%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC"><span class="toc-number">1.2.3.</span> <span class="toc-text">2.3 固定比例裁剪：数学推导</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E5%9B%BE%E7%89%87%E5%AF%BC%E5%87%BA%EF%BC%9A%E5%9D%90%E6%A0%87%E8%BD%AC%E6%8D%A2%E9%93%BE"><span class="toc-number">1.2.4.</span> <span class="toc-text">2.4 图片导出：坐标转换链</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E5%9C%BA%E6%99%AF"><span class="toc-number">1.2.4.1.</span> <span class="toc-text">问题场景</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BD%AC%E6%8D%A2%E5%85%AC%E5%BC%8F"><span class="toc-number">1.2.4.2.</span> <span class="toc-text">转换公式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%AB%98%E6%B8%85%E5%B1%8F%E9%80%82%E9%85%8D%EF%BC%88Retina%EF%BC%89"><span class="toc-number">1.2.4.3.</span> <span class="toc-text">高清屏适配（Retina）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%93%8D%E5%BA%94%E5%BC%8F%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="toc-number">1.3.</span> <span class="toc-text">三、响应式状态机</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%8A%B6%E6%80%81%E4%BE%9D%E8%B5%96%E5%9B%BE"><span class="toc-number">1.3.1.</span> <span class="toc-text">3.1 状态依赖图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-Watch-%E7%9B%91%E5%90%AC%E9%93%BE"><span class="toc-number">1.3.2.</span> <span class="toc-text">3.2 Watch 监听链</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%85%B3%E9%94%AE%E8%BE%B9%E7%95%8C%E5%A4%84%E7%90%86"><span class="toc-number">1.4.</span> <span class="toc-text">四、关键边界处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%9C%80%E5%B0%8F%E5%B0%BA%E5%AF%B8%E9%99%90%E5%88%B6"><span class="toc-number">1.4.1.</span> <span class="toc-text">4.1 最小尺寸限制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E7%A7%BB%E5%8A%A8%E8%A3%81%E5%89%AA%E6%A1%86%E8%BE%B9%E7%95%8C"><span class="toc-number">1.4.2.</span> <span class="toc-text">4.2 移动裁剪框边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E8%B7%A8%E5%9F%9F%E5%9B%BE%E7%89%87%E5%A4%84%E7%90%86"><span class="toc-number">1.4.3.</span> <span class="toc-text">4.3 跨域图片处理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E7%BC%96%E7%A8%8B%E6%8A%80%E5%B7%A7%E4%B8%8E%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90"><span class="toc-number">1.5.</span> <span class="toc-text">五、编程技巧与算法分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E5%90%91%E9%87%8F%E4%BB%A3%E6%95%B0-Vector-Algebra-%F0%9F%93%90"><span class="toc-number">1.5.1.</span> <span class="toc-text">5.1 向量代数 (Vector Algebra) 📐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%95%B0%E6%8D%AE%E9%A9%B1%E5%8A%A8%E7%BC%96%E7%A8%8B-Data-Driven-Programming-%F0%9F%93%8A"><span class="toc-number">1.5.2.</span> <span class="toc-text">5.2 数据驱动编程 (Data-Driven Programming) 📊</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%8F%82%E6%95%B0%E5%8C%96%E8%AE%BE%E8%AE%A1-Parameterization-%E2%9A%99%EF%B8%8F"><span class="toc-number">1.5.3.</span> <span class="toc-text">5.3 参数化设计 (Parameterization) ⚙️</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E7%AD%96%E7%95%A5%E6%A8%A1%E5%BC%8F-Strategy-Pattern-%E7%9A%84%E5%87%BD%E6%95%B0%E5%BC%8F%E7%AE%80%E5%8C%96-%F0%9F%8E%AF"><span class="toc-number">1.5.4.</span> <span class="toc-text">5.4 策略模式 (Strategy Pattern) 的函数式简化 🎯</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-5-%E7%BA%BF%E6%80%A7%E6%8F%92%E5%80%BC-Lerp-%E7%9A%84%E5%9F%BA%E7%A1%80%E5%BD%A2%E5%BC%8F-%F0%9F%93%88"><span class="toc-number">1.5.5.</span> <span class="toc-text">5.5 线性插值 (Lerp) 的基础形式 📈</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-6-%E7%BB%BC%E5%90%88%E5%88%86%E7%B1%BB"><span class="toc-number">1.5.6.</span> <span class="toc-text">5.6 综合分类</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E5%AE%9E%E7%8E%B0%E4%BA%AE%E7%82%B9%E6%80%BB%E7%BB%93"><span class="toc-number">1.6.</span> <span class="toc-text">六、实现亮点总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E4%BB%A3%E7%A0%81%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-number">1.7.</span> <span class="toc-text">七、代码质量评估</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%85-%E4%BC%98%E7%82%B9"><span class="toc-number">1.7.1.</span> <span class="toc-text">✅ 优点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9A%A0%EF%B8%8F-%E6%BD%9C%E5%9C%A8%E9%97%AE%E9%A2%98"><span class="toc-number">1.7.2.</span> <span class="toc-text">⚠️ 潜在问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%A7-%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE"><span class="toc-number">1.7.3.</span> <span class="toc-text">🔧 改进建议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E6%BD%9C%E5%9C%A8%E4%BC%98%E5%8C%96%E6%96%B9%E5%90%91"><span class="toc-number">1.8.</span> <span class="toc-text">八、潜在优化方向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-number">1.9.</span> <span class="toc-text">九、使用示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E6%96%B9%E5%90%91%E5%90%91%E9%87%8F%E5%AE%8C%E6%95%B4%E5%AF%B9%E7%85%A7%E8%A1%A8"><span class="toc-number">1.10.</span> <span class="toc-text">十、方向向量完整对照表</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%B0%E5%BF%86%E6%8A%80%E5%B7%A7"><span class="toc-number">1.10.1.</span> <span class="toc-text">记忆技巧</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%80%BB%E7%BB%93"><span class="toc-number">1.11.</span> <span class="toc-text">十一、总结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%AE%9E%E7%8E%B0%E6%80%9D%E8%B7%AF"><span class="toc-number">1.11.1.</span> <span class="toc-text">核心实现思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E7%A8%8B%E6%80%9D%E6%83%B3%E4%BB%B7%E5%80%BC"><span class="toc-number">1.11.2.</span> <span class="toc-text">编程思想价值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%84%E4%BB%B6%E7%89%B9%E7%82%B9"><span class="toc-number">1.11.3.</span> <span class="toc-text">组件特点</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

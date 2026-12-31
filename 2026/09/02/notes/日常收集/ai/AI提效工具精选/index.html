@@ -1,0 +1,743 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>AI 提效工具精选 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="🚀 AI 提效工具精选沉淀 [!NOTE] 核心原则记录 AI 工具不仅是收集网址，更是沉淀“适用场景”、“核心痛点”与“操作 SOP”，实现日常研发与知识管理的闭环。   📊 工具全景对比矩阵   工具名称 分类定位 核心痛点 &#x2F; 解决问题 关键机制 &#x2F; 协议 提效幅度    [[#1. Antigravity-Proxy|Antigravity-Proxy]] 研发网络">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 提效工具精选">
+<meta property="og:url" content="https://bestarming.github.io/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="🚀 AI 提效工具精选沉淀 [!NOTE] 核心原则记录 AI 工具不仅是收集网址，更是沉淀“适用场景”、“核心痛点”与“操作 SOP”，实现日常研发与知识管理的闭环。   📊 工具全景对比矩阵   工具名称 分类定位 核心痛点 &#x2F; 解决问题 关键机制 &#x2F; 协议 提效幅度    [[#1. Antigravity-Proxy|Antigravity-Proxy]] 研发网络">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-09-01T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.661Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="AI提效">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="编码辅助">
+<meta property="article:tag" content="知识库">
+<meta property="article:tag" content="插件生态">
+<meta property="article:tag" content="工程规范">
+<meta property="article:tag" content="敏捷工作流">
+<meta property="article:tag" content="技能管理">
+<meta property="article:tag" content="Web现代规范">
+<meta property="article:tag" content="前端标准">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AI 提效工具精选",
+  "url": "https://bestarming.github.io/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-09-01T16:00:00.000Z",
+  "dateModified": "2026-12-31T09:38:53.661Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'AI 提效工具精选',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">AI 提效工具精选</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">AI 提效工具精选</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-01T16:00:00.000Z" title="发表于 2026-09-02 00:00:00">2026-09-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.661Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/">ai</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="🚀-AI-提效工具精选沉淀"><a href="#🚀-AI-提效工具精选沉淀" class="headerlink" title="🚀 AI 提效工具精选沉淀"></a>🚀 AI 提效工具精选沉淀</h1><blockquote>
+<p>[!NOTE] 核心原则<br>记录 AI 工具不仅是收集网址，更是沉淀“适用场景”、“核心痛点”与“操作 SOP”，实现日常研发与知识管理的闭环。</p>
+</blockquote>
+<hr>
+<h2 id="📊-工具全景对比矩阵"><a href="#📊-工具全景对比矩阵" class="headerlink" title="📊 工具全景对比矩阵"></a>📊 工具全景对比矩阵</h2><table>
+<thead>
+<tr>
+<th align="left">工具名称</th>
+<th align="left">分类定位</th>
+<th align="left">核心痛点 &#x2F; 解决问题</th>
+<th align="left">关键机制 &#x2F; 协议</th>
+<th align="left">提效幅度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>[[#1. Antigravity-Proxy|Antigravity-Proxy]]</strong></td>
+<td align="left">研发网络增强</td>
+<td align="left">解决 Windows 下 Antigravity 无法走代理、需强制开 TUN 全局接管的问题</td>
+<td align="left">MinHook + DLL 劫持&#x2F;注入 (SOCKS5&#x2F;HTTP)</td>
+<td align="left">避免全局流量被劫持，无需管理员权限，保障 Agent 请求稳定</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#2. CodeGraph|CodeGraph]]</strong></td>
+<td align="left">代码语义图谱</td>
+<td align="left">解决 Agent 大项目盲目 grep 耗费巨量 Token、缺乏全貌拓扑的问题</td>
+<td align="left">Rust 内核 + MCP 协议 + 实时增量同步</td>
+<td align="left">减少 20~50% Token 消耗，提供精准调用方&#x2F;被调方与影响面分析</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#3. book-to-skill|book-to-skill]]</strong></td>
+<td align="left">知识转化引擎</td>
+<td align="left">解决厚重技术书&#x2F;长文档难以被 Agent 高效低成本调用的问题</td>
+<td align="left">Agent Skills 开放标准 + 分章按需加载</td>
+<td align="left">单次查询 Token 降低 24×~51×，零幻觉引用真实内容</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#4. Agentic Plugin Marketplace (wshobson&#x2F;agents)|Agentic Plugin Marketplace]]</strong></td>
+<td align="left">跨端生态市场</td>
+<td align="left">解决多 Agent 平台间 Skills&#x2F;Prompts 规范割裂、手工迁移繁琐、全量注入易 Token 膨胀的问题</td>
+<td align="left">Markdown SSOT + 跨端适配矩阵 (Adapter Matrix) + 按需装载</td>
+<td align="left">一键复用 94+ 插件、202+ 专家 Agent 与 183+ Skills，跨端原生转译，免重复造轮子</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#5. ECC (Everything Claude Code)|ECC]]</strong></td>
+<td align="left">Agent 运行时工程层</td>
+<td align="left">解决 Agent 编码缺乏严密工程规范、无测试驱动、上下文膨胀易遗忘、跨平台配置割裂等痛点</td>
+<td align="left">7 步工程闭环 (Plan-Test-Build-Review-Remember) + 记忆&#x2F;本能持久化 + 68 Agents&#x2F;292 Skills + AgentShield</td>
+<td align="left">将单向生成变为具备 TDD 与独立审查的闭环交付，优化上下文窗口，杜绝安全与密钥漏洞</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#6. Skills for Real Engineers (mattpocock&#x2F;skills)|mattpocock&#x2F;skills]]</strong></td>
+<td align="left">工程师级 Agent 心智与对齐技能库</td>
+<td align="left">解决模糊需求引发盲目“感觉流编码 (Vibe Coding)”、意图失真推倒重来、以及项目专业术语黑话理解困难等痛点</td>
+<td align="left">交互式刨根问底 (Grilling Loop) + 领域统一语言 (Ubiquitous Language) + 敏捷轻量 Skills 组合</td>
+<td align="left">把决策与纠错前置到成本最低的设计思考阶段，规避昂贵的写崩返工，以精简术语大幅压缩对话上下文</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#7. Skills Manager (xingkongliang&#x2F;skills-manager)|Skills Manager]]</strong></td>
+<td align="left">跨端技能桌面管理器 &#x2F; 资产同步中枢</td>
+<td align="left">解决 50+ AI 编码工具（Claude Code、Cursor、Antigravity、Codex 等）技能目录割裂、手动同步繁琐、跨设备同步困难、以及 Agent 盲写破坏配置状态等痛点</td>
+<td align="left">Tauri 2.0 (Rust) + Symlink&#x2F;Copy 双模同步 + Git 备份 (Skill-Aware 合并) + Agent 驱动 CLI</td>
+<td align="left">统一中央技能库（~&#x2F;.skills-manager），50+ 工具一键软链&#x2F;复制分发，支持 Presets 批量切换与 Agent 自动化闭环管理</td>
+</tr>
+<tr>
+<td align="left"><strong>[[#8. Modern Web Guidance (GoogleChrome&#x2F;modern-web-guidance-src)|Modern Web Guidance]]</strong></td>
+<td align="left">现代 Web 规范与标准护栏</td>
+<td align="left">解决 LLM 训练数据滞后导致 Agent 频繁手写过时 Hack、冗余 JS 垫片与臃肿第三方组件的问题</td>
+<td align="left">Web Baseline 标准库 + 两级按需检索注入 (Search &amp; Retrieve) + AST 本地零 Token 遗留扫描 (<code>legacy-scan</code>) + Playwright 行为自动化评测</td>
+<td align="left">杜绝陈旧废弃模式，以原生现代 Web 标准（Dialog, Popover, Anchor, Transitions 等）编写轻量、高可访问性、高兼容性前端代码</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="1-Antigravity-Proxy"><a href="#1-Antigravity-Proxy" class="headerlink" title="1. Antigravity-Proxy"></a>1. Antigravity-Proxy</h2><blockquote>
+<p><strong>免 TUN 模式的 Antigravity 专用透明代理注入工具</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/yuaotian/antigravity-proxy">yuaotian&#x2F;antigravity-proxy</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>Windows 环境下使用 Antigravity IDE 或 Antigravity CLI (<code>agy</code>)。</li>
+<li>需要精准代理编辑器网络流量，同时不希望开启 Clash TUN 模式导致全局网络被接管（避免影响本地 Docker、WSL 或内网调试）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理"><a href="#🛠️-核心工作原理" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li>利用 Windows DLL 加载机制进行进程注入（IDE 放置 <code>version.dll</code>，CLI 放置 <code>dbghelp.dll</code> + <code>antigravity_proxy.dll</code>）。</li>
+<li>使用 MinHook 拦截底层套接字网络 API，将 Antigravity 相关核心进程（包括 <code>node.exe</code>、<code>language_server_windows_x64.exe</code> 等）的外网流量透明转发到本地指定的 SOCKS5 或 HTTP 代理端口。</li>
+</ul>
+<h3 id="📋-快速上手-SOP"><a href="#📋-快速上手-SOP" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>启动本地代理</strong>：确保本地代理软件（Clash &#x2F; Mihomo &#x2F; V2RayN 等）开启本地监听端口（强烈推荐使用 SOCKS5 端口，如 <code>127.0.0.1:7891</code>）。</li>
+<li><strong>部署文件</strong>：<ul>
+<li><strong>桌面 IDE</strong>：将 Release 中 <code>ide/</code> 目录下的 <code>version.dll</code> 和 <code>config.json</code> 复制到 Antigravity 安装根目录（与 <code>Antigravity.exe</code> 同级）。</li>
+<li><strong>CLI 命令行</strong>：将 <code>cli/</code> 目录下的 <code>dbghelp.dll</code>、<code>antigravity_proxy.dll</code> 和 <code>config.json</code> 复制到 <code>agy.exe</code> 同级目录。</li>
+</ul>
+</li>
+<li><strong>配置参数</strong>：在 <code>config.json</code> 中配置本地代理地址与端口。</li>
+</ol>
+<h3 id="⚠️-避坑手册"><a href="#⚠️-避坑手册" class="headerlink" title="⚠️ 避坑手册"></a>⚠️ 避坑手册</h3><blockquote>
+<p>[!WARNING] 常见报错排查</p>
+<ol>
+<li><strong>启动报 <code>0xc0000142</code> 错误</strong>：缺少 VC++ 运行库，需安装仓库内 <code>microsoft/微软常用运行库合集-2025.exe</code>。</li>
+<li>**报错 <code>FAILED_PRECONDITION: User location is not supported</code>**：<ul>
+<li>先看 <code>&lt;安装目录&gt;\logs\proxy-YYYYMMDD.log</code>，若显示“已注入”且 SOCKS5 隧道建立成功，说明 DLL 正常；</li>
+<li>核心原因是当前代理出口 IP 呈现机房&#x2F;托管特征，被 Google 服务端拦截。<strong>请优先切换住宅&#x2F;普通 ISP 线路，切勿盲目折腾 DLL</strong>。</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="2-CodeGraph"><a href="#2-CodeGraph" class="headerlink" title="2. CodeGraph"></a>2. CodeGraph</h2><blockquote>
+<p><strong>为 AI Coding Agent 打造的本地代码知识图谱与语义索引（Rust 驱动）</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/colbymchenry/codegraph">colbymchenry&#x2F;codegraph</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>维护中大型代码库，配合 Claude Code, Cursor, Antigravity, Gemini, Copilot 等 Agent 进行跨文件重构或功能开发。</li>
+<li>评估某次重构或修改带来的连锁影响面（Impact Analysis）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-1"><a href="#🛠️-核心工作原理-1" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>100% 本地运行</strong>：Rust 极速内核，不需要将代码上传至第三方云端。</li>
+<li><strong>自动增量同步（Auto-sync）</strong>：默认监听项目文件系统变动，在开发或 Agent 写入代码时自动更新拓扑，无需重复全量扫描。</li>
+<li><strong>标准化 MCP 集成</strong>：原生实现 Model Context Protocol，向 Agent 提供精细化能力工具：<ul>
+<li><code>codegraph_callers</code>：查询当前符号被谁调用；</li>
+<li><code>codegraph_callees</code>：查询当前符号调用了谁；</li>
+<li><code>codegraph_impact</code>：分析改动的影响面；</li>
+<li><code>codegraph_search</code>：结构化精准定位代码。</li>
+</ul>
+</li>
+<li><strong>可视化 Web 视图</strong>：内置轻量 Web 界面（<code>codegraph ui</code>），支持在浏览器以节点关系图直观浏览调用链。</li>
+</ul>
+<h3 id="📋-快速上手-SOP-1"><a href="#📋-快速上手-SOP-1" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>安装 CLI</strong>：<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">irm</span> https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | <span class="built_in">iex</span></span><br><span class="line"><span class="comment"># 或使用 npm 全局安装</span></span><br><span class="line">npm i <span class="literal">-g</span> @colbymchenry/codegraph</span><br></pre></td></tr></table></figure></li>
+<li><strong>关联 Agent</strong>：运行 <code>codegraph install</code>，自动向系统中检测到的各 AI Agent（包括 Antigravity、Claude Code 等）注册 MCP 配置。</li>
+<li><strong>初始化项目</strong>：进入代码根目录执行 <code>codegraph init</code>，生成 <code>.codegraph/</code> 索引。</li>
+<li><strong>可视化排查</strong>：执行 <code>codegraph ui</code> 打开 <code>http://127.0.0.1:4747</code> 观察调用图谱。</li>
+</ol>
+<hr>
+<h2 id="3-book-to-skill"><a href="#3-book-to-skill" class="headerlink" title="3. book-to-skill"></a>3. book-to-skill</h2><blockquote>
+<p><strong>将任意技术书籍与开发文档一键转换为 Agent Skill 的提炼引擎</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/virgiliojr94/book-to-skill">virgiliojr94&#x2F;book-to-skill</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>团队内沉淀了大量内部架构文档（ADR）、组件规范或长篇技术专著（PDF&#x2F;EPUB&#x2F;DOCX&#x2F;Markdown）。</li>
+<li>希望 Agent 能够精准掌握这些领域的专业知识，但又不希望每次对话都塞入海量长文本消耗预算。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-2"><a href="#🛠️-核心工作原理-2" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li>遵循开放的 <strong>Agent Skills</strong> 规范标准；</li>
+<li>不做单纯的表面摘要，而是将整本书&#x2F;长文档深度拆解提炼为多层结构：<ul>
+<li><code>SKILL.md</code>：核心心智模型、决策规则与全书章节索引（~4,000 tokens）；</li>
+<li><code>chapters/ch*.md</code>：逐章切片，<strong>按需延迟加载</strong>（每章约 1,000 tokens）；</li>
+<li><code>glossary.md</code>：专业术语字典，带章节交叉引用；</li>
+<li><code>patterns.md</code>：设计模式与实现范式；</li>
+<li><code>cheatsheet.md</code>：决策对照表与速查清单。</li>
+</ul>
+</li>
+<li>当开发者提问时，Agent 仅按需加载相关章节，彻底解决超长上下文税（Discovery Loop Tax）和模型胡编乱造（幻觉）。</li>
+</ul>
+<h3 id="📋-快速上手-SOP-2"><a href="#📋-快速上手-SOP-2" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>执行提炼命令</strong>：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/book-to-skill ./my-technical-book.pdf</span><br></pre></td></tr></table></figure></li>
+<li><strong>自动就位</strong>：工具会自动将生成的 Skill 放置到当前环境对应的技能目录下（如 <code>~/.agents/skills/&lt;slug&gt;/</code> 或 <code>~/.claude/skills/</code>）。</li>
+<li><strong>即查即用</strong>：<br>在会话中通过指令调用：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/my-book-slug 分布式事务实现策略</span><br></pre></td></tr></table></figure>
+Agent 会精准定位到对应章节切片，只读取该章节内容，给出专业严密的答复。</li>
+</ol>
+<hr>
+<h2 id="4-Agentic-Plugin-Marketplace-wshobson-agents"><a href="#4-Agentic-Plugin-Marketplace-wshobson-agents" class="headerlink" title="4. Agentic Plugin Marketplace (wshobson&#x2F;agents)"></a>4. Agentic Plugin Marketplace (wshobson&#x2F;agents)</h2><blockquote>
+<p><strong>跨端统一的生产级 Agentic 工作流构件与插件市场（面向 Antigravity, Claude Code, Cursor, Codex 等）</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/wshobson/agents">wshobson&#x2F;agents</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>同时使用多种 AI 编程助手（如 Antigravity CLI <code>agy</code>、Claude Code、Cursor、OpenCode、Codex），希望跨平台复用成体系的专家代理与技能库。</li>
+<li>需要快速为特定技术栈（Python、Rust、DevOps、安全审计、全栈编排等）装配生产级 Agent 和上下文规范，免去从零手写与调优 Prompt。</li>
+<li>追求工程化和按需加载，拒绝把海量 Rules 全量堆进系统上下文，避免上下文被稀释与 Token 浪费。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-3"><a href="#🛠️-核心工作原理-3" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>单一事实来源（Single Source of Truth, SSOT）</strong>：<ul>
+<li>所有 Plugins、Agents、Skills 与 Commands 统一在 <code>plugins/</code> 目录下以 Markdown 格式进行标准化维护。</li>
+</ul>
+</li>
+<li><strong>跨端适配矩阵（Cross-Harness Adapters）</strong>：<ul>
+<li>内置适配器矩阵，自动将通用 Markdown 构件机械化转译为各 Harness 原生的工程资产：<ul>
+<li>**Google Antigravity CLI (<code>agy</code>)**：生成原生 <code>.antigravity/plugins/&lt;name&gt;/&#123;skills/,agents/,commands/&#125;</code>，自动映射工具权限至 agy 原生工具名称，并将模型别名映射为 <code>pro</code>&#x2F;<code>flash</code>&#x2F;<code>inherit</code>；</li>
+<li><strong>Claude Code</strong>：原生消费 <code>.claude-plugin/marketplace.json</code> 与各插件清单；</li>
+<li><strong>Cursor &#x2F; Codex &#x2F; OpenCode</strong>：自动转译生成各自的 Rules 规则、TOML 配置及兼容清单。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>模块化按需装载（Modular Isolation）</strong>：<ul>
+<li>各插件严格解耦，<strong>安装插件时仅加载该插件的组件到上下文</strong>，而非加载整个市场，极大节省每次会话的 Token 开销。</li>
+</ul>
+</li>
+<li><strong>丰富的工业级构件规模</strong>：<ul>
+<li><strong>94 个插件</strong>（覆盖语言开发、测试、基础设施、安全合规、SEO 等）；</li>
+<li><strong>202 个领域专家 Agent</strong>（架构师、性能优化专家、全栈审计等）；</li>
+<li><strong>183 个 Skills</strong>（基于 Agent Skills 开放标准，支持渐进式展开披露）；</li>
+<li><strong>105 个斜杠命令</strong> 与 <strong>16 组多 Agent 协同编排流程（Orchestrators）</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="📋-快速上手-SOP-3"><a href="#📋-快速上手-SOP-3" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>Google Antigravity CLI (<code>agy</code>) 接入</strong>：<ul>
+<li>克隆仓库并使用内置适配器转译生成 Antigravity 原生资产：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gh repo <span class="built_in">clone</span> wshobson/agents ~/agents &amp;&amp; <span class="built_in">cd</span> ~/agents</span><br><span class="line">make generate HARNESS=antigravity &amp;&amp; make install-antigravity</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><strong>轻量免克隆：仅安装指定 Skills</strong>：<ul>
+<li>无需克隆完整仓库或安装整个市场，通过 <code>gh skill</code> 或 <code>npx skills</code> 直接从 GitHub 读取指定技能并注入当前 Agent：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 交互式浏览并挑选技能</span></span><br><span class="line">gh skill install wshobson/agents</span><br><span class="line"><span class="comment"># 或直接指定技能包安装</span></span><br><span class="line">npx skills add wshobson/agents --skill python-testing-patterns</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><strong>Claude Code 接入</strong>：<ul>
+<li>注册市场并按需安装插件：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">/plugin marketplace add wshobson/agents</span><br><span class="line">/plugin install python-development          <span class="comment"># 按需安装指定插件</span></span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="5-ECC-Everything-Claude-Code"><a href="#5-ECC-Everything-Claude-Code" class="headerlink" title="5. ECC (Everything Claude Code)"></a>5. ECC (Everything Claude Code)</h2><blockquote>
+<p><strong>面向主流 Agent Harness 的效能优化系统与工程操作层（研发闭环、TDD、记忆持久化与 AgentShield 安全防护）</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/affaan-m/ECC">affaan-m&#x2F;ECC</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>依赖 AI Coding Agent（Claude Code、Antigravity、Codex、Cursor、OpenCode 等）进行严肃工程交付，要求 Agent 遵循严密工程纪律，杜绝“拿到需求盲目编码”。</li>
+<li>落地标准化<strong>测试驱动开发（TDD）</strong>、<strong>调研先行（Research-First）</strong>、以及在<strong>独立新鲜上下文（Fresh Context）</strong>中进行严格代码复审。</li>
+<li>需要跨会话持久化关键工程记忆与研发本能（Instincts），严格管理上下文窗口（Context Window），防止会话过长引发的上下文退化与高额 Token 消耗。</li>
+<li>需对 Agent 环境中的提示词、Hooks、MCP 配置与敏感凭证进行安全防护，阻断 Prompt 注入与凭据泄露。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-4"><a href="#🛠️-核心工作原理-4" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>严密闭环的 7 步工程工作流（Engineering Closed-Loop）</strong>：<ul>
+<li>固化 <code>plan -&gt; test -&gt; implement -&gt; review -&gt; verify -&gt; remember -&gt; improve</code> 体系，将工程纪律内置为 Agent 的运行本能；</li>
+<li>严守 <strong>TDD 规范</strong>：开发或修 Bug 必须先编写失败的测试用例再进行实现；</li>
+<li>严守 <strong>独立复审（Review in Fresh Context）</strong>：使用未受污染的全新上下文独立审查代码差异，避免自我验证偏差。</li>
+</ul>
+</li>
+<li><strong>工业级构件库与细分专家体系</strong>：<ul>
+<li><strong>68 个领域 Agent</strong>：细分架构规划、代码审查、构建修复、安全合规、各技术栈实现等；</li>
+<li><strong>292 个 Skills</strong>：覆盖测试驱动、深度检索、文档生成、前端&#x2F;后端、ML Ops、系统运维等；</li>
+<li><strong>94 个命令 &#x2F; 兼容 Shim</strong>：提供便捷的工作流入口与向下兼容支持。</li>
+</ul>
+</li>
+<li><strong>上下文精简与工程记忆（Context &amp; Memory Controls）</strong>：<ul>
+<li>核心心智：“<strong>优化上下文窗口，持久化其余一切</strong>”（*Optimize the context window. Persist everything else.*）；</li>
+<li><strong>会话持久化</strong>：支持 <code>/save-session</code> 与 <code>/resume-session</code>，无缝保存和唤醒跨会话上下文；</li>
+<li><strong>本能进化（Instincts）</strong>：在持续开发中自动提炼团队偏好与有效模式，实现持续学习。</li>
+</ul>
+</li>
+<li><strong>AgentShield 全方位安全审查防御</strong>：<ul>
+<li>内置专用的 Agent 安全审计工具（集成 <code>ecc-agentshield</code>）；</li>
+<li>静态与动态扫描 Prompt、Hook 脚本、MCP 连接器与权限清单，阻断 Prompt 注入攻击与硬编码密钥（Secrets）泄露。</li>
+</ul>
+</li>
+<li><strong>多平台原生适配能力（Cross-Harness Native Support）</strong>：<ul>
+<li>**Google Antigravity 2.0+**：原生映射至 <code>.agents/</code> 目录（<code>rules/</code> -&gt; <code>.agents/rules/</code>，<code>commands/</code> -&gt; <code>.agents/workflows/</code>，<code>skills/</code> -&gt; <code>.agents/skills/</code>，<code>agents/</code> -&gt; <code>.agents/agents/</code>）；</li>
+<li><strong>Claude Code</strong>：深度集成的 <code>ecc@ecc</code> 插件体系，内置 Hooks 运行时；</li>
+<li><strong>Codex</strong>：提供原生 Repo-Marketplace 机制与文件所有权追踪；</li>
+<li><strong>Cursor &#x2F; OpenCode &#x2F; Zed &#x2F; Kimi Code</strong>：提供工程本地适配器。</li>
+</ul>
+</li>
+</ul>
+<h3 id="📋-快速上手-SOP-4"><a href="#📋-快速上手-SOP-4" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>Google Antigravity 2.0 接入</strong>：<ul>
+<li>进入工程根目录，使用 <code>ecc-universal</code> 工具向 <code>.agents/</code> 注入 Antigravity 原生资产：<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 快速安装 minimal profile 至当前项目的 .agents/</span></span><br><span class="line">npx ecc<span class="literal">-universal</span>@<span class="number">2.2</span>.<span class="number">2</span> install <span class="literal">--profile</span> minimal <span class="literal">--target</span> antigravity</span><br></pre></td></tr></table></figure></li>
+<li>重启或开启新会话，Antigravity 即可自动发现已就绪的 <code>.agents/skills/</code>、<code>.agents/workflows/</code> 与 <code>.agents/agents/</code>。</li>
+</ul>
+</li>
+<li><strong>Claude Code 插件接入</strong>：<ul>
+<li>方式一（推荐交互向导）：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx ecc-universal@2.2.2 setup</span><br></pre></td></tr></table></figure></li>
+<li>方式二（Claude Code 内置插件命令）：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">/plugin marketplace add https://github.com/affaan-m/ECC</span><br><span class="line">/plugin install ecc@ecc</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><strong>日常高频核心工作流</strong>：<ul>
+<li><strong>功能开发</strong>：<code>/ecc:plan &quot;功能需求&quot;</code> 规划设计 -&gt; 执行 <code>tdd-workflow</code> 先写失败测试再编写业务逻辑；</li>
+<li><strong>Bug 修复</strong>：先编写可复现的失败测试 -&gt; 借助 <code>tdd-workflow</code> 完成精准修复；</li>
+<li><strong>独立代码复审</strong>：运行 <code>/code-review</code> 调起无污染新鲜上下文对 Diff 进行全面审查；</li>
+<li><strong>安全合规体检</strong>：运行 <code>npx ecc-agentshield scan --path .</code> 审查项目配置与权限安全；</li>
+<li><strong>跨会话交接</strong>：长任务收尾时运行 <code>/save-session</code> 保存状态，后续通过 <code>/resume-session</code> 快速复原。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="6-Skills-for-Real-Engineers-mattpocock-skills"><a href="#6-Skills-for-Real-Engineers-mattpocock-skills" class="headerlink" title="6. Skills for Real Engineers (mattpocock&#x2F;skills)"></a>6. Skills for Real Engineers (mattpocock&#x2F;skills)</h2><blockquote>
+<p><strong>告别感觉流编码（Vibe Coding）：为真正工程师打造的轻量敏捷 Agent 心智与前置对齐技能库</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/mattpocock/skills">mattpocock&#x2F;skills</a></li>
+<li><strong>适用场景</strong>: <ul>
+<li>在使用 Claude Code、Antigravity、Codex、Cursor 等 Agent 时，经常遭遇“Agent 误解需求、写了大半天全部要重构”的沟通失准痛点。</li>
+<li>需要在动手写代码前，让 Agent 充当刁钻的技术架构师，对系统设计、边界情况与技术选型进行严密审视与压力测试（Socratic Grilling）。</li>
+<li>项目拥有大量特定领域业务逻辑与专业“黑话”（Jargon），希望 Agent 具备领域驱动设计（DDD）的统一语言（Ubiquitous Language），避免每次对话都用冗长文字反复解释。</li>
+<li>厌倦了重量级流程框架（如试图全量接管工作流的沉重套件）带来的不可控黑盒感，追求轻量、微小、易修改（Small, Composable, Hackable）的纯 Markdown 技能资产。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-5"><a href="#🛠️-核心工作原理-5" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>前置对齐机制（Shift-Left Alignment &amp; Grilling Loop）</strong>：<ul>
+<li>软件开发最高频的失败源于<strong>认知失准（Misalignment）</strong>。传统 Vibe Coding 让 Agent 拿到模糊需求就写代码，导致极其昂贵的“规划-写崩-推倒”死循环；</li>
+<li>引入苏格拉底式追问（Socratic Questioning）：在写任何代码前，Agent 通过深度优先逐分支刨根问底，澄清隐藏依赖、极端边界与架构选型，把决策与纠错前置到成本最低的思考阶段。</li>
+</ul>
+</li>
+<li><strong>领域统一语言与架构决策内联（Ubiquitous Language &amp; Living Docs）</strong>：<ul>
+<li>基于领域驱动设计（DDD）理念，建立 <code>CONTEXT.md</code> 沉淀项目专属术语字典；</li>
+<li>Agent 不再使用 20 个字的模糊长句，而是精准调用领域术语（例如用“materialization cascade”替代“课程课节在文件系统落盘”），既杜绝幻觉又大幅压缩上下文 Token；</li>
+<li>伴随讨论决策的逐步收敛，实时以内联方式就地沉淀架构决策记录（ADRs）。</li>
+</ul>
+</li>
+<li><strong>小而美与高组合性（Small, Composable, Hackable）</strong>：<ul>
+<li>坚决不做试图全面接管研发流程的沉重外壳，每个 Skill 专注于解决单一具体工程环节；</li>
+<li>遵循开放的 Agent Skills 标准，全部以可读性极强的纯 Markdown 维护，开发者可自由修改、组合与二次定制。</li>
+</ul>
+</li>
+<li><strong>明星技能矩阵</strong>：<ul>
+<li>**<code>/grill-me</code>**：纯无状态 Socratic 追问，针对想法、原型或方案进行深度对齐，不改动工程文件；</li>
+<li>**<code>/grill-with-docs</code>**：有状态工程级对齐，结合代码库现状进行追问，并在讨论收敛时实时更新 <code>CONTEXT.md</code> 与 ADRs；</li>
+<li>**<code>/setup-matt-pocock-skills</code>**：仓库级初始化向导，交互式配置 Issue 跟踪器（GitHub &#x2F; Linear &#x2F; 本地文件）、工单分类标签与文档保存位置；</li>
+<li>**<code>/wayfinder</code>**：复杂任务拆解导航器，将宏大需求规划为清晰可控的执行步骤；</li>
+<li>**<code>/code-review</code> 与 <code>/improve-codebase-architecture</code>**：工程交付质量审查与架构持续演进；</li>
+<li>**<code>/writing-great-skills</code>**：技能编写元技能，指导开发者编写高可预测、易维护的定制 Agent Skill。</li>
+</ul>
+</li>
+<li><strong>双轨分发哲学（Two Philosophies）</strong>：<ul>
+<li><strong>托管订阅（Claude Code Plugin）</strong>：通过官方插件市场集中托管，开箱即用，随作者更新自动静默同步；</li>
+<li><strong>本地掌控（skills.sh &#x2F; npx）</strong>：直接把纯 Markdown 文件复制到代码库的 <code>.agents/skills/</code> 目录，团队完全拥有、自由修改剪裁，杜绝隐式黑盒升级。</li>
+</ul>
+</li>
+</ul>
+<h3 id="📋-快速上手-SOP-5"><a href="#📋-快速上手-SOP-5" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>通用安装（适用于 Antigravity、Claude Code、Codex、Cursor 等）</strong>：<ul>
+<li>使用官方推荐的 <code>skills</code> CLI 工具将技能以源码形式注入当前项目：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx skills@latest add mattpocock/skills</span><br></pre></td></tr></table></figure></li>
+<li>在交互式菜单中按需勾选技能（推荐必选：<code>setup-matt-pocock-skills</code>、<code>grill-me</code>、<code>grill-with-docs</code>）。</li>
+</ul>
+</li>
+<li><strong>Claude Code 官方插件一键安装</strong>：<ul>
+<li>方式一（Terminal 命令行）：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">claude plugins install mattpocock-skills</span><br></pre></td></tr></table></figure></li>
+<li>方式二（会话内直接执行）：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/plugin install mattpocock-skills</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><strong>初始化项目环境</strong>：<ul>
+<li>在会话中运行初始化向导（每个仓库仅需执行一次）：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/setup-matt-pocock-skills</span><br></pre></td></tr></table></figure></li>
+<li>依次配置选择关联的 Issue 跟踪工具（GitHub &#x2F; Linear &#x2F; 本地文件）、Triage 标签以及文档存放目录。</li>
+</ul>
+</li>
+<li><strong>日常研发标准范式</strong>：<ul>
+<li><strong>构思与设计对齐</strong>：输入 <code>/grill-with-docs 想为系统增加多租户数据隔离支持</code>，与 Agent 逐项对齐边界与选型，自动生成&#x2F;更新 ADR 与 <code>CONTEXT.md</code>；</li>
+<li><strong>敏捷实现</strong>：对齐完毕后，让 Agent 分解并实施编码；</li>
+<li><strong>审查与演进</strong>：完成实现后调用 <code>/code-review</code> 进行工程审查。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="7-Skills-Manager-xingkongliang-skills-manager"><a href="#7-Skills-Manager-xingkongliang-skills-manager" class="headerlink" title="7. Skills Manager (xingkongliang&#x2F;skills-manager)"></a>7. Skills Manager (xingkongliang&#x2F;skills-manager)</h2><blockquote>
+<p><strong>50+ AI 编码助手的跨端技能桌面管理器与同步中枢（基于 Tauri 2.0 &#x2F; Rust，让 Agent 接管技能）</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/xingkongliang/skills-manager">xingkongliang&#x2F;skills-manager</a></li>
+<li><strong>官方网站</strong>: <a target="_blank" rel="noopener" href="https://skillsmanager.dev/">skillsmanager.dev</a>（支持中文说明 <a target="_blank" rel="noopener" href="https://raw.githubusercontent.com/xingkongliang/skills-manager/main/README.zh-CN.md">README.zh-CN.md</a>）</li>
+<li><strong>适用场景</strong>: <ul>
+<li>开发者日常并用多种 AI 编程助手（如 Claude Code、Cursor、Google Antigravity、GitHub Copilot、Codex、Windsurf、Gemini CLI 等），受困于各工具技能目录结构割裂（<code>.claude/skills/</code>、<code>.cursor/rules/</code>、<code>.agents/skills/</code> 等），频繁手动复制同步痛苦不堪。</li>
+<li>需要在多台工作机（Mac、Windows、Linux）之间无缝备份、版本追踪和同步个人的全部 AI Skills 资产。</li>
+<li>针对不同项目阶段与技术栈（如前端交互、后端架构、TDD 流程、安全审计），需要将技能打包为预设（Presets），按需一键批量启用或停用。</li>
+<li>期望让 AI Agent 自身具备“自我装配与部署能力（Let Your Agents Manage Skills）”，由 Agent 驱动规范化 CLI 安装&#x2F;更新技能，避免黑盒乱写目录导致元数据丢失或破坏配置依赖。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-6"><a href="#🛠️-核心工作原理-6" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>单一事实源中央库（Unified Skill Library）</strong>：<ul>
+<li>将所有技能集中存储于单一中央仓库（默认路径 <code>~/.skills-manager</code>，支持在设置中自定义）；</li>
+<li>支持多源一键导入：Git 远程仓库、本地文件夹、<code>.zip</code> &#x2F; <code>.skill</code> 归档文件、以及官方集成的 <code>skills.sh</code> 技能市场。</li>
+</ul>
+</li>
+<li><strong>三层立体化工作区架构（Flexible Workspaces）</strong>：<ul>
+<li><strong>全局工作区（Global Workspace）</strong>：为每个 Agent 提供独立专属视图，不仅列出通过 Skills Manager 管理的技能，还能实时捕获外部手动直接放入工具全局目录的技能，真实还原 Agent “实际能看到的技能现状”；同时支持 All Agents 总览进行全量调配；</li>
+<li><strong>项目工作区（Project Workspaces）</strong>：直接管理具体项目内的私有技能目录，提供与中央技能库的双向比对（Diff）与双向同步能力；</li>
+<li><strong>关联工作区（Linked Workspaces）</strong>：可将磁盘中任意自定义目录挂载为独立技能根目录，满足特殊路径管理需求。</li>
+</ul>
+</li>
+<li><strong>双模极速分发（Multi-Tool Sync: Symlink &#x2F; Copy）</strong>：<ul>
+<li><strong>符号链接（Symlink）</strong>：一次修改中央库，所有关联 Agent 实时联动生效，零磁盘空间浪费；</li>
+<li><strong>物理拷贝（Copy）</strong>：适合网络共享盘或无法开启开发者软链权限的环境；</li>
+<li><strong>直观卡片徽章</strong>：技能卡片上直接呈现所支持 Agent 的图标徽章，点击徽章即可对该 Agent 一键安装或移除，实时反映同步激活状态。</li>
+</ul>
+</li>
+<li><strong>工作流预设机制（Presets）</strong>：<ul>
+<li>支持将常用技能组合归类为命名预设（如 <code>web-dev-preset</code>、<code>audit-preset</code>）；</li>
+<li>在任何工作区中，只需点击预设药丸标签即可瞬间批量激活或停用该范围内的所有关联技能。</li>
+</ul>
+</li>
+<li><strong>Agent 自治管理协议（Let Your Agents Manage Skills）</strong>：<ul>
+<li>突破“人肉点界面”限制，内置专为 AI Agent 设计的规范化驱动机制与 CLI；</li>
+<li>Claude Code、Codex、Cursor、Antigravity 等 Agent 可以通过调用 Skills Manager（如 <code>npx skills add xingkongliang/skills-manager</code>）自主检索、安装或将技能部署给其他 Agent，全程保障数据源信息、预设分组、更新追踪与各 Agent 独立状态完好无损。</li>
+</ul>
+</li>
+<li><strong>Skill-Aware 云端备份与多设备同步（Backup &amp; Multi-Device Sync）</strong>：<ul>
+<li>一键授权绑定私有 GitHub 仓库（或任何标准 Git Remote）；</li>
+<li>具备独特的“技能感知合并算法（Skill-Aware Merge）”：例如设备 A 上的重命名与设备 B 上的内容修改可平滑融合；遇到真正代码冲突时不阻塞运行，本地版本始终保全，并提供快照回滚能力。</li>
+</ul>
+</li>
+<li><strong>轻量极速架构与安全审计</strong>：<ul>
+<li>基于 <strong>Tauri 2.0 + Rust</strong> 构建，运行内存占用极小，体积轻量（相较于传统 Electron 应用大幅缩减）；</li>
+<li>内置本地操作活动日志（Activity Log），支持一键打包导出诊断日志；提供内置技能代码预览与上游版本比对（Diff）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="📋-快速上手-SOP-6"><a href="#📋-快速上手-SOP-6" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>客户端安装</strong>：<ul>
+<li>**macOS (Homebrew)**：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">brew install --cask skills-manager</span><br></pre></td></tr></table></figure></li>
+<li><strong>Windows</strong>：<br>前往 <a target="_blank" rel="noopener" href="https://github.com/xingkongliang/skills-manager/releases">GitHub Releases</a> 下载最新 64 位安装程序（<code>.exe</code> 或 <code>.msi</code>），安装后自动支持应用内无感更新；</li>
+<li><strong>Linux</strong>：<br>支持直接运行 <code>.AppImage</code> 或安装 <code>.deb</code> &#x2F; <code>.rpm</code> 包。</li>
+</ul>
+</li>
+<li><strong>让 Agent 接管技能管理（Agent-Ready CLI）</strong>：<ul>
+<li>为当前项目或全局环境注册 Skills Manager 驱动能力：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx skills add xingkongliang/skills-manager</span><br></pre></td></tr></table></figure></li>
+<li>注入后，你的 AI 编码助手（如 Antigravity <code>agy</code>、Claude Code、Cursor）即可直接理解并驱动 Skills Manager 执行技能查找、跨端分发与部署。</li>
+</ul>
+</li>
+<li><strong>日常高效操作闭环</strong>：<ul>
+<li><strong>入库</strong>：进入 <strong>Marketplace</strong> 或点击 <strong>+ Add Skills</strong>，从 Git 链接（如 <code>wshobson/agents</code> 或 <code>mattpocock/skills</code>）或本地目录批量导入至 Central Library；</li>
+<li><strong>打包</strong>：根据项目特征创建 <strong>Presets</strong>（例如把 <code>tdd-workflow</code> 与 <code>grill-with-docs</code> 编入 <code>engineering-preset</code>）；</li>
+<li><strong>分发</strong>：在 <strong>Global Workspace</strong> 或 <strong>Project Workspace</strong> 中，点击对应 Agent 徽标或应用预设，一键软链至 Antigravity、Claude Code、Cursor 等对应目录；</li>
+<li><strong>备份</strong>：在 <strong>Settings</strong> 绑定 GitHub 私有仓库，开启跨设备自动云端同步与版本快照保护。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="8-Modern-Web-Guidance-GoogleChrome-modern-web-guidance-src"><a href="#8-Modern-Web-Guidance-GoogleChrome-modern-web-guidance-src" class="headerlink" title="8. Modern Web Guidance (GoogleChrome&#x2F;modern-web-guidance-src)"></a>8. Modern Web Guidance (GoogleChrome&#x2F;modern-web-guidance-src)</h2><blockquote>
+<p><strong>由 Google Chrome 团队联合浏览器生态打造的现代 Web 标准知识库与 AI Coding Agent 规范护栏</strong></p>
+</blockquote>
+<ul>
+<li><strong>GitHub 源码仓库</strong>: <a target="_blank" rel="noopener" href="https://github.com/GoogleChrome/modern-web-guidance-src">GoogleChrome&#x2F;modern-web-guidance-src</a>（发布包与 Skill: <a target="_blank" rel="noopener" href="https://github.com/GoogleChrome/modern-web-guidance">GoogleChrome&#x2F;modern-web-guidance</a>）</li>
+<li><strong>适用场景</strong>: <ul>
+<li>前端 UI 与 Web 交互开发中，AI 编码助手（Claude Code、Cursor、Antigravity、Copilot、Gemini CLI 等）由于大模型预训练数据中充斥大量远古代码，经常下意识生成过时 Hack（如用大量 JavaScript 手写遮罩与键盘焦点捕获、引入体积臃肿的第三方浮动定位库、手写复杂的 ResizeObserver 等）。</li>
+<li>开发者希望 Agent 在编写 HTML、CSS、客户端 JavaScript、动画、表单与可访问性交互时，优先采纳浏览器官方最新的 <strong>Web Platform Baseline</strong> 原生标准能力（如原生 <code>&lt;dialog&gt;</code> 标签、Popover API、CSS 锚点定位 Anchor Positioning、容器查询 Container Queries、视图过渡 View Transitions API、滚动驱动动画 Scroll-driven Animations、安全表单验证等）。</li>
+<li>历史遗留项目体检与前端现代化：在<strong>零 LLM Token 成本</strong>下快速静态扫描工程中的陈旧废弃前端模式，由 Agent 引导无损安全重构。</li>
+<li>Chrome 扩展开发（Manifest V3）：开发现代浏览器扩展插件，规避过时权限声明与淘汰 API。</li>
+</ul>
+</li>
+</ul>
+<h3 id="🛠️-核心工作原理-7"><a href="#🛠️-核心工作原理-7" class="headerlink" title="🛠️ 核心工作原理"></a>🛠️ 核心工作原理</h3><ul>
+<li><strong>根治训练权重时滞（Countering Stale Training Weights）</strong>：<ul>
+<li>大语言模型的语料库包含了过去 10~15 年的海量旧代码与旧教程，导致 Agent 在生成 Web 代码时默认产生陈旧习惯；</li>
+<li>MWG 由 Google Chrome 团队发起，联合 Microsoft Edge、Mozilla&#x2F;Firefox 以及 MDN 社区贡献，将经过跨浏览器权威验证的现代 Web 最佳实践与浏览器兼容性数据（Baseline）固化为标准知识库，前置注入到 Agent 上下文中。</li>
+</ul>
+</li>
+<li><strong>两级敏捷检索机制（Two-Step Search &amp; Retrieve）</strong>：<ul>
+<li>杜绝把整本规范或长篇文档无脑塞满上下文窗口（避免导致 Token 膨胀与上下文遗忘）；</li>
+<li>**Step 1 (Search)**：Agent 在着手 UI&#x2F;CSS&#x2F;交互任务前，通过 CLI 以 2~5 个词的动作导向短语检索匹配指南（如 <code>npx modern-web-guidance search &quot;confirm dialog&quot;</code>）；</li>
+<li>**Step 2 (Retrieve)**：命中目标后精准拉取对应指南详情（如 <code>npx modern-web-guidance retrieve &quot;dialog&quot;</code>），仅注入任务所需的关键 API 与避坑提示。</li>
+</ul>
+</li>
+<li><strong>零 Token 离线 AST 遗留模式扫描器（<code>legacy-scan</code>）</strong>：<ul>
+<li>内置基于本地 AST（抽象语法树）、DOM 和 CSS 解析器的静态分析工具；</li>
+<li><strong>无需消耗任何 LLM Token</strong>，毫秒级扫描工程中可确切现代化的遗留模式，提供清晰的 <code>keepWhen</code>（保留现状）与 <code>dropWhen</code>（坚决汰换）评判准则，指导 Agent 完成渐进重构。</li>
+</ul>
+</li>
+<li><strong>工业级端到端真实评测管线（Playwright + AST Evals）</strong>：<ul>
+<li><code>modern-web-guidance-src</code> 源码仓库中包含了 200+ 真实的现代化评估场景；</li>
+<li>结合 <strong>Playwright 真实浏览器运行环境</strong>与 AST 语义断言，程序化启动由 Agent 生成的前端代码，真实交互并检验 DOM 渲染、焦点捕获、可访问性（a11y）合规性与运行时性能，确保 Agent 在指南辅导下生成真正高质量的前端产物。</li>
+</ul>
+</li>
+<li><strong>模块化源码组织与专项生态技能（<code>skills-src</code>）</strong>：<ul>
+<li><code>guides/</code>：结构化 Markdown 原生标准指引；</li>
+<li><code>src/</code>：CLI 工具链、AST 解析引擎与 Playwright 自动化验证框架；</li>
+<li><code>skills-src/</code>：涵盖独立专业领域技能，例如 Chrome Extensions (Manifest V3) 的规范化开发与 Web Store 发布指引。</li>
+</ul>
+</li>
+</ul>
+<h3 id="📋-快速上手-SOP-7"><a href="#📋-快速上手-SOP-7" class="headerlink" title="📋 快速上手 SOP"></a>📋 快速上手 SOP</h3><ol>
+<li><strong>安装并装载至 Agent 体系</strong>：<ul>
+<li>交互式安装到当前环境或 Agent 配置中：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx modern-web-guidance@latest install</span><br></pre></td></tr></table></figure></li>
+<li>或使用 GitHub CLI &#x2F; Copilot &#x2F; Skills 体系快速装载：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gh skill install GoogleChrome/modern-web-guidance</span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+<li><strong>日常研发任务标准流（Search -&gt; Retrieve -&gt; Implement）</strong>：<ul>
+<li><strong>检索最佳实践</strong>：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx -y modern-web-guidance@latest search <span class="string">&quot;light dismiss dialog&quot;</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>获取具体代码指南与 Fallback 策略</strong>：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx -y modern-web-guidance@latest retrieve <span class="string">&quot;dialog&quot;</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>代码落地与合规声明</strong>：Agent 在生成前端实现后，在回复末尾通过 <code>### Modern Web Guidance</code> 明确标注所采纳的原生 API 标准及防范的技术陷阱。</li>
+</ul>
+</li>
+<li><strong>存量老工程现代化体检与重构</strong>：<ul>
+<li>运行零 Token 本地扫描：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx -y modern-web-guidance@latest legacy-scan ./src --json</span><br></pre></td></tr></table></figure></li>
+<li>Agent 根据报告中建议的现代化标准，将过时的 Polyfill 或手工 JS 计算替换为高内聚、高兼容的原生 Web 特性。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="💡-落地思考与使用心法"><a href="#💡-落地思考与使用心法" class="headerlink" title="💡 落地思考与使用心法"></a>💡 落地思考与使用心法</h2><ol>
+<li><strong>底层网络先行</strong>：使用 Antigravity 开发时，配置好 <code>antigravity-proxy</code> 保证连接的稳定性与低延迟，避免请求超时中断。</li>
+<li><strong>工程上下文增强</strong>：为正在维护的核心工程运行 <code>codegraph init</code>，让 Agent 在调用工具时先查拓扑，大幅降低幻觉与重复试错开销。</li>
+<li><strong>领域知识外脑化</strong>：使用 <code>book-to-skill</code> 将团队的技术规约、框架小册或经典专著转化为本地 Skill，让 Agent 真正成为精通业务上下文的专属专家。</li>
+<li><strong>能力生态组件化</strong>：借助 <code>wshobson/agents</code> 等跨端插件市场，按需引入成熟的技术栈插件（如 Python、DevOps 专家），避免重复编写各 Agent 的基础 Skill 和 Prompt，同时配合 <code>agy</code> 的原生隔离机制防止 Token 浪费。</li>
+<li><strong>工程规范制度化与安全护栏</strong>：引入 <code>ECC</code> 作为 Agent 操作层，把“先规划、测驱动、独审查、记本能”的工业级研发纪律固化进工作流；同时配合 <code>AgentShield</code> 扫描 MCP 权限与凭证，让 AI 编程在保持高速交付的同时拥有坚实的质量底线与安全防线。</li>
+<li><strong>需求前置追问与统一语言（Shift-Left Alignment）</strong>：拒绝“需求一句话，代码全靠猜”的“Vibe Coding”。在编写具体业务代码前，使用 <code>mattpocock/skills</code> 中的 <code>grill-me</code> 或 <code>grill-with-docs</code> 接受 Agent 的层层严苛追问，把设计决策前置，并在 <code>CONTEXT.md</code> 沉淀项目统一语言（Ubiquitous Language），既消除了昂贵的写崩重构，又大幅精简了长对话中的 Token 消耗。</li>
+<li><strong>技能资产中枢化与跨端多路分发</strong>：多 Agent 并用时代，切忌将 Skills 和 Prompts 散落在各个工具的隐藏目录（如 <code>.claude</code>、<code>.cursor</code>、<code>.agents</code>）中导致“孤岛化”与维护混乱。以 <code>Skills Manager</code> 作为个人与团队的中央技能底座（SSOT），配合软链接实现“一次沉淀、全端受用”，并利用 Presets 按需动态组装技能包；同时通过“让 Agent 管理技能”的机制，让 AI 具备自治调度技能的能力，实现从手动搬运到自主演进的飞跃。</li>
+<li><strong>前端开发遵循 Web 原生与现代标准（Modern Web First）</strong>：AI 编码时代，最昂贵的隐形技术债务是让 Agent 凭借陈旧训练语料去手写复杂的 JS 垫片或引用过时的第三方库。引入 <code>Modern Web Guidance</code> 作为 Web 规范守护者，让 Agent 在敲下第一行 UI&#x2F;CSS&#x2F;前端逻辑前先“查规范、用原生”（如 <code>&lt;dialog&gt;</code>、Popover API、CSS Anchor Positioning、View Transitions）；存量项目则善用 <code>legacy-scan</code> 零 Token 扫描，安全有序地完成前端现代化蜕变。</li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/">https://bestarming.github.io/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/AI%E6%8F%90%E6%95%88/">AI提效</a><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/MCP/">MCP</a><a class="post-meta__tags" href="/tags/%E7%BC%96%E7%A0%81%E8%BE%85%E5%8A%A9/">编码辅助</a><a class="post-meta__tags" href="/tags/%E7%9F%A5%E8%AF%86%E5%BA%93/">知识库</a><a class="post-meta__tags" href="/tags/%E6%8F%92%E4%BB%B6%E7%94%9F%E6%80%81/">插件生态</a><a class="post-meta__tags" href="/tags/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/">工程规范</a><a class="post-meta__tags" href="/tags/%E6%95%8F%E6%8D%B7%E5%B7%A5%E4%BD%9C%E6%B5%81/">敏捷工作流</a><a class="post-meta__tags" href="/tags/%E6%8A%80%E8%83%BD%E7%AE%A1%E7%90%86/">技能管理</a><a class="post-meta__tags" href="/tags/Web%E7%8E%B0%E4%BB%A3%E8%A7%84%E8%8C%83/">Web现代规范</a><a class="post-meta__tags" href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%87%E5%87%86/">前端标准</a></div><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/09/07/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E7%AE%97%E6%B3%95/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E6%A0%B8%E5%BF%83%E5%BF%83%E6%B3%95%E4%B8%8E%E5%B0%8F%E7%99%BD%E9%80%9A%E5%85%B3%E5%AE%9D%E5%85%B8/" title="动态规划核心心法与通关宝典（西法算法体系精粹）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">动态规划核心心法与通关宝典（西法算法体系精粹）</div></div><div class="info-2"><div class="info-item-1">动态规划核心心法与通关宝典（西法算法体系精粹） “动态规划就是用查表代替算命。” —— 西法（lucifer）暴力递归是不知道未来如何、每次都从头推算；动态规划是按部就班把每个子问题的解记录在表格里，后面需要时直接回头查表（空间换时间）。   目录 一、 动态规划的灵魂本质 二、 小白做题黄金三问（大白话模板） 三、 六大生活母题逐个击破 1. 爬楼梯（LeetCode 70）：因果累加模型 2. 打家劫舍（LeetCode 198）：二选一决策模型 3. 最小花费爬楼梯（LeetCode 746）：过路费模型 4. 机器人走方格（LeetCode 62）：二维方格纸填数 5. 最大子数组和（LeetCode 53 Kadane算法）：做生意及时止损 6. 超市找零钱（LeetCode 322）：完全背包入门   四、 背包问题的终极秘密：踩脚印与影分身 五、 子序列大母题：排队比身高抱大腿（LIS） 六、 换皮题破局法：脱衣服四步法 七、 终极优化：滚动数组空间压缩（扔掉小本本） 八、 核心题型速查决策表   一、 动态规划的灵魂本质一张纸条看懂动态规划： 我在纸上写下：1 +...</div></div></div></a><a class="pagination-related" href="/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/" title="模型后训练是指在大模型完成预训练之后，通过__监督微调（SF"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">模型后训练是指在大模型完成预训练之后，通过__监督微调（SF</div></div><div class="info-2"><div class="info-item-1">⭐️ agent模型后训练是指在大模型完成预训练之后，通过监督微调（SFT） 和 强化学习（RL） 两个阶段进一步优化模型权重的过程，目的是把稳定的指令遵循、任务格式、推理策略等能力真正“写进”模型参数中，让一个博学但不好用的通用模型变成一个实用的 Agent[1][2]。 具体来说，后训练包含两个核心环节：  监督微调（SFT）：本质上与预训练一样都是“预测下一个词”，但换用了人工标注的“问题‑标准答案”数据，并且只对回答部分计算损失[6]。这一步的核心价值是固化协议——把输出格式、对话风格、交互流程等映射关系写入参数，使模型无需冗长提示就能稳定产出符合预期的回答[3]。SFT 成本低、效果好，通常只需数千到数万条高质量样例即可建立基本的指令遵循能力。  强化学习（RL）：不再给模型看标准答案，而是让它自己尝试，根据结果的好坏（奖励信号）调整行为，把做得好的动作概率调高、差的调低[1]。这一步的关键作用是突破泛化——让模型在训练中从未见过的场景下也能做出合理决策，并优化策略与动作序列[4][1]。RL 成本高且不稳定，通常只在 SFT 已经打牢基础后才引入。   后训练的三个阶...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%F0%9F%9A%80-AI-%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89%E6%B2%89%E6%B7%80"><span class="toc-number">1.</span> <span class="toc-text">🚀 AI 提效工具精选沉淀</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8A-%E5%B7%A5%E5%85%B7%E5%85%A8%E6%99%AF%E5%AF%B9%E6%AF%94%E7%9F%A9%E9%98%B5"><span class="toc-number">1.1.</span> <span class="toc-text">📊 工具全景对比矩阵</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Antigravity-Proxy"><span class="toc-number">1.2.</span> <span class="toc-text">1. Antigravity-Proxy</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86"><span class="toc-number">1.2.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP"><span class="toc-number">1.2.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9A%A0%EF%B8%8F-%E9%81%BF%E5%9D%91%E6%89%8B%E5%86%8C"><span class="toc-number">1.2.3.</span> <span class="toc-text">⚠️ 避坑手册</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-CodeGraph"><span class="toc-number">1.3.</span> <span class="toc-text">2. CodeGraph</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-1"><span class="toc-number">1.3.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-1"><span class="toc-number">1.3.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-book-to-skill"><span class="toc-number">1.4.</span> <span class="toc-text">3. book-to-skill</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-2"><span class="toc-number">1.4.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-2"><span class="toc-number">1.4.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Agentic-Plugin-Marketplace-wshobson-agents"><span class="toc-number">1.5.</span> <span class="toc-text">4. Agentic Plugin Marketplace (wshobson&#x2F;agents)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-3"><span class="toc-number">1.5.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-3"><span class="toc-number">1.5.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-ECC-Everything-Claude-Code"><span class="toc-number">1.6.</span> <span class="toc-text">5. ECC (Everything Claude Code)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-4"><span class="toc-number">1.6.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-4"><span class="toc-number">1.6.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Skills-for-Real-Engineers-mattpocock-skills"><span class="toc-number">1.7.</span> <span class="toc-text">6. Skills for Real Engineers (mattpocock&#x2F;skills)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-5"><span class="toc-number">1.7.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-5"><span class="toc-number">1.7.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Skills-Manager-xingkongliang-skills-manager"><span class="toc-number">1.8.</span> <span class="toc-text">7. Skills Manager (xingkongliang&#x2F;skills-manager)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-6"><span class="toc-number">1.8.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-6"><span class="toc-number">1.8.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-Modern-Web-Guidance-GoogleChrome-modern-web-guidance-src"><span class="toc-number">1.9.</span> <span class="toc-text">8. Modern Web Guidance (GoogleChrome&#x2F;modern-web-guidance-src)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E6%A0%B8%E5%BF%83%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86-7"><span class="toc-number">1.9.1.</span> <span class="toc-text">🛠️ 核心工作原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B-SOP-7"><span class="toc-number">1.9.2.</span> <span class="toc-text">📋 快速上手 SOP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%92%A1-%E8%90%BD%E5%9C%B0%E6%80%9D%E8%80%83%E4%B8%8E%E4%BD%BF%E7%94%A8%E5%BF%83%E6%B3%95"><span class="toc-number">1.10.</span> <span class="toc-text">💡 落地思考与使用心法</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

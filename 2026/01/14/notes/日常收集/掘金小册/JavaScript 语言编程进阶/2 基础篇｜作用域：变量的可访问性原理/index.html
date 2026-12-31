@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>2 基础篇｜作用域：变量的可访问性原理 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="早年间有一种说法叫做 “JavaScript 没有作用域”，当然这是一种夸张的讲法，其表达的意思应该是：JavaScript 没有块级作用域。 比如下面这样的代码是可以工作的： 12&#123; var foo &#x3D; &quot;Hello&quot;; &#125;console.log(foo) &#x2F;&#x2F; &quot;Hello&quot;  还有这样的代码： 12for (var i &#x3D; 0; i">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2 基础篇｜作用域：变量的可访问性原理">
+<meta property="og:url" content="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/2%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%9A%E5%8F%98%E9%87%8F%E7%9A%84%E5%8F%AF%E8%AE%BF%E9%97%AE%E6%80%A7%E5%8E%9F%E7%90%86/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="早年间有一种说法叫做 “JavaScript 没有作用域”，当然这是一种夸张的讲法，其表达的意思应该是：JavaScript 没有块级作用域。 比如下面这样的代码是可以工作的： 12&#123; var foo &#x3D; &quot;Hello&quot;; &#125;console.log(foo) &#x2F;&#x2F; &quot;Hello&quot;  还有这样的代码： 12for (var i &#x3D; 0; i">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-01-13T23:41:45.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.904Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "2 基础篇｜作用域：变量的可访问性原理",
+  "url": "https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/2%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%9A%E5%8F%98%E9%87%8F%E7%9A%84%E5%8F%AF%E8%AE%BF%E9%97%AE%E6%80%A7%E5%8E%9F%E7%90%86/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-01-13T23:41:45.000Z",
+  "dateModified": "2026-12-31T09:38:53.904Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/2%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%9A%E5%8F%98%E9%87%8F%E7%9A%84%E5%8F%AF%E8%AE%BF%E9%97%AE%E6%80%A7%E5%8E%9F%E7%90%86/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '2 基础篇｜作用域：变量的可访问性原理',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">2 基础篇｜作用域：变量的可访问性原理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">2 基础篇｜作用域：变量的可访问性原理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.904Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>早年间有一种说法叫做 “JavaScript 没有作用域”，当然这是一种夸张的讲法，其表达的意思应该是：JavaScript 没有块级作用域。</p>
+<p>比如下面这样的代码是可以工作的：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">&#123; <span class="keyword">var</span> foo = <span class="string">&quot;Hello&quot;</span>; &#125;</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo) <span class="comment">// &quot;Hello&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>还有这样的代码：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++);</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(i) <span class="comment">// 10</span></span><br></pre></td></tr></table></figure>
+
+<p>大括号和 for 语句并没有束缚住变量的作用范围。</p>
+<p>在现代的 JavaScript 执行环境中，基本已经没有了这样的困扰，“没有块级作用域”也不再适用于 JavaScript。</p>
+<h2 id="作用域"><a href="#作用域" class="headerlink" title="作用域"></a>作用域</h2><p>作用域，或者称之为“上下文”，是变量被承载的容器。</p>
+<p>在最新的 ECMAScript 规范中，定义了一个叫做<code>环境记录（Environment Record）</code>的抽象概念，可理解为就是作用域。从 <code>Record</code> 这种词我们就能联想到它是用来记录变量的。这里的变量不仅仅包括 var 声明的变量，还包括 <code>const</code>、<code>let</code>、<code>class</code>、<code>function</code>、<code>with</code>、<code>catch</code> 等声明的变量或参数。一旦这些语句被执行，那么就会创建一个新的 Environment Record。</p>
+<p>Environment Record 是抽象的（abstract），它有三个子类，分别是：</p>
+<ol>
+<li><code>Declarative Environment Record</code>，包括 var、const、let、class、module、function、catch；</li>
+<li><code>Object Environment Record</code>，包括 with；</li>
+<li><code>Global Environment Record</code>，浏览器中指 globalThis，Node.js 中指 global。</li>
+</ol>
+<p>其中，Declarative Environment Record 还有两个子类：</p>
+<ol>
+<li><code>Function Environment Record</code> —— function；</li>
+<li><code>Module Environment Record</code> —— module。</li>
+</ol>
+<p>因此，目前官方规范中定义的这几种作用域的关系是：</p>
+<p><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/deaeadc0385348b28646db1919532c8b~tplv-k3u1fbpfcp-watermark.image" alt="image.png"></p>
+<p>每一个 Environment Record 有一个 <code>OuterEnv</code> 属性，指向另一个 Environment Record 实例。从这一点上我们就能看出来，<strong>作用域是有上下层级关系的，所有作用域应该可以组成一个树形结构</strong>，这和我们的认知是一致的。我举一个例子：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> foo = <span class="number">1</span>; <span class="comment">// Env3</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">onload</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> bar = <span class="number">2</span>; <span class="comment">// Env2</span></span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">function</span> <span class="title function_">callback</span>(<span class="params"></span>) &#123;</span><br><span class="line">        <span class="keyword">var</span> baz = <span class="number">3</span>; <span class="comment">// Env1</span></span><br><span class="line">        <span class="keyword">return</span> foo + bar + baz;</span><br><span class="line">    &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>在上面这段代码中，我们至少定义了三个作用域：Env1、Env2 和 Env3。当需要计算 <code>foo + bar + baz</code> 的时候，需要依次<code>从下向上</code>搜索作用域内是否有对应的变量声明。</p>
+<ul>
+<li>首先，在 Env1 中查找 foo，不存在，向上在 Env2 中查找，也不存在，继续向上，直到在 Env3 中找到，取其值；</li>
+<li>其次，在 Env1 中查找 bar，不存在，向上在 Env2 中找到，取其值；</li>
+<li>最后，在 Env1 中找到 baz，取其值。</li>
+</ul>
+<p><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/368b79dd5f774af488d5084e890ed0af~tplv-k3u1fbpfcp-watermark.image" alt="image.png"></p>
+<p>由此可见，这三个作用域的关系：Env1 的 OuterEnv 是 Env2，Env2 的 OuterEnv 是 Env3，这一条关系链称为<code>作用域链</code>。</p>
+<p>不同类型的 Environment Record，其 <code>OuterEnv</code> 类型是受限的。比如，<strong>Global Environment Record</strong> 的 OuterEnv 总是 <code>null</code>，而 <strong>Module Environment Record</strong> 的 OuterEnv 总是 <strong>Global Environment Record</strong>。</p>
+<p>前者容易理解，毕竟树形结构总有一个根结点。至于后者，我们可以看下面这个例子：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// index.js</span></span><br><span class="line"><span class="keyword">var</span> foo = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">onload</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> bar = <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">import</span>(<span class="string">&quot;./dynamic.js&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// dynamic.js</span></span><br><span class="line"><span class="keyword">var</span> baz = <span class="number">3</span>;</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo + bar + baz);</span><br></pre></td></tr></table></figure>
+
+<p>dynamic.js 所在的作用域，是一个 <strong>Module Environment Record</strong>，由于其 <code>OuterEnv</code> 是 <strong>Global Environment Record</strong>，因此它可以访问到 foo 变量，但是访问不到 bar 变量，于是在 console.log 那一行就会报错。</p>
+<p>除了主动声明的变量，我们还经常会使用到 <code>this</code>。</p>
+<h2 id="this"><a href="#this" class="headerlink" title="this"></a>this</h2><p><code>this</code> 通常与对象相关，在对象上调用一个函数，这个函数内部的 <code>this</code> 通常就指向这个对象：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> dog = &#123;</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&#x27;spark&#x27;</span>,</span><br><span class="line">    <span class="attr">bark</span>: <span class="keyword">function</span>(<span class="params"></span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">this</span>.<span class="property">name</span>;</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(dog.<span class="title function_">bark</span>()); <span class="comment">// &quot;spark&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>那 this 具体是如何工作的呢？这一节我们就来理清一下。</p>
+<p>ECMAScript 规定，在 Environment Record 的抽象定义上，有一个函数叫做 <code>HasThisBinding()</code>，不同的子类对此函数的实现不同。</p>
+<p>当你的代码在执行过程中遇到 <code>this</code> 的时候，具体的计算规则是这样的：</p>
+<ol>
+<li>设 <strong>env</strong> 等于当前的 <code>Environment Record</code>；</li>
+<li>设 <strong>exist</strong> 等于 <code>env.HasThisBinding()</code> 返回值；</li>
+<li>如果 <strong>exist</strong> 为 true，则返回 <code>env.GetThisBinding()</code>，终止；</li>
+<li>赋值 <strong>env</strong> 等于 <code>env.OuterEnv</code>，跳到步骤 2 继续执行。</li>
+</ol>
+<blockquote>
+<p>GetThisBinding() 下面会提到。</p>
+</blockquote>
+<p>可见这个过程就是一个向上递归遍历的过程，哪一级的 Environment Record 有 <code>ThisBinding</code>，就返回它，非常类似于<code>作用域链</code>。</p>
+<p>你可能担心这个的算法不会死循环或者抛异常么？不会，因为 Environment Record 结构的最顶层是一个 Global Environment Record，它一定有 <code>ThisBinding</code>，下面会讲到。</p>
+<p>我们来看看各种各样的 Environment Record 的 <code>ThisBinding</code> 是怎样的。</p>
+<h3 id="Declarative-Environment-Record"><a href="#Declarative-Environment-Record" class="headerlink" title="Declarative Environment Record"></a>Declarative Environment Record</h3><p>Declarative Environment Record 的 <code>HasThisBinding()</code> 始终返回 false，因此像下面这样的代码，this 其实指向的上一层 Environment Record，即 <code>globalThis</code> 对象：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">script</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">&#123;</span></span><br><span class="line"><span class="language-javascript">    <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="variable language_">this</span>);</span></span><br><span class="line"><span class="language-javascript">&#125;</span></span><br><span class="line"><span class="language-javascript"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+
+<h3 id="Function-Environment-Record"><a href="#Function-Environment-Record" class="headerlink" title="Function Environment Record"></a>Function Environment Record</h3><p>Function Environment Record 是 Declarative Environment Record 的子类，并设计有额外的属性或函数，比如 <code>ThisValue</code>、<code>BindThisValue(V)</code>、<code>GetThisBinding()</code>。</p>
+<p>我们还是关注 <code>HasThisBinding()</code> 的行为。</p>
+<p>ECMAScript 规定，如果函数是箭头函数（<code>=&gt;</code>），那么<code>HasThisBinding()</code> 返回 false，否则返回 true。从这一点上就能看到，ES6 引入箭头函数这一语法后，我们就具备了锁定 this 的能力，试看下面这个例子：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">script</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">    <span class="keyword">const</span> person = &#123;</span></span><br><span class="line"><span class="language-javascript">        <span class="attr">say</span>: <span class="function">() =&gt;</span> &#123;</span></span><br><span class="line"><span class="language-javascript">            <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="variable language_">this</span>);</span></span><br><span class="line"><span class="language-javascript">        &#125;</span></span><br><span class="line"><span class="language-javascript">    &#125;;</span></span><br><span class="line"><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">    <span class="variable language_">console</span>.<span class="title function_">log</span>(person.<span class="title function_">say</span>()); <span class="comment">// window</span></span></span><br><span class="line"><span class="language-javascript"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>虽然函数 <code>say</code> 是在 <code>person</code> 对象上调用的，但是其 this 并不指向 <code>person</code>。即便使用 <code>Function.prototype.bind/call/apply</code> 函数尝试修改 this 也不行：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">person.<span class="property">say</span>.<span class="title function_">call</span>(<span class="string">&quot;Hello&quot;</span>); <span class="comment">// window</span></span><br><span class="line">person.<span class="property">say</span>.<span class="title function_">apply</span>(<span class="string">&quot;Hello&quot;</span>, []); <span class="comment">// window</span></span><br><span class="line">person.<span class="property">say</span>.<span class="title function_">bind</span>(<span class="string">&quot;Hello&quot;</span>)(); <span class="comment">// window</span></span><br></pre></td></tr></table></figure>
+
+<p>关于 Function Environment Record 的其他属性和函数，我们在以后的章节中还会讲到，现在来看 Global Environment Record。</p>
+<h3 id="Global-Environment-Record"><a href="#Global-Environment-Record" class="headerlink" title="Global Environment Record"></a>Global Environment Record</h3><p>Global Environment Record 也有自己专属的属性和函数，如 <code>GlobalThisValue</code>、<code>GetThisBinding()</code>。它的 <code>HasThisBinding()</code> 始终返回 true，因此在全局环境下，this 是有值的，浏览器下是 <code>window/globalThis</code>，Node.js 环境下是 <code>global</code>：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">script</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="variable language_">this</span>); <span class="comment">// window</span></span></span><br><span class="line"><span class="language-javascript"></span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ node -e <span class="string">&quot;console.log(this)&quot;</span>  <span class="comment"># global</span></span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="Module-Environment-Record"><a href="#Module-Environment-Record" class="headerlink" title="Module Environment Record"></a>Module Environment Record</h3><p>最后来看 Module Environment Record，它也是 Declarative Environment Record 的子类，提供了 <code>GetThisBinding()</code> 函数。</p>
+<p>Module Environment Record 的 <code>HasThisBinding()</code> 始终返回 true，但是 <code>GetThisBinding()</code> 却始终返回 undefined，这样的效果就是：<strong>在 ES Modules 里面的全局 this 始终是 undefined</strong>。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// index.js</span></span><br><span class="line"><span class="keyword">import</span>(<span class="string">&quot;./lib.js&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// lib.js</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="variable language_">this</span>); <span class="comment">// undefined</span></span><br></pre></td></tr></table></figure>
+
+
+<p>这样的设计能够避免一些潜在的歧义，比如下面这段代码在顶层上下文中运行：</p>
+<pre><code>function foo() &#123;
+    console.log(this);
+&#125;
+
+foo();
+</code></pre>
+<p>但是如果不是 ES Modules，那么 this 指向将取决于是否是 <code>strict</code> 模式：</p>
+<ol>
+<li>strict 模式下，this 为 <code>undefined</code>；</li>
+<li>非 strict 模式下， this 为 <code>window/globalThis</code>。</li>
+</ol>
+<p>ES Modules 环境避免了这种歧义，this 始终是 undefined，不会意外地修改到全局的数据。</p>
+<blockquote>
+<p>我们忽略了对 <code>Object Environment Record</code> 的讨论，因为它代表的 <code>with</code> 是不建议使用的。</p>
+</blockquote>
+<p>我们总结一下可以发现：函数 <code>GetThisBinding()</code> 并非像 <code>HasThisBinding()</code> 定义在 Environment Record 中，而是被 Global Environment Record、Function Environment Record 和 Module Environment Record 各种子类分别实现的，也只有它们才有 this。</p>
+<p>this 可以任意访问，最多也就是 undefined 而已，但普通变量则不一定，声明普通变量有着不一样的规则。</p>
+<h2 id="变量提升与-TDZ"><a href="#变量提升与-TDZ" class="headerlink" title="变量提升与 TDZ"></a>变量提升与 TDZ</h2><p>在 ES6 之前，我们只能用 <code>var</code> 来声明变量，我还记得有一条不成文的规矩是：<strong>应该把所有 var 语句提到当前作用域的最前面</strong>，后来被 <code>ESLint</code> 收录成 <a target="_blank" rel="noopener" href="https://eslint.org/docs/latest/rules/vars-on-top">vars-on-top</a> 规则。之所以要这样做，是因为 var 声明的变量具有提升的效果，也就是我们可以在声明之前访问到它，只不过值肯定是 <strong>undefined</strong>。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo); <span class="comment">// undefined</span></span><br><span class="line"><span class="keyword">var</span> foo = <span class="string">&quot;hello&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+
+<p>把 var 声明提到最上面的初衷是想让开发者对上下文数据环境有明确的预期，不会不小心访问到未经过初始化的变量，导致带来意外的错误。</p>
+<p>var 声明的变量也确实呼应了前面对于 “JavaScript 没有块级作用域”的特征，一个大括号根本无法阻止 var 的作用范围：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> foo = <span class="number">100</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo); <span class="comment">// 100</span></span><br></pre></td></tr></table></figure>
+
+<p>甚至是一个 <code>try...catch</code> 语句：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="keyword">var</span> foo = <span class="number">8</span>;</span><br><span class="line">    <span class="keyword">throw</span> <span class="title class_">Error</span>();</span><br><span class="line">&#125; <span class="keyword">catch</span> &#123;</span><br><span class="line">    <span class="keyword">var</span> bar = <span class="number">9</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo, bar); <span class="comment">// 8 9</span></span><br></pre></td></tr></table></figure>
+
+<p><code>for</code> 语句亦如此：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i&lt; <span class="number">5</span>; ++i);</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(i); <span class="comment">// 5</span></span><br></pre></td></tr></table></figure>
+
+<p>所以很容易一个不小心就会造成变量的冲突。为了解决这个问题，ES6 引入了 <code>let</code> 和 <code>const</code> 关键字来声明具有块级作用域的变量，它们的区别就是一个的值可变，一个不可变。</p>
+<p>我们以 let 为例：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    <span class="keyword">let</span> foo = <span class="number">100</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo); <span class="comment">// ❌ Uncaught ReferenceError: foo is not defined</span></span><br></pre></td></tr></table></figure>
+
+<p>类似的，在 <code>try...catch</code> 和 <code>for</code> 语句中声明变量，外边均不能访问到，也杜绝了冲突的可能。</p>
+<p>如果在 let 声明之前使用变量，则会触发未初始化异常：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(foo); <span class="comment">// ❌ Uncaught ReferenceError: Cannot access &#x27;foo&#x27; before initialization</span></span><br><span class="line"><span class="keyword">let</span> foo = <span class="number">100</span>;</span><br></pre></td></tr></table></figure>
+
+<p>这里是一个面试常见的考点，只要你说出 <code>TDZ</code> 一词，基本上就算合格了。</p>
+<p><strong>TDZ</strong> 全称 Temporal Dead Zone，即<code>暂行性死区</code>。这个词语是一种约定俗成的说法，因为你<strong>在 ECMAScript 的官方规范文档中根本找不到对 TDZ 的表述</strong>。</p>
+<p>要理解 TDZ，我们可以从 ECMAScript 规范中对 <code>var</code> 和 <code>let/const</code> 的定义来一窥究竟：</p>
+<table>
+<thead>
+<tr>
+<th>var</th>
+<th>let&#x2F;const</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A var statement declares variables that are scoped to the running execution context’s VariableEnvironment. <strong><code>Var variables are created when their containing Environment Record is instantiated and are initialized to undefined when created.</code></strong> Within the scope of any VariableEnvironment a common BindingIdentifier may appear in more than one VariableDeclaration but those declarations collectively define only one variable. A variable defined by a VariableDeclaration with an Initializer is assigned the value of its Initializer’s AssignmentExpression when the VariableDeclaration is executed, not when the variable is created.</td>
+<td>let and const declarations define variables that are scoped to the running execution context’s LexicalEnvironment. <strong><code>The variables are created when their containing Environment Record is instantiated but may not be accessed in any way until the variable&#39;s LexicalBinding is evaluated.</code></strong> A variable defined by a LexicalBinding with an Initializer is assigned the value of its Initializer’s AssignmentExpression when the LexicalBinding is evaluated, not when the variable is created. If a LexicalBinding in a let declaration does not have an Initializer the variable is assigned the value undefined when the LexicalBinding is evaluated.</td>
+</tr>
+</tbody></table>
+<p>它们之间最关键的区别体现在第二句话上面。<strong>var 声明的变量在 Environment Record 初始化的时候就被赋值为 undefined，而 let&#x2F;const 是直到词法绑定（<code>LexicalBinding</code>）被执行才可以被访问</strong>。</p>
+<p>什么是词法绑定？我们可以简单地理解为就是 let&#x2F;const 所在的那一句代码。不到这一句，都不可以访问变量，这也解释了为什么在 let&#x2F;const 声明之前不可以使用变量的现象。</p>
+<p>因此，虽然规范没有 TDZ 这个术语，但是我们可以给它做这样的定义：<code>TDZ 就是作用域初始化到执行 let/const 语句之间的这段区域</code>。总之一句话：不可以在声明之前使用。我们应该始终开启 ESLint 的 <a target="_blank" rel="noopener" href="https://eslint.org/docs/latest/rules/no-use-before-define">no-use-before-define</a> 规则。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>作用域与变量声明是 JavaScript 乃至任何编程语言的基础。JavaScript 相对更特殊一些，初期它不具备块级作用域的能力，直到 ES6 引入了 <code>let/const</code>，但是也有了业界常用的 <code>TDZ</code> 概念。</p>
+<p>在如今的 ECMAScript 规范中，以 <code>Environment Record</code> 术语来代指作用域或者上下文的概念，并派生出了不同的子类，不同子类对 <code>this</code> 的支持不尽相同，有的压根不支持（如 Declarative Environment Record），有的算支持但一直是 undefined（如 Module Environment Record），有的则还需要考虑额外的条件（如 Function Environment Record），有的则无条件支持（如 Global Environment Record）。</p>
+<p>无论哪种 Environment Record，都有 <code>OuterEnv</code> 属性，不过不同种类也不同，比如 Module Environment Record 的 <code>OuterEnv</code> 一直是 Global Environment Record；而 Global Environment Record 的 <code>OuterEnv</code> 必定是 null。所有的 Environment Record 则组成了一个<strong>树形结构</strong>。</p>
+<p>我没有专门提<code>闭包</code>的概念，因为它并没有什么特殊的，像下面这个例子一样，animalFactory 创建的 Animal 函数中（<strong>Env1</strong>）可以自由访问 animalFactory 的作用域（<strong>Env2</strong>），而 <strong>Env2</strong> 再也无法通过其他方式访问得到，相当于是“封闭的”，但又是对 Animal 开放的。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">animalFactory</span>(<span class="params">home</span>) &#123;</span><br><span class="line">    <span class="comment">// Env2</span></span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">function</span> <span class="title function_">Animal</span>(<span class="params"></span>) &#123;</span><br><span class="line">        <span class="comment">// Env1</span></span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">address</span> = home;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>学习完变量的声明，下一节我们来关注变量的类型。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/2%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%9A%E5%8F%98%E9%87%8F%E7%9A%84%E5%8F%AF%E8%AE%BF%E9%97%AE%E6%80%A7%E5%8E%9F%E7%90%86/">https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/2%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%9A%E5%8F%98%E9%87%8F%E7%9A%84%E5%8F%AF%E8%AE%BF%E9%97%AE%E6%80%A7%E5%8E%9F%E7%90%86/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related  no-desc" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/20%20%E8%BF%9B%E9%98%B6%E7%AF%87%EF%BD%9C%E4%BB%A3%E7%90%86%EF%BC%88Proxy%EF%BC%89%EF%BC%9A%E5%93%8D%E5%BA%94%E5%BC%8F%E6%95%B0%E6%8D%AE%E7%9A%84%E7%BB%88%E6%9E%81%E5%AE%9E%E7%8E%B0%E6%89%8B%E6%AE%B5/" title="20 进阶篇｜代理（Proxy）：响应式数据的终极实现手段"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">20 进阶篇｜代理（Proxy）：响应式数据的终极实现手段</div></div></div></a><a class="pagination-related  no-desc" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/19%20%E8%BF%9B%E9%98%B6%E7%AF%87%EF%BD%9C%E5%8F%8D%E5%B0%84%EF%BC%9AReflect%20%E6%8F%90%E4%BE%9B%E4%BA%86%E5%93%AA%E4%BA%9B%E8%AE%BF%E9%97%AE%E5%AF%B9%E8%B1%A1%E7%9A%84%E9%AB%98%E7%BA%A7%E8%83%BD%E5%8A%9B%EF%BC%9F/" title="19 进阶篇｜反射：Reflect 提供了哪些访问对象的高级能力？"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">19 进阶篇｜反射：Reflect 提供了哪些访问对象的高级能力？</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E7%94%A8%E5%9F%9F"><span class="toc-number">1.</span> <span class="toc-text">作用域</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#this"><span class="toc-number">2.</span> <span class="toc-text">this</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Declarative-Environment-Record"><span class="toc-number">2.1.</span> <span class="toc-text">Declarative Environment Record</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Function-Environment-Record"><span class="toc-number">2.2.</span> <span class="toc-text">Function Environment Record</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Global-Environment-Record"><span class="toc-number">2.3.</span> <span class="toc-text">Global Environment Record</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Module-Environment-Record"><span class="toc-number">2.4.</span> <span class="toc-text">Module Environment Record</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E6%8F%90%E5%8D%87%E4%B8%8E-TDZ"><span class="toc-number">3.</span> <span class="toc-text">变量提升与 TDZ</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-number">4.</span> <span class="toc-text">小结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

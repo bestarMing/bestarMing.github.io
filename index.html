@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Hcm's Blog - 记录前端工程、架构思考与日常收集</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="Hcm 的个人技术博客，聚焦前端开发、工程化实践与日常知识收集。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hcm&#39;s Blog">
+<meta property="og:url" content="https://bestarming.github.io/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="Hcm 的个人技术博客，聚焦前端开发、工程化实践与日常知识收集。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Hcm's Blog",
+  "alternateName": [
+    "记录前端工程、架构思考与日常收集",
+    "bestarming.github.io"
+  ],
+  "url": "https://bestarming.github.io/"
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Hcm\'s Blog',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'home'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3730a3 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">Hcm's Blog</h1><div id="site-subtitle"><span id="subtitle"></span></div><div id="site_social_icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></span></div><div class="content">日常遇到的问题收集1.滚动到指定元素位置（其他原生方法https://juejin.cn/post/7545294766975615015）调用浏览器原生的滚动 API (element.scrollIntoView()) 来执行滚动 12345element.scrollIntoView(&#123;      behavior: &#x27;smooth&#x27;,      block: &#x27;start&#x27;,    &#125;); </div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></span></div><div class="content">Welcome to Hexo! This is your very first post. Check documentation for more info. If you get any problems when using Hexo, you can find the answer in troubleshooting or you can ask me on GitHub. Quick StartCreate a new post1$ hexo new &quot;My New Post&quot;  More info: Writing Run server1$ hexo server  More info: Server Generate static files1$ hexo generate  More info: Generating Deploy to remote sites1$ hexo deploy hello worldMore info: Deployment </div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/31/test/" title="无标题">无标题</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></span></div><div class="content">testhello world </div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/Element-Plus/">Element Plus</a></span></div><div class="content">focus-trap.vue 深度解析全记录本文档汇总了对 Element Plus 中 focus-trap.vue 组件的全部问答与分析，旨在提供一个从宏观到微观、从入门到深入的完整学习路径。 Part 1: 整体功能与设计目标解析Q: focus-trap.vue 这个组件是做什么的？A: 你可以把这个组件想象成一个“焦点魔法结界”。当一个弹窗（如 Dialog）出现时，这个结界就会启动，把用户的键盘焦点（如闪烁的光标或被选中的按钮）牢牢地困在弹窗内部。用户按 Tab 键只能在弹窗里的元素间切换，而不会跑到弹窗后面的主页面上。这对于可访问性（a11y），特别是依赖键盘操作的用户，至关重要。 1. 目的和功能 (Purpose and Functionality)ElFocusTrap 组件的核心目的是实现一个符合 WAI-ARIA 规范的焦点管理功能。 它的主要功能点包括：  捕获焦点: 当 trapped 属性为 true 时，激活“结界”，将键盘焦点锁定在指定区域内。 循环焦点: 当 loop 属性为 true 时，在锁定区域内，焦点从最后一个元素按 Tab 会跳到第一...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/Element-Plus/">Element Plus</a></span></div><div class="content">好的，作为一名专业的前端工程师，很高兴与你探讨前端图标方案的封装。这是一个在项目工程化中至关重要的话题，优秀的封装能极大提升开发效率、可维护性和项目性能。 目前，前端主流的图标方案主要有两种：Icon Font (字体图标) 和 SVG 图标。我们先快速对比一下它们，然后重点讲解如何针对这两种方案进行优雅的封装。  一、主流方案对比1. Icon Font (字体图标)通过 CSS 的 @font-face 将图标制作成字体文件，使用时就像使用文字一样。  优点:  兼容性好：支持到 IE6+，兼容所有现代浏览器。 加载简单：通常只需要加载一个字体文件和一个 CSS 文件。 样式控制方便：可以通过 CSS 的 font-size 和 color 属性直接控制图标的大小和颜色。   缺点:  单色限制：无法实现多色彩的图标。 渲染问题：可能出现抗锯齿模糊、显示不精确（比如非像素对齐）的问题。 加载失败：如果字体文件加载失败或延迟，会显示一个难看的方框（所谓的 “tofu”）。 语义化不佳：本质是字符，对屏幕阅读器不友好，需要额外处理无障碍（Accessibility, a11y）。...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/10/29/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/LearnClaudeCode.zh/" title="s15 code.py 逐层解析">s15 code.py 逐层解析</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-10-28T22:55:58.000Z" title="发表于 2026-10-29 06:55:58">2026-10-29</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/">ai</a></span></div><div class="content">s15 code.py 逐层解析 对象：s15_integrated_harness/code.py（3330 行）内容：架构 → 运行流程（含流程图）→ 基本语法 → 设计亮点 → 可改点   目录 0. 一句话概括 1. 架构总览 2. 线程模型 3. 主循环运行流程 4. 工具执行分支 5. 上下文压缩管线 6. 错误恢复 7. 队友生命周期 8. Task 与 Worktree 状态机 9. 三个循环的对比 10. 基本语法速查 11. 设计亮点 12. 平台差异（Windows 降级） 13. 想动手改从哪里开始   0. 一句话概括**一个 messages 列表 + 一个 while True**。所有能力都是往这个列表里塞内容，或者从里面取内容。 12345用户输入 ─┐cron 定时 ┐队友消息 ─┼→ messages[] → 模型 → 有 tool_use 吗?后台完成 ─┘                        ├ 没有 → 结束这一轮                                   └ 有  → 执行工具 → 结果塞回 mes...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/09/07/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E7%AE%97%E6%B3%95/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E6%A0%B8%E5%BF%83%E5%BF%83%E6%B3%95%E4%B8%8E%E5%B0%8F%E7%99%BD%E9%80%9A%E5%85%B3%E5%AE%9D%E5%85%B8/" title="动态规划核心心法与通关宝典（西法算法体系精粹）">动态规划核心心法与通关宝典（西法算法体系精粹）</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-09-06T23:29:51.000Z" title="发表于 2026-09-07 07:29:51">2026-09-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E7%AE%97%E6%B3%95/">算法</a></span></div><div class="content">动态规划核心心法与通关宝典（西法算法体系精粹） “动态规划就是用查表代替算命。” —— 西法（lucifer）暴力递归是不知道未来如何、每次都从头推算；动态规划是按部就班把每个子问题的解记录在表格里，后面需要时直接回头查表（空间换时间）。   目录 一、 动态规划的灵魂本质 二、 小白做题黄金三问（大白话模板） 三、 六大生活母题逐个击破 1. 爬楼梯（LeetCode 70）：因果累加模型 2. 打家劫舍（LeetCode 198）：二选一决策模型 3. 最小花费爬楼梯（LeetCode 746）：过路费模型 4. 机器人走方格（LeetCode 62）：二维方格纸填数 5. 最大子数组和（LeetCode 53 Kadane算法）：做生意及时止损 6. 超市找零钱（LeetCode 322）：完全背包入门   四、 背包问题的终极秘密：踩脚印与影分身 五、 子序列大母题：排队比身高抱大腿（LIS） 六、 换皮题破局法：脱衣服四步法 七、 终极优化：滚动数组空间压缩（扔掉小本本） 八、 核心题型速查决策表   一、 动态规划的灵魂本质一张纸条看懂动态规划： 我在纸上写下：1 +...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/" title="AI 提效工具精选">AI 提效工具精选</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-09-01T16:00:00.000Z" title="发表于 2026-09-02 00:00:00">2026-09-02</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/">ai</a></span></div><div class="content">🚀 AI 提效工具精选沉淀 [!NOTE] 核心原则记录 AI 工具不仅是收集网址，更是沉淀“适用场景”、“核心痛点”与“操作 SOP”，实现日常研发与知识管理的闭环。   📊 工具全景对比矩阵   工具名称 分类定位 核心痛点 &#x2F; 解决问题 关键机制 &#x2F; 协议 提效幅度    [[#1. Antigravity-Proxy|Antigravity-Proxy]] 研发网络增强 解决 Windows 下 Antigravity 无法走代理、需强制开 TUN 全局接管的问题 MinHook + DLL 劫持&#x2F;注入 (SOCKS5&#x2F;HTTP) 避免全局流量被劫持，无需管理员权限，保障 Agent 请求稳定   [[#2. CodeGraph|CodeGraph]] 代码语义图谱 解决 Agent 大项目盲目 grep 耗费巨量 Token、缺乏全貌拓扑的问题 Rust 内核 + MCP 协议 + 实时增量同步 减少 20~50% Token 消耗，提供精准调用方&#x2F;被调方与影响面分析   [[#3. book-to-skill|bo...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/" title="模型后训练是指在大模型完成预训练之后，通过__监督微调（SF">模型后训练是指在大模型完成预训练之后，通过__监督微调（SF</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-08-26T22:19:03.000Z" title="发表于 2026-08-27 06:19:03">2026-08-27</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a></span></div><div class="content">⭐️ agent模型后训练是指在大模型完成预训练之后，通过监督微调（SFT） 和 强化学习（RL） 两个阶段进一步优化模型权重的过程，目的是把稳定的指令遵循、任务格式、推理策略等能力真正“写进”模型参数中，让一个博学但不好用的通用模型变成一个实用的 Agent[1][2]。 具体来说，后训练包含两个核心环节：  监督微调（SFT）：本质上与预训练一样都是“预测下一个词”，但换用了人工标注的“问题‑标准答案”数据，并且只对回答部分计算损失[6]。这一步的核心价值是固化协议——把输出格式、对话风格、交互流程等映射关系写入参数，使模型无需冗长提示就能稳定产出符合预期的回答[3]。SFT 成本低、效果好，通常只需数千到数万条高质量样例即可建立基本的指令遵循能力。  强化学习（RL）：不再给模型看标准答案，而是让它自己尝试，根据结果的好坏（奖励信号）调整行为，把做得好的动作概率调高、差的调低[1]。这一步的关键作用是突破泛化——让模型在训练中从未见过的场景下也能做出合理决策，并优化策略与动作序列[4][1]。RL 成本高且不稳定，通常只在 SFT 已经打牢基础后才引入。   后训练的三个阶...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/06/22/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/css/scss-usage-guide/" title="前端 SCSS 工程化使用指南">前端 SCSS 工程化使用指南</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-06-21T19:49:18.000Z" title="发表于 2026-06-22 03:49:18">2026-06-22</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right article-meta-link"></i><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/css/">css</a></span></div><div class="content">前端 SCSS 工程化使用指南 目标读者：有 CSS 基础、正在或准备在项目中引入 SCSS 的前端开发者核心问题：SCSS 解决了 CSS 的哪些痛点？工程中怎样用好它的核心语法？适用版本：Dart Sass 1.x（当前主流实现）   SCSS 是什么，为什么用它CSS 本身不是编程语言——没有变量（原生自定义属性除外）、没有条件分支、没有循环、没有函数。写小项目时这不是问题，但一旦样式文件超过几千行、多人协作、需要统一设计变量，纯 CSS 的维护成本就会快速上升。 SCSS（Sassy CSS）是 Sass 预处理器的一种语法。它在 CSS 的基础上加了变量、嵌套、混合（Mixin）、函数、控制流等能力，编译后输出标准 CSS。你可以把它理解为：给样式表加了一套工程化工具链。 与 CSS 原生自定义属性（--color-primary: #333）相比，SCSS 变量在编译期就能参与运算、条件判断和循环，运行时零开销。两者不冲突，工程中经常搭配使用——SCSS 变量管编译期逻辑，自定义属性管运行时主题切换。 在项目中引入 SCSS主流构建工具都支持 SCSS。以 Vite ...</div></div></div></div><nav id="pagination"><div class="pagination"><span class="page-number current">1</span><a class="page-number" href="/page/2/#content-inner">2</a><span class="space">&hellip;</span><a class="page-number" href="/page/8/#content-inner">8</a><a class="extend next" rel="next" href="/page/2/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>分类</span><a class="card-more-btn" href="/categories/" title="查看更多">
+      <i class="fas fa-angle-right"></i></a></div>
+          <ul class="card-category-list expandBtn" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/Element-Plus/"><span class="card-category-list-name">Element Plus</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item parent"><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/"><span class="card-category-list-name">日常收集</span><span class="card-category-list-count">71</span><i class="fas fa-caret-left "></i></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/"><span class="card-category-list-name">ai</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/css/"><span class="card-category-list-name">css</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/electron/"><span class="card-category-list-name">electron</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/js/"><span class="card-category-list-name">js</span><span class="card-category-list-count">9</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/node/"><span class="card-category-list-name">node</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/python/"><span class="card-category-list-name">python</span><span class="card-category-list-count">3</span></a></li></ul></li>
+          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/Web%E7%8E%B0%E4%BB%A3%E8%A7%84%E8%8C%83/" style="font-size: 1.1em; color: #999">Web现代规范</a> <a href="/tags/%E6%95%8F%E6%8D%B7%E5%B7%A5%E4%BD%9C%E6%B5%81/" style="font-size: 1.1em; color: #999">敏捷工作流</a> <a href="/tags/MCP/" style="font-size: 1.1em; color: #999">MCP</a> <a href="/tags/%E7%BC%96%E7%A0%81%E8%BE%85%E5%8A%A9/" style="font-size: 1.1em; color: #999">编码辅助</a> <a href="/tags/%E6%8A%80%E8%83%BD%E7%AE%A1%E7%90%86/" style="font-size: 1.1em; color: #999">技能管理</a> <a href="/tags/%E7%9F%A5%E8%AF%86%E5%BA%93/" style="font-size: 1.1em; color: #999">知识库</a> <a href="/tags/%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83/" style="font-size: 1.1em; color: #999">工程规范</a> <a href="/tags/%E6%8F%92%E4%BB%B6%E7%94%9F%E6%80%81/" style="font-size: 1.1em; color: #999">插件生态</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E6%A0%87%E5%87%86/" style="font-size: 1.1em; color: #999">前端标准</a> <a href="/tags/AI%E6%8F%90%E6%95%88/" style="font-size: 1.1em; color: #999">AI提效</a> <a href="/tags/Agent/" style="font-size: 1.1em; color: #999">Agent</a></div></div><div class="card-widget card-archives">
+    <div class="item-headline"><i class="fas fa-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/"
+            title="查看更多">
+            <i class="fas fa-angle-right"></i>
+          </a></div>
+  
+    <ul class="card-archive-list">
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/12/">
+            <span class="card-archive-list-date">
+              2026年12月
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/10/">
+            <span class="card-archive-list-date">
+              2026年10月
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/09/">
+            <span class="card-archive-list-date">
+              2026年09月
+            </span>
+            <span class="card-archive-list-count">2</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/08/">
+            <span class="card-archive-list-date">
+              2026年08月
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/06/">
+            <span class="card-archive-list-date">
+              2026年06月
+            </span>
+            <span class="card-archive-list-count">4</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/05/">
+            <span class="card-archive-list-date">
+              2026年05月
+            </span>
+            <span class="card-archive-list-count">2</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/04/">
+            <span class="card-archive-list-date">
+              2026年04月
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/03/">
+            <span class="card-archive-list-date">
+              2026年03月
+            </span>
+            <span class="card-archive-list-count">10</span>
+          </a>
+        </li>
+      
+    </ul>
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">76</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-31T09:39:03.517Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"><script>window.typedJSFn = {
+  _seq: 0,
+  init: str => {
+    window.typed = new Typed('#subtitle', Object.assign({
+      strings: str,
+      startDelay: 300,
+      typeSpeed: 150,
+      loop: true,
+      backSpeed: 50,
+    }, null))
+  },
+  run: subtitleType => {
+    const seq = ++window.typedJSFn._seq
+    const invoke = () => {
+      if (seq === window.typedJSFn._seq) subtitleType()
+    }
+
+    if (true) {
+      if (typeof Typed === 'function') invoke()
+      else btf.getScript('https://cdn.jsdelivr.net/npm/typed.js@3.0.0/dist/typed.umd.min.js').then(invoke)
+    } else {
+      invoke()
+    }
+  },
+  fetchSubtitle: (fetcher, parser) => {
+    const seq = window.typedJSFn._seq
+    Promise.resolve()
+      .then(fetcher)
+      .then(parser)
+      .then(({ content, extra = [] }) => {
+        if (seq !== window.typedJSFn._seq) return
+        typedJSFn.processSubtitle(content, extra)
+      })
+      .catch(err => {
+        if (seq !== window.typedJSFn._seq) return
+        console.error('Failed to get the subtitle API:', err)
+        typedJSFn.processSubtitle(["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."])
+      })
+  },
+  processSubtitle: (content, extraContents = []) => {
+    if (true) {
+      const sub = ["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."].slice()
+
+      if (extraContents.length > 0) {
+        sub.unshift(...extraContents)
+      }
+
+      if (typeof content === 'string') {
+        sub.unshift(content)
+      } else if (Array.isArray(content)) {
+        sub.unshift(...content)
+      }
+
+      sub.length > 0 && typedJSFn.init(sub)
+    } else {
+      document.getElementById('subtitle').textContent = typeof content === 'string' ? content :
+        (Array.isArray(content) && content.length > 0 ? content[0] : '')
+    }
+  }
+}
+btf.addGlobalFn('pjaxSendOnce', () => {
+  window.typedJSFn._seq++
+  typed && typed.destroy()
+  window.typed = null
+}, 'typedDestroy')
+</script><script>function subtitleType () {
+  typedJSFn.processSubtitle(["记录前端工程、架构思考与日常收集","Keep learning, keep shipping."])
+}
+typedJSFn.run(subtitleType)</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

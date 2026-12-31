@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>模型后训练是指在大模型完成预训练之后，通过__监督微调（SF | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="⭐️ agent模型后训练是指在大模型完成预训练之后，通过监督微调（SFT） 和 强化学习（RL） 两个阶段进一步优化模型权重的过程，目的是把稳定的指令遵循、任务格式、推理策略等能力真正“写进”模型参数中，让一个博学但不好用的通用模型变成一个实用的 Agent[1][2]。 具体来说，后训练包含两个核心环节：  监督微调（SFT）：本质上与预训练一样都是“预测下一个词”，但换用了人工标注的“问题‑">
+<meta property="og:type" content="article">
+<meta property="og:title" content="模型后训练是指在大模型完成预训练之后，通过__监督微调（SF">
+<meta property="og:url" content="https://bestarming.github.io/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="⭐️ agent模型后训练是指在大模型完成预训练之后，通过监督微调（SFT） 和 强化学习（RL） 两个阶段进一步优化模型权重的过程，目的是把稳定的指令遵循、任务格式、推理策略等能力真正“写进”模型参数中，让一个博学但不好用的通用模型变成一个实用的 Agent[1][2]。 具体来说，后训练包含两个核心环节：  监督微调（SFT）：本质上与预训练一样都是“预测下一个词”，但换用了人工标注的“问题‑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-08-26T22:19:03.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.988Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "模型后训练是指在大模型完成预训练之后，通过__监督微调（SF",
+  "url": "https://bestarming.github.io/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-08-26T22:19:03.000Z",
+  "dateModified": "2026-12-31T09:38:53.988Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '模型后训练是指在大模型完成预训练之后，通过__监督微调（SF',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">模型后训练是指在大模型完成预训练之后，通过__监督微调（SF</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">模型后训练是指在大模型完成预训练之后，通过__监督微调（SF</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-08-26T22:19:03.000Z" title="发表于 2026-08-27 06:19:03">2026-08-27</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.988Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="⭐️-agent"><a href="#⭐️-agent" class="headerlink" title="⭐️ agent"></a>⭐️ agent</h2><p>模型后训练是指在大模型完成预训练之后，通过<strong>监督微调（SFT）</strong> 和 <strong>强化学习（RL）</strong> 两个阶段进一步优化模型权重的过程，目的是把稳定的指令遵循、任务格式、推理策略等能力真正“写进”模型参数中，让一个博学但不好用的通用模型变成一个实用的 Agent[1][2]。</p>
+<p>具体来说，后训练包含两个核心环节：</p>
+<ol>
+<li><p><strong>监督微调（SFT）</strong>：本质上与预训练一样都是“预测下一个词”，但换用了人工标注的“问题‑标准答案”数据，并且只对回答部分计算损失[6]。这一步的核心价值是<strong>固化协议</strong>——把输出格式、对话风格、交互流程等映射关系写入参数，使模型无需冗长提示就能稳定产出符合预期的回答[3]。SFT 成本低、效果好，通常只需数千到数万条高质量样例即可建立基本的指令遵循能力。</p>
+</li>
+<li><p><strong>强化学习（RL）</strong>：不再给模型看标准答案，而是让它自己尝试，根据结果的好坏（奖励信号）调整行为，把做得好的动作概率调高、差的调低[1]。这一步的关键作用是<strong>突破泛化</strong>——让模型在训练中从未见过的场景下也能做出合理决策，并优化策略与动作序列[4][1]。RL 成本高且不稳定，通常只在 SFT 已经打牢基础后才引入。</p>
+</li>
+</ol>
+<p>后训练的三个阶段（预训练→SFT→RL）是环环相扣的流水线：预训练是“读万卷书”积累知识，SFT 是“老师手把手教标准解法”，RL 是“自己下场做题、反复试错打磨”[1]。实践中有一个重要的判断：<strong>只要 SFT 的数据质量（覆盖面、多样性、准确性）足够好，很多场景下根本不需要做 RL</strong>[5]。RL 真正不可替代的场景是部署分布会系统性漂移、专家示范本身不是最优、或标注成本过高时[5]。</p>
+<p>因此，后训练的本质是在预训练奠定的表征空间内进行优化，它的天花板由预训练的知识结构决定，而它的效果则取决于数据质量和训练信号的设计[2][4]。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/">https://bestarming.github.io/2026/08/27/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%A8%A1%E5%9E%8B%E5%90%8E%E8%AE%AD%E7%BB%83%E6%98%AF%E6%8C%87%E5%9C%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B9%8B%E5%90%8E%EF%BC%8C%E9%80%9A%E8%BF%87__%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83%EF%BC%88SF/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/09/02/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/ai/AI%E6%8F%90%E6%95%88%E5%B7%A5%E5%85%B7%E7%B2%BE%E9%80%89/" title="AI 提效工具精选"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">AI 提效工具精选</div></div><div class="info-2"><div class="info-item-1">🚀 AI 提效工具精选沉淀 [!NOTE] 核心原则记录 AI 工具不仅是收集网址，更是沉淀“适用场景”、“核心痛点”与“操作 SOP”，实现日常研发与知识管理的闭环。   📊 工具全景对比矩阵   工具名称 分类定位 核心痛点 &#x2F; 解决问题 关键机制 &#x2F; 协议 提效幅度    [[#1. Antigravity-Proxy|Antigravity-Proxy]] 研发网络增强 解决 Windows 下 Antigravity 无法走代理、需强制开 TUN 全局接管的问题 MinHook + DLL 劫持&#x2F;注入 (SOCKS5&#x2F;HTTP) 避免全局流量被劫持，无需管理员权限，保障 Agent 请求稳定   [[#2. CodeGraph|CodeGraph]] 代码语义图谱 解决 Agent 大项目盲目 grep 耗费巨量 Token、缺乏全貌拓扑的问题 Rust 内核 + MCP 协议 + 实时增量同步 减少 20~50% Token 消耗，提供精准调用方&#x2F;被调方与影响面分析   [[#3. book-to-skill|bo...</div></div></div></a><a class="pagination-related" href="/2026/06/22/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/css/scss-usage-guide/" title="前端 SCSS 工程化使用指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">前端 SCSS 工程化使用指南</div></div><div class="info-2"><div class="info-item-1">前端 SCSS 工程化使用指南 目标读者：有 CSS 基础、正在或准备在项目中引入 SCSS 的前端开发者核心问题：SCSS 解决了 CSS 的哪些痛点？工程中怎样用好它的核心语法？适用版本：Dart Sass 1.x（当前主流实现）   SCSS 是什么，为什么用它CSS 本身不是编程语言——没有变量（原生自定义属性除外）、没有条件分支、没有循环、没有函数。写小项目时这不是问题，但一旦样式文件超过几千行、多人协作、需要统一设计变量，纯 CSS 的维护成本就会快速上升。 SCSS（Sassy CSS）是 Sass 预处理器的一种语法。它在 CSS 的基础上加了变量、嵌套、混合（Mixin）、函数、控制流等能力，编译后输出标准 CSS。你可以把它理解为：给样式表加了一套工程化工具链。 与 CSS 原生自定义属性（--color-primary: #333）相比，SCSS 变量在编译期就能参与运算、条件判断和循环，运行时零开销。两者不冲突，工程中经常搭配使用——SCSS 变量管编译期逻辑，自定义属性管运行时主题切换。 在项目中引入 SCSS主流构建工具都支持 SCSS。以 Vite ...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%AD%90%EF%B8%8F-agent"><span class="toc-number">1.</span> <span class="toc-text">⭐️ agent</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

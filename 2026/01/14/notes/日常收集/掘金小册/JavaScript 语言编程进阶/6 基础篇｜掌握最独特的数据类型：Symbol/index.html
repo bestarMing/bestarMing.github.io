@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>6 基础篇｜掌握最独特的数据类型：Symbol | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="前面讲到的 String 类型可以作为对象的 key，今天我们来学习另一个可以作为 key 的类型，就是 Symbol。 Symbol 是一个看起来比较奇怪的 Primitive 类型，为什么这样说呢？试问如果有 JavaScript 代码满足以下等式： 1A !&#x3D;&#x3D; A  A 是 Primitive 类型的变量或者构造表达式，那么它可以是什么呢？ NaN 肯定是一个答案，从 ES6 开始，我们有">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6 基础篇｜掌握最独特的数据类型：Symbol">
+<meta property="og:url" content="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/6%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%8E%8C%E6%8F%A1%E6%9C%80%E7%8B%AC%E7%89%B9%E7%9A%84%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9ASymbol/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="前面讲到的 String 类型可以作为对象的 key，今天我们来学习另一个可以作为 key 的类型，就是 Symbol。 Symbol 是一个看起来比较奇怪的 Primitive 类型，为什么这样说呢？试问如果有 JavaScript 代码满足以下等式： 1A !&#x3D;&#x3D; A  A 是 Primitive 类型的变量或者构造表达式，那么它可以是什么呢？ NaN 肯定是一个答案，从 ES6 开始，我们有">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-01-13T23:41:45.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.965Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "6 基础篇｜掌握最独特的数据类型：Symbol",
+  "url": "https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/6%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%8E%8C%E6%8F%A1%E6%9C%80%E7%8B%AC%E7%89%B9%E7%9A%84%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9ASymbol/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-01-13T23:41:45.000Z",
+  "dateModified": "2026-12-31T09:38:53.965Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/6%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%8E%8C%E6%8F%A1%E6%9C%80%E7%8B%AC%E7%89%B9%E7%9A%84%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9ASymbol/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '6 基础篇｜掌握最独特的数据类型：Symbol',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">6 基础篇｜掌握最独特的数据类型：Symbol</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">6 基础篇｜掌握最独特的数据类型：Symbol</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.965Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>前面讲到的 String 类型可以作为对象的 key，今天我们来学习另一个可以作为 key 的类型，就是 <code>Symbol</code>。</p>
+<p><code>Symbol</code> 是一个看起来比较奇怪的 Primitive 类型，为什么这样说呢？试问如果有 JavaScript 代码满足以下等式：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A !== A</span><br></pre></td></tr></table></figure>
+
+<p>A 是 Primitive 类型的变量或者构造表达式，那么它可以是什么呢？</p>
+<p><strong>NaN</strong> 肯定是一个答案，从 ES6 开始，我们有一个新的选项，即 <code>Symbol() !== Symbol()</code>。</p>
+<p><strong>Symbol（符号）用来生成唯一的值，确保每次调用结果不会重复</strong>。这个特性可以用在很多场景，有点类似于之前我们用 Math.random() 或者 md5 生成唯一 key，但这些基于字符串的方式都存在冲突的可能，每次实现起来也略有麻烦，<code>Symbol</code> 解决了这个问题。</p>
+<p>Symbol 除了可以让你生成唯一值以外，还定义了许多内置常量值，影响到了对象、字符串、正则等等的很多行为，可以说是至关重要。</p>
+<p>本章节，我们就先来了解 Symbol 变量本身的构造、比较、类型转换，再来了解部分内置常量值的作用，能够让大家在日后的开发过程中充分发挥 Symbol 的价值。</p>
+<h2 id="Symbol-创建"><a href="#Symbol-创建" class="headerlink" title="Symbol 创建"></a>Symbol 创建</h2><p>Symbol 类型可以由 <code>Symbol()</code> 函数或者 <code>Symbol.for()</code> 函数构造出来。</p>
+<p><code>Symbol()</code> 每次构造出一个新的变量，可以传入一个 key 参数，这样在显式转换为字符串时更方便辨认：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Symbol</span>(<span class="string">&quot;foo&quot;</span>).<span class="title function_">toString</span>() <span class="comment">// &quot;Symbol(foo)&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>由于每次调用都是返回新值，因此你一旦丢失了对其的引用，就不容易找回来了。比如像下面这样，就只能通过遍历来找了：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> person = &#123;&#125;;</span><br><span class="line"></span><br><span class="line">person[<span class="title class_">Symbol</span>(<span class="string">&quot;name&quot;</span>)] = <span class="string">&quot;Mike&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<p>不过即便是 <code>for...in</code> 遍历，也找不到：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">let</span> key <span class="keyword">in</span> person) <span class="variable language_">console</span>.<span class="title function_">log</span>(key) <span class="comment">// 找不到</span></span><br></pre></td></tr></table></figure>
+
+<p>像 <code>Object.keys()</code>、<code>Object.entries()</code>、<code>Object.getOwnPropertyNames()</code>，也都遍历不到，只有 <code>Object.getOwnPropertySymbols()</code> 可以：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">Object</span>.<span class="title function_">getOwnPropertySymbols</span>(person)); <span class="comment">// [Symbol(name)]</span></span><br></pre></td></tr></table></figure>
+
+<p>如果你希望可以轻易地找回已经创建过的值，可以使用 <code>Symbol.for(key)</code> 方法。<strong>Symbol 在全局会有一个注册表，<code>Symbol.for(key)</code> 会先去注册表中查找有无已经创建过的相同 key 的 Symbol，如果有，则返回，没有则创建</strong>。</p>
+<p>所以，<code>Symbol.for(key)</code> 的行为是这样的：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Symbol</span>.<span class="title function_">for</span>(<span class="string">&quot;foo&quot;</span>) === <span class="title class_">Symbol</span>.<span class="title function_">for</span>(<span class="string">&quot;foo&quot;</span>) <span class="comment">// true</span></span><br></pre></td></tr></table></figure>
+
+<p>虽然取回更简单，但是这样创建的 Symbol 已经和字符串没有什么分别：key 冲突，则 Symbol 值也冲突。</p>
+<p>对于 <code>Symbol.for(key)</code> 创建的值，可以通过 <code>Symbol.keyFor(symbol)</code> 来获取 key，但是注意 <code>Symbol(key)</code> 创建的却不可以：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Symbol</span>.<span class="title function_">keyFor</span>(<span class="title class_">Symbol</span>.<span class="title function_">for</span>(<span class="string">&quot;foo&quot;</span>)) <span class="comment">// &quot;foo&quot;</span></span><br><span class="line"><span class="title class_">Symbol</span>.<span class="title function_">keyFor</span>(<span class="title class_">Symbol</span>(<span class="string">&quot;foo&quot;</span>)) <span class="comment">// undefined</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Symbol 的另一特殊之处在于它不允许隐式转换为 String 或 Number：</strong></p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">+<span class="title class_">Symbol</span>() <span class="comment">// ❌ Uncaught TypeError: Cannot convert a Symbol value to a number</span></span><br><span class="line"><span class="string">&#x27;&#x27;</span> + <span class="title class_">Symbol</span>() <span class="comment">// ❌ Uncaught TypeError: Cannot convert a Symbol value to a string</span></span><br></pre></td></tr></table></figure>
+
+<p>如果你还是想转成字符串的话，比如打印的场景，可以有两种办法：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">String</span>(<span class="title class_">Symbol</span>(<span class="string">&quot;foo&quot;</span>)) <span class="comment">// &quot;Symbol(foo)&quot;</span></span><br><span class="line"><span class="title class_">Symbol</span>(<span class="string">&quot;foo&quot;</span>).<span class="title function_">toString</span>() <span class="comment">// &quot;Symbol(foo)&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>前者可能更通用一些，能兼容 null、undefined 等空值。</p>
+<blockquote>
+<p>💡 Symbol 转换成 Number 是没有办法的，因此确保 Symbol 值不会进入数学计算中。</p>
+</blockquote>
+<h2 id="常见-Symbol-值"><a href="#常见-Symbol-值" class="headerlink" title="常见 Symbol 值"></a>常见 Symbol 值</h2><p>Symbol 作为一个函数，同样也是一个对象，它上面携带了好多静态常量，包括 <code>Symbol.hasInstance</code>、<code>Symbol.isConcatSpreadable</code>、<code>Symbol.iterator</code>、<code>Symbol.asyncIterator</code>、<code>Symbol.match</code>、<code>Symbol.matchAll</code>、<code>Symbol.replace</code>、<code>Symbol.search</code>、<code>Symbol.species</code>、<code>Symbol.split</code>、<code>Symbol.toPrimitive</code>、<code>Symbol.toStringTag</code>、<code>Symbol.unscopables</code>。</p>
+<p>今天我们来了解其中的一部分，余下的在后续的章节中也都有涉及。</p>
+<h3 id="Symbol-match-matchAll-replace-search-split"><a href="#Symbol-match-matchAll-replace-search-split" class="headerlink" title="Symbol.match&#x2F;matchAll&#x2F;replace&#x2F;search&#x2F;split"></a>Symbol.match&#x2F;matchAll&#x2F;replace&#x2F;search&#x2F;split</h3><p>从名字上就能看出来，这些值肯定和字符串的正则操作有关。在前面章节中，我们学习了在不同的需求下如何选择最合适的 API。</p>
+<p>先是搜索，判断有无匹配，除了 RegExp 的 test 外，还可以使用 String 的 <code>search</code>，传入一个正则。</p>
+<p>事实上，除了正则以外，search 也可以传入自定义对象，只需要这个对象内置了 <code>[Symbol.search]</code> 函数，比如：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> customReg = &#123;</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&quot;foo&quot;</span>,</span><br><span class="line">    [<span class="title class_">Symbol</span>.<span class="property">search</span>](str) &#123;</span><br><span class="line">        <span class="keyword">return</span> str.<span class="title function_">indexOf</span>(<span class="variable language_">this</span>.<span class="property">name</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&quot;barfoo&quot;</span>.<span class="title function_">search</span>(customReg)); <span class="comment">// 3</span></span><br></pre></td></tr></table></figure>
+
+<p>举一反三，其余的 Symbol 也是这个用法，但是大家需要注意：<strong>ECMAScript 并没有约束这个成员函数的返回值类型</strong>。也就是说，search 可以不返回数字，match 可以不返回数组，matchAll 也可以不返回迭代器。</p>
+<p>显然不建议这样做，TypeScript 对此做出了类型约束，例如对于 search 函数：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">search</span>(<span class="attr">regexp</span>: <span class="built_in">string</span> | <span class="title class_">RegExp</span>): <span class="built_in">number</span>;</span><br><span class="line"><span class="comment">//                                                   ⬇️⬇️ 必须返回 number</span></span><br><span class="line"><span class="title function_">search</span>(<span class="attr">searcher</span>: &#123; [<span class="title class_">Symbol</span>.<span class="property">search</span>](<span class="attr">string</span>: <span class="built_in">string</span>): <span class="built_in">number</span>; &#125;): <span class="built_in">number</span>;</span><br></pre></td></tr></table></figure>
+
+<p>事实上，我认为这个定义并不能准确反映 ECMAScript 的标准规范，规范里 String 的 search、match、matchAll、replace、replaceAll、split 方法并没有刻意去判断它的参数对象是否是一个 RegExp，只是看它有无 <code>[Symbol.search]</code>、<code>[Symbol.match]</code> 等属性。RegExp 对象作为合法的传入参数，它上面自然也携带了对应 Symbol 属性的定义，只不过在原型上：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">RegExp</span>.<span class="property"><span class="keyword">prototype</span></span>[<span class="title class_">Symbol</span>.<span class="property">search</span>]</span><br><span class="line"><span class="title class_">RegExp</span>.<span class="property"><span class="keyword">prototype</span></span>[<span class="title class_">Symbol</span>.<span class="property">match</span>]</span><br><span class="line"><span class="title class_">RegExp</span>.<span class="property"><span class="keyword">prototype</span></span>[<span class="title class_">Symbol</span>.<span class="property">matchAll</span>]</span><br><span class="line"><span class="title class_">RegExp</span>.<span class="property"><span class="keyword">prototype</span></span>[<span class="title class_">Symbol</span>.<span class="property">replace</span>]</span><br><span class="line"><span class="title class_">RegExp</span>.<span class="property"><span class="keyword">prototype</span></span>[<span class="title class_">Symbol</span>.<span class="property">split</span>]</span><br></pre></td></tr></table></figure>
+
+
+<h3 id="Symbol-hasInstance"><a href="#Symbol-hasInstance" class="headerlink" title="Symbol.hasInstance"></a>Symbol.hasInstance</h3><p>这个 Symbol 用于判断一个变量是否是一个构造函数的实例，目前用于 <code>instanceof</code> 操作符的逻辑中。</p>
+<p>事实上，在任意一个函数的原型链上，都有默认的 <code>Symbol.hasInstance</code> 属性，下面的代码可以证明：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">Animal</span>(<span class="params"></span>) &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">getOwnPropertySymbols</span>(<span class="title class_">Object</span>.<span class="title function_">getPrototypeOf</span>(<span class="title class_">Animal</span>)); <span class="comment">// [Symbol(Symbol.hasInstance)]</span></span><br></pre></td></tr></table></figure>
+
+<p>如果想修改其行为，不可以直接在 Animal 上赋值，因为会写到原型链上，而原型链上的这个 <code>Symbol.hasInstance</code> 属性是只读的。只可以在 Animal 对象本身上定义：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">Object</span>.<span class="title function_">defineProperty</span>(<span class="title class_">Animal</span>, <span class="title class_">Symbol</span>.<span class="property">hasInstance</span>, &#123;</span><br><span class="line">    <span class="title function_">value</span>(<span class="params">instance</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 修改 instanceof 行为</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&quot;ABC&quot;</span> <span class="keyword">instanceof</span> <span class="title class_">Animal</span>);</span><br></pre></td></tr></table></figure>
+
+<p>更简单的方法是直接用 <code>class</code> 语法：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Animal</span> &#123;</span><br><span class="line">    <span class="keyword">static</span> [<span class="title class_">Symbol</span>.<span class="property">hasInstance</span>](instance) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>无论如何，记得 <strong>Symbol.hasInstance 应定义在构造函数上，而不是对象实例上</strong>。</p>
+<blockquote>
+<p>关于 instanceof 的完整逻辑，我们在后面的章节中还会详细讲到。</p>
+</blockquote>
+<h3 id="Symbol-isConcatSpreadable"><a href="#Symbol-isConcatSpreadable" class="headerlink" title="Symbol.isConcatSpreadable"></a>Symbol.isConcatSpreadable</h3><p>这个 Symbol 用于 Array 的 <code>concat</code> 函数中。它的行为比较特殊，过去我们在合并两个数组的时候：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[<span class="number">1</span>,<span class="number">2</span>].<span class="title function_">concat</span>([<span class="number">3</span>,<span class="number">4</span>]) <span class="comment">// [1,2,3,4]</span></span><br></pre></td></tr></table></figure>
+
+<p>这样的结果是毫无争议的。现在 <code>Symbol.isConcatSpreadable</code> 的引入让上面的代码有了另一种可能，也就是不展开参数：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> arr = [<span class="number">3</span>,<span class="number">4</span>];</span><br><span class="line">arr[<span class="title class_">Symbol</span>.<span class="property">isConcatSpreadable</span>] = <span class="literal">false</span>;</span><br><span class="line">[<span class="number">1</span>,<span class="number">2</span>].<span class="title function_">concat</span>(arr) <span class="comment">// [1,2,[3,4]]</span></span><br></pre></td></tr></table></figure>
+
+<p><code>concat</code> 也可以传入<strong>类数组</strong>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> obj  = &#123;</span><br><span class="line">    <span class="number">0</span>: <span class="string">&quot;A&quot;</span>,</span><br><span class="line">    <span class="number">1</span>: <span class="string">&quot;B&quot;</span>,</span><br><span class="line">    <span class="attr">length</span>: <span class="number">2</span>,</span><br><span class="line">    [<span class="title class_">Symbol</span>.<span class="property">isConcatSpreadable</span>]: <span class="literal">false</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>([].<span class="property">concat</span>[obj]); <span class="comment">// [[&quot;A&quot;,&quot;B&quot;]]</span></span><br></pre></td></tr></table></figure>
+
+<p>区别是：<strong>concat 传入数组的时候，默认展开；但是传入类数组的时候，默认不展开</strong>。因此，Symbol.isConcatSpreadable 更多的时候是针对传入非数组时候的行为定义。</p>
+<h3 id="Symbol-species"><a href="#Symbol-species" class="headerlink" title="Symbol.species"></a>Symbol.species</h3><p>species 带有“物种”的含义。这个 Symbol 的用处有一些特殊，并不容易理解。这样说吧，假设你有一个类 A，它有一些方法，比如 clone()，正常来说也应该返回一个 A 类型的对象。但是呢，<code>Symbol.species</code> 可以声明你返回的这个对象是用 A 创建，还是用其他任意构造器来创建。</p>
+<p>注意，<code>Symbol.species</code> 只是用来声明“应该”使用的构造器，具体 clone() 怎么执行，完全是另一回事了。因此可以说，<code>Symbol.species</code> 基本只会影响一些内置的类型，比如 Array、TypedArray、RegExp、Promise、Map、Set、ArrayBuffer 等等。但是原则上，如果你定义的对象，通过某些方法可以生成一个“派生（<code>derived</code>，代表源于当前对象类型的）”对象，那么就可以通过引入 <code>Symbol.species</code> 来决定该派生对象该如何创建。</p>
+<p>先来看内置的 Array 类型，它的 concat、filter、flat、flatMap、map、slice、splice 方法默认均返回 Array 类型数据。我们可以改变这一行为，但首先我们需要定义一个 Array 的子类：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SizableArray</span> <span class="keyword">extends</span> <span class="title class_ inherited__">Array</span> &#123;</span><br><span class="line">    <span class="keyword">static</span> get [<span class="title class_">Symbol</span>.<span class="property">species</span>]() &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="title class_">Array</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">get</span> <span class="title function_">size</span>() &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">this</span>.<span class="property">length</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>通过将 SizableArray 的静态属性 <code>[Symbol.species]</code> 指向 Array，那么调用上述任一方法，返回的对象将不再是 SizableArray 类型，而是 Array：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> arr = <span class="keyword">new</span> <span class="title class_">SizableArray</span>();</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> sliced = arr.<span class="title function_">slice</span>();</span><br><span class="line"></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(sliced.<span class="property">constructor</span>); <span class="comment">// Array</span></span><br></pre></td></tr></table></figure>
+
+<p>注意，Array 上面并非所有返回 Array 的方法都具备此特性，比如 sort、reverse、copyWithin，这三个方法都返回调用数组本身，因此仍然返回当前类型的对象，也就是 SizableArray 调用它们依然返回 SizableArray。再比如 <code>ES2023</code> 最新引入的 toSorted、toSpliced、toReversed、with 方法，虽然都返回新的数组实例，但是也不支持 <code>[Symbol.species]</code>。</p>
+<blockquote>
+<p>和 Array 非常类似的还有 <code>TypedArray</code>，指那些 Int8Array、Uint8Array、Int32Array、BigInt64Array 这类对象。</p>
+</blockquote>
+<p>ECMAScript 还在如下这些对象类型上也定义了 <code>[Symbol.species]</code>：</p>
+<ol>
+<li><code>Promise</code>，它的 then、catch、finally 方法都会参考 <code>[Symbol.species]</code> 来决定生成的新 Promise 的构造函数；</li>
+<li><code>ArrayBuffer</code>&#x2F;<code>SharedArrayBuffer</code> 的 slice 方法，与 Array 类似；</li>
+<li><code>RegExp</code> 原型链的 <strong>Symbol.matchAll&#x2F;split</strong> 方法，用于在 String 调用 matchAll&#x2F;split 时，构造指定的正则对象，举例来说：</li>
+</ol>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MyReg</span> <span class="keyword">extends</span> <span class="title class_ inherited__">RegExp</span> &#123;</span><br><span class="line">    <span class="title function_">constructor</span>(<span class="params">...args</span>) &#123;</span><br><span class="line">        <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;create MyReg&#x27;</span>, ...args);</span><br><span class="line">        <span class="variable language_">super</span>(...args);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> get [<span class="title class_">Symbol</span>.<span class="property">species</span>]() &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="title class_">RegExp</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="string">&quot;AB56CD78&quot;</span>.<span class="title function_">split</span>(<span class="keyword">new</span> <span class="title class_">MyReg</span>(<span class="string">&quot;[A-Z]+&quot;</span>,<span class="string">&#x27;g&#x27;</span>));</span><br></pre></td></tr></table></figure>
+
+<p>matchAll 和 split 的特殊之处在于，<strong>传入 String 对象的这两个方法的正则参数并没有被真正使用到，而是在内部又创建了一个新的正则对象</strong>，那么这时候就会参考到 <code>[Symbol.species]</code> 来构造了。</p>
+<blockquote>
+<p>大家不妨试一试上面的代码中，<code>[Symbol.species]</code> 返回 RegExp 或者 MyReg，console.log 都会打印几次。</p>
+</blockquote>
+<p><code>Map</code> 和 <code>Set</code> 也都定义了 <code>[Symbol.species]</code>，不过 ECMAScript 内部并没有使用到，如果你继承它们创建新的类，那么就可以考虑使用它。</p>
+<h3 id="Symbol-unscopables"><a href="#Symbol-unscopables" class="headerlink" title="Symbol.unscopables"></a>Symbol.unscopables</h3><p>这个 Symbol 是为了 <code>with</code> 而设计的。它是一个<strong>黑名单</strong>，被标记的 key 不会从 with 的参数对象中获取，以 MDN 的例子来说明它的作用：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> obj = &#123;</span><br><span class="line">  <span class="attr">foo</span>: <span class="number">1</span>,</span><br><span class="line">  <span class="attr">bar</span>: <span class="number">2</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">obj[<span class="title class_">Symbol</span>.<span class="property">unscopables</span>] = &#123;</span><br><span class="line">  <span class="attr">foo</span>: <span class="literal">false</span>,</span><br><span class="line">  <span class="attr">bar</span>: <span class="literal">true</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="title function_">with</span>(<span class="params">obj</span>) &#123;</span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">log</span>(foo); <span class="comment">// 1</span></span><br><span class="line">  <span class="variable language_">console</span>.<span class="title function_">log</span>(bar); <span class="comment">// ReferenceError: bar is not defined</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>除了极少数特殊场景之外，我们很难会使用到它，况且在 strict 模式下也不允许使用 <code>with</code>，因此我们就不用过多篇幅讲它了。</p>
+<h2 id="发挥-Symbol-的价值"><a href="#发挥-Symbol-的价值" class="headerlink" title="发挥 Symbol 的价值"></a>发挥 Symbol 的价值</h2><p>上面我们学习了一部分 ECMAScript 内置的 Symbol 常量。在定义了这些值的变量或者类上，总会有不一样的行为出现。</p>
+<p>仔细思考的话，Symbol 常量在这里面发挥的作用，是不是类似于 <code>Hook</code> 函数呢？如果进一步封装的话，更有类似于面向对象语言中的 <code>interface</code> 的意味，即任何对象（类）只要实现了对应的 Symbol 属性，就可以被功能模块所消费，而不管这个对象（类）到底是什么以及怎么创建的。</p>
+<p>上面提到的 String 的 match&#x2F;replace&#x2F;split 等方法就是此场景的典型案例，它可以传入正则，也可以传入实现了制定 Symbol 属性的自定义对象。依照此思路，我们也可以设计自己的基于 Symbol 的功能拓展方式。</p>
+<p>假设我们实现了一个 HTTP 服务器，接收到一个请求（request）后，指派给任意个处理器（handler）。处理器的逻辑通常由开发者来拓展实现。按照以往的思路，我们定义一个 Handler 类，开发者继承它实现派生类，实例化之后再传递给 HTTPServer：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title class_">Handler</span> &#123;</span><br><span class="line">    <span class="keyword">abstract</span> <span class="title function_">handle</span>(<span class="attr">req</span>: <span class="title class_">Request</span>): <span class="built_in">void</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">HTTPServer</span> &#123;</span><br><span class="line">    <span class="title function_">handleRequest</span>(<span class="params">handler: Handler</span>) &#123;</span><br><span class="line">        handler.<span class="title function_">handle</span>(<span class="keyword">new</span> <span class="title class_">Request</span>());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>现在我们多了一种设计模式，使用 Symbol 来代替抽象类：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> handlerSymbol = <span class="title class_">Symbol</span>(<span class="string">&quot;HttpHandler&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">HTTPServer</span> &#123;</span><br><span class="line">    <span class="title function_">handleRequest</span>(<span class="params">handler: &#123; [handlerSymbol](req: Request): <span class="built_in">void</span>; &#125;</span>) &#123;</span><br><span class="line">        handler[handlerSymbol](<span class="keyword">new</span> <span class="title class_">Request</span>());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这样的话，开发者在实现 handler 方面会更灵活，虽然依然需要引用 HTTPServer 提供的 Symbol 值，但是消除了类的继承，可以以任意方式创建对象，也不必受到单继承的限制。</p>
+<p>这个设计利用的就是 Symbol <strong>唯一值</strong>的特性，也就是说，你的自定义对象的属性再怎样，也不会和这个预设值冲突。</p>
+<p>这个特性也常常用在唯一性数据的存储上，比如 Map、Set 等数据结构，都支持储存 Symbol 或以 Symbol 为 key。</p>
+<blockquote>
+<p><code>WeakSet</code>、<code>WeakMap</code> 对 Symbol 的支持存在浏览器上的差异性，不建议使用。</p>
+</blockquote>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>Symbol 在<strong>值唯一</strong>这个特性上的作用能够支撑我们写出更加健壮的代码，不过也要注意它默认无法参与字符串和数字转换的的特征，作为对象的 key 也很难遍历得到，避免犯下低级错误。</p>
+<p>Symbol 定义了很多<strong>静态常量</strong>，能够默默影响到许多策略，比如字符串搜索匹配、instanceof、with 等等。这种模式更像是一种钩子（Hooks）范式，能够实现不依赖类继承的能力拓展。</p>
+<p>希望大家能善于使用 Symbol，充分利用其唯一性和静态常量来优化所编写代码的健壮性和灵活性。</p>
+<p>当然 Symbol 的故事还没有完，有几个静态常量如 Symbol.toStringTag、Symbol.toPrimitive、Symbol.iterator、Symbol.asyncIterator，还有更重要的任务。</p>
+<p>下一章，我们来聊聊数组。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/6%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%8E%8C%E6%8F%A1%E6%9C%80%E7%8B%AC%E7%89%B9%E7%9A%84%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9ASymbol/">https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/6%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%8E%8C%E6%8F%A1%E6%9C%80%E7%8B%AC%E7%89%B9%E7%9A%84%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9ASymbol/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/5%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E9%AB%98%E6%95%88%E3%80%81%E4%BC%98%E9%9B%85%E5%9C%B0%E5%88%A9%E7%94%A8%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F/" title="5 基础篇｜高效、优雅地利用正则表达式"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">5 基础篇｜高效、优雅地利用正则表达式</div></div><div class="info-2"><div class="info-item-1">在遇到模糊搜索、替换这类字符串高级操作的需求时，我们第一时间就会想到正则，这也成为了一名合格程序员的必备基础能力。在 JavaScript 中，使用正则既可以从 RegExp 对象入手，也可以从 String 的一些方法入手。它们之间有差异，但也有不少共性。在解决一个问题的时候，往往有不止一种方式。 本章我们就来学习如何从不同的需求出发，选择最简单、高效的正则使用方法。首先，我们来看如何构造一个正则。 构造正则对象在 JavaScript 中构造正则对象有两种方法：一种是表达式语法，如 /.+/；一种使用 RegExp 构造函数，如 new RegExp(&quot;.+&quot;)。 表达式语法用来声明静态的正则，里面的内容是写死的，就如同你声明了一个字符串常量、一个数字常量一样。 而构造函数可以指定更灵活的动态内容： 12const avaliableLetters = [&quot;A&quot;, &quot;K&quot;].join(&quot;|&quot;);new RegExp(`\d$&#123;avaliableLetters&#125;\d`);  事实...</div></div></div></a><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/4%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AD%97%E7%AC%A6%E4%B8%B2%EF%BC%9A%E6%8F%AD%E5%BC%80%E5%AD%97%E7%AC%A6%E5%BA%8F%E5%88%97%E7%9A%84%E6%B7%B1%E5%B1%82%E5%A5%A5%E7%A7%98/" title="4 基础篇｜字符串：揭开字符序列的深层奥秘"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">4 基础篇｜字符串：揭开字符序列的深层奥秘</div></div><div class="info-2"><div class="info-item-1">字符串（String）应该是 JavaScript 所有 8 种类型中最常见的一种。我们经常会去组装、比较、截取、分解、搜索字符串，当然最常见的莫过于获取字符串长度。我相信大家都或多或少接触过下面这些需求：  限制输入框中的内容长度，保证在具体的位置能够显示得下； 拼接服务端的数据为一个阅读良好的提示语，展现给用户，比如“操作失败，错误码为XXX”； 在固定格式中舍弃一部分信息，保留剩余内容，比如在身份证号中获取生日信息； 在用户输入数据或者服务端数据中替换关键词，比如将“您$&#123;0&#125;收入为$&#123;1&#125;”的占位符 “$&#123;&#125;” 替换成有效数据。  这些操作看似非常基础，但是这些年来受到 Unicode、Emoji 快速扩展，以及 ECMA262 规范新增 API 的影响之下，已经产生了很多在使用、认知上的误区，即便这些基础操作也可能产生错误的结果，比如文本经处理后产生乱码，又或者展示超出了显示区域。 要捋清字符串常用操作的关键点，减少处理出错的可能，首先我们要从认识其基本结构开始。 基本结构简单来说，字符串可以定义为以“字符”为...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Symbol-%E5%88%9B%E5%BB%BA"><span class="toc-number">1.</span> <span class="toc-text">Symbol 创建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81-Symbol-%E5%80%BC"><span class="toc-number">2.</span> <span class="toc-text">常见 Symbol 值</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Symbol-match-matchAll-replace-search-split"><span class="toc-number">2.1.</span> <span class="toc-text">Symbol.match&#x2F;matchAll&#x2F;replace&#x2F;search&#x2F;split</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Symbol-hasInstance"><span class="toc-number">2.2.</span> <span class="toc-text">Symbol.hasInstance</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Symbol-isConcatSpreadable"><span class="toc-number">2.3.</span> <span class="toc-text">Symbol.isConcatSpreadable</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Symbol-species"><span class="toc-number">2.4.</span> <span class="toc-text">Symbol.species</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Symbol-unscopables"><span class="toc-number">2.5.</span> <span class="toc-text">Symbol.unscopables</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E6%8C%A5-Symbol-%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="toc-number">3.</span> <span class="toc-text">发挥 Symbol 的价值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-number">4.</span> <span class="toc-text">小结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>11 基础篇｜对象遍历的不同方法和适用场景 | Hcm's Blog</title><meta name="author" content="Hcm"><meta name="copyright" content="Hcm"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="f8fafc"><meta name="description" content="属性和原型链操作是对象操作中最为关键的组成部分，但只有补齐遍历这一环才能实现对象的完整访问能力。大家可以这样理解，对象就像一个拥有很多把锁的黑盒，你用相应的钥匙（key）就能打开相应的锁（value），但是你连用哪些钥匙都不知道，那么只能俩眼一抹黑，啥也做不了。 单纯依靠暴露出来的属性访问语法和 API，我们是无法遍历对象的，只有引擎的底层才知道对象的结构。前面曾经提到过对象的内部属性中有这么一个">
+<meta property="og:type" content="article">
+<meta property="og:title" content="11 基础篇｜对象遍历的不同方法和适用场景">
+<meta property="og:url" content="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/index.html">
+<meta property="og:site_name" content="Hcm&#39;s Blog">
+<meta property="og:description" content="属性和原型链操作是对象操作中最为关键的组成部分，但只有补齐遍历这一环才能实现对象的完整访问能力。大家可以这样理解，对象就像一个拥有很多把锁的黑盒，你用相应的钥匙（key）就能打开相应的锁（value），但是你连用哪些钥匙都不知道，那么只能俩眼一抹黑，啥也做不了。 单纯依靠暴露出来的属性访问语法和 API，我们是无法遍历对象的，只有引擎的底层才知道对象的结构。前面曾经提到过对象的内部属性中有这么一个">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://avatars.githubusercontent.com/bestarMing">
+<meta property="article:published_time" content="2026-01-13T23:41:45.000Z">
+<meta property="article:modified_time" content="2026-12-31T09:38:53.863Z">
+<meta property="article:author" content="Hcm">
+<meta property="article:tag" content="前端,技术博客,笔记,日常收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/bestarMing"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "11 基础篇｜对象遍历的不同方法和适用场景",
+  "url": "https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/",
+  "image": "https://avatars.githubusercontent.com/bestarMing",
+  "datePublished": "2026-01-13T23:41:45.000Z",
+  "dateModified": "2026-12-31T09:38:53.863Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Hcm",
+      "url": "https://bestarming.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0f172a')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'f8fafc')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '11 基础篇｜对象遍历的不同方法和适用场景',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.2.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hcm's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">11 基础篇｜对象遍历的不同方法和适用场景</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">11 基础篇｜对象遍历的不同方法和适用场景</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-01-13T23:41:45.000Z" title="发表于 2026-01-14 07:41:45">2026-01-14</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T09:38:53.863Z" title="更新于 2026-12-31 17:38:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/">日常收集</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/">掘金小册</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript-%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/">JavaScript 语言编程进阶</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>属性和原型链操作是对象操作中最为关键的组成部分，但只有补齐<code>遍历</code>这一环才能实现对象的完整访问能力。大家可以这样理解，对象就像一个拥有很多把锁的黑盒，你用相应的钥匙（key）就能打开相应的锁（value），但是你连用哪些钥匙都不知道，那么只能俩眼一抹黑，啥也做不了。</p>
+<p>单纯依靠暴露出来的属性访问语法和 API，我们是无法遍历对象的，只有引擎的底层才知道对象的结构。前面曾经提到过对象的内部属性中有这么一个 <code>[[OwnPropertyKeys]]</code>，它可理解为一个数组，记录了对象的所有键（key）。</p>
+<p>对象的遍历实际上是对键的遍历，因此都离不开对 <code>[[OwnPropertyKeys]]</code> 的访问，只不过策略有所不同。</p>
+<p>我们把遍历需求分为 4 个层次：</p>
+<p align=center><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/1a07bc39114f43419c0e82942c3409b1~tplv-k3u1fbpfcp-watermark.image" width="80%"></p>
+
+
+
+
+<h2 id="遍历对象自身的可枚举数据"><a href="#遍历对象自身的可枚举数据" class="headerlink" title="遍历对象自身的可枚举数据"></a>遍历对象自身的可枚举数据</h2><p><code>Object.keys</code>、<code>Object.values</code> 和 <code>Object.entries</code> 是遍历对象自身属性的常用方法。原型链上的属性不会被纳入最终结果：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> obj = <span class="title class_">Object</span>.<span class="title function_">create</span>(&#123;</span><br><span class="line">    <span class="comment">// 原型链不会被遍历</span></span><br><span class="line">    <span class="attr">age</span>: <span class="number">12</span></span><br><span class="line">&#125;, &#123;</span><br><span class="line">    <span class="attr">name</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;foo&#x27;</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">keys</span>(obj); <span class="comment">// [&quot;name&quot;]</span></span><br></pre></td></tr></table></figure>
+
+<p>这三个函数的筛选逻辑本质上是一致的，都是调用了一个叫做 <code>EnumerableOwnProperties()</code> 的内部方法，只不过输出的数据不同，一个是所有的键，一个是所有的值，最后一个是键值。</p>
+<p>从这个方法的名字上就能看到，它只会遍历到<code>可枚举</code>的属性，因此，要想使得某个键不出现在其结果中，可以设置 <code>enumerable</code> 为 false：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> obj = <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>, &#123;</span><br><span class="line">    <span class="attr">name</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;foo&#x27;</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="attr">age</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;foo&#x27;</span>,</span><br><span class="line">        <span class="comment">// 不可枚举</span></span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">false</span>,</span><br><span class="line">    &#125;</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">keys</span>(obj); <span class="comment">// [&quot;name&quot;]</span></span><br></pre></td></tr></table></figure>
+
+<p>还有一个特征没有明显体现出来，就是它不会遍历到 <code>Symbol</code> 类型的键：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> obj = &#123;</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&#x27;foo&#x27;</span>,</span><br><span class="line">    <span class="comment">// Symbol 不输出</span></span><br><span class="line">    [<span class="title class_">Symbol</span>(<span class="string">&#x27;age&#x27;</span>)]: <span class="number">16</span>,</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="title class_">Object</span>.<span class="title function_">keys</span>(obj); <span class="comment">// [&quot;name&quot;]</span></span><br></pre></td></tr></table></figure>
+
+<p>因此，我们可以总结出 <code>Object.keys/values/entries 只会遍历出对象自身的、可枚举的、以字符串类型为键的属性</code>，这三个条件，缺一不可。</p>
+<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/9c951316b58046eb8cf9b98be9b6a308~tplv-k3u1fbpfcp-watermark.image" width="50%"></p>
+
+<p>现在我们放松部分条件，希望不可枚举的，以及 Symbol 类型的也会被遍历到，该怎么办呢？</p>
+<h2 id="遍历对象自身的所有数据"><a href="#遍历对象自身的所有数据" class="headerlink" title="遍历对象自身的所有数据"></a>遍历对象自身的所有数据</h2><p>问题归结为遍历对象自身的所有数据，等价于获取 <code>[[OwnPropertyKeys]]</code> 的内容。</p>
+<p><code>Object.getOwnPropertyNames</code> 可以用来获取其中的字符串键，<code>Object.getOwnPropertySymbols</code> 用来获取其中的 <code>Symbol</code> 键，把它们合起来，就相当于得到 <code>[[OwnPropertyKeys]]</code> 完整内容：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> obj = <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>, &#123;</span><br><span class="line">    [<span class="title class_">Symbol</span>(<span class="string">&#x27;b&#x27;</span>)]: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;b&#x27;</span>,</span><br><span class="line">        <span class="attr">writable</span>: <span class="literal">false</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="attr">a</span>: &#123;</span><br><span class="line">        <span class="attr">value</span>: <span class="string">&#x27;a&#x27;</span>,</span><br><span class="line">        <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">        <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;);</span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>([</span><br><span class="line">    ...<span class="title class_">Object</span>.<span class="title function_">getOwnPropertyNames</span>(obj),</span><br><span class="line">    ...<span class="title class_">Object</span>.<span class="title function_">getOwnPropertySymbols</span>(obj),</span><br><span class="line">]); <span class="comment">// [&quot;a&quot;, Symbol(b)]</span></span><br></pre></td></tr></table></figure>
+
+<p>至于说为什么这样设计，要把字符串和 Symbol 分开，其实是一个历史问题。</p>
+<p><code>Object.getOwnPropertyNames</code> 是 ES5 引入的，当时还没有 Symbol 类型，因此它只会返回一个字符串数组。ES6 引入 Symbol 之后，如果要求 <code>Object.getOwnPropertyNames</code> 也返回 Symbol 类型的话，那么恐怕很多代码都会出错。所以为了向后兼容的考量，又引入了一个 <code>Object.getOwnPropertySymbols</code> 专门返回 Symbol 类型的键。</p>
+<p>但话说回来，ES6 同时又引入了一个 <code>Reflect.ownKeys</code> 函数，实打实地返回的就是 <code>[[OwnPropertyKeys]]</code> 的完整内容，免去了需要拼接的麻烦：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">Reflect</span>.<span class="title function_">ownKeys</span>(obj)); <span class="comment">// [&quot;a&quot;, Symbol(b)]</span></span><br></pre></td></tr></table></figure>
+
+<p>能提供和 <code>Reflect.ownKeys</code> 类似效果的还有 <code>Object.getOwnPropertyDescriptors</code>，它提供的也是 <code>[[OwnPropertyKeys]]</code> 的全部内容，外加各个键的属性描述符：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// &#123;</span></span><br><span class="line"><span class="comment">//   a: &#123; value: &#x27;a&#x27;, writable: true, enumerable: true, configurable: true &#125;,</span></span><br><span class="line"><span class="comment">//   [Symbol(b)]: &#123; value: &#x27;b&#x27;, writable: false, enumerable: true, configurable: true &#125;</span></span><br><span class="line"><span class="comment">// &#125;</span></span><br><span class="line"><span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="title class_">Object</span>.<span class="title function_">getOwnPropertyDescriptors</span>(obj));</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>💡 <code>Object.getOwnPropertyDescriptors</code> 是 <code>Object.getOwnPropertyDescriptor</code> 的批量版本。</p>
+</blockquote>
+<p>总体而言，这几个 API 相较于前面的，提供的信息量更加全面。至于使用哪个，很大程度上取决于需求。</p>
+<p><img src="https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/2c6c0e9fea6d47ec8cba88f1dfccf0d9~tplv-k3u1fbpfcp-watermark.image" alt="image.png"></p>
+<p>接下来，我们突破对象自有属性的限制，来把原型链也考虑进去。</p>
+<h2 id="遍历对象及原型链的所有可枚举数据"><a href="#遍历对象及原型链的所有可枚举数据" class="headerlink" title="遍历对象及原型链的所有可枚举数据"></a>遍历对象及原型链的所有可枚举数据</h2><p>能够实现遍历原型链的现成方法，目前只有 <code>for...in</code> 一种，然而，它一是只能遍历可枚举属性，二是只能遍历字符串键的属性：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> obj = <span class="title class_">Object</span>.<span class="title function_">create</span>(</span><br><span class="line">    <span class="title class_">Object</span>.<span class="title function_">create</span>(<span class="literal">null</span>, &#123;</span><br><span class="line">        <span class="comment">// 原型链上的属性会被遍历</span></span><br><span class="line">        <span class="attr">d</span>: &#123;</span><br><span class="line">            <span class="attr">value</span>: <span class="string">&#x27;d&#x27;</span>,</span><br><span class="line">            <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">    &#125;), &#123;</span><br><span class="line">        <span class="comment">// Symbol 不会被遍历</span></span><br><span class="line">        [<span class="title class_">Symbol</span>(<span class="string">&#x27;b&#x27;</span>)]: &#123;</span><br><span class="line">            <span class="attr">value</span>: <span class="string">&#x27;b&#x27;</span>,</span><br><span class="line">            <span class="attr">writable</span>: <span class="literal">false</span>,</span><br><span class="line">            <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="attr">a</span>: &#123;</span><br><span class="line">            <span class="attr">value</span>: <span class="string">&#x27;a&#x27;</span>,</span><br><span class="line">            <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">enumerable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="comment">// 不可枚举的属性不会被遍历</span></span><br><span class="line">        <span class="attr">c</span>: &#123;</span><br><span class="line">            <span class="attr">value</span>: <span class="string">&#x27;c&#x27;</span>,</span><br><span class="line">            <span class="attr">writable</span>: <span class="literal">true</span>,</span><br><span class="line">            <span class="attr">enumerable</span>: <span class="literal">false</span>,</span><br><span class="line">            <span class="attr">configurable</span>: <span class="literal">true</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">    &#125;</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">let</span> key <span class="keyword">in</span> obj) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(key); <span class="comment">// a d</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果想把 <code>Symbol</code> 包括进来，甚至和那些不可枚举的属性，我们只能自己实现。下面就是一种未经过优化的代码，仅代表其可能性，大家看看能不能读得懂：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">getExtendedKeys</span>(<span class="params">obj</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> visitedKeys = <span class="keyword">new</span> <span class="title class_">Set</span>();</span><br><span class="line">    <span class="keyword">let</span> current = obj;</span><br><span class="line">    </span><br><span class="line">    <span class="comment">// 向上遍历原型链</span></span><br><span class="line">    <span class="keyword">while</span> (current) &#123;</span><br><span class="line">        <span class="comment">// 遍历当前属性</span></span><br><span class="line">        <span class="keyword">const</span> keys = <span class="title class_">Reflect</span>.<span class="title function_">ownKeys</span>(current);</span><br><span class="line">        keys.<span class="title function_">forEach</span>(<span class="function"><span class="params">key</span> =&gt;</span> &#123;</span><br><span class="line">            <span class="comment">// 去重</span></span><br><span class="line">            <span class="keyword">if</span> (visitedKeys.<span class="title function_">has</span>(key)) <span class="keyword">return</span>;</span><br><span class="line">            visitedKeys.<span class="title function_">add</span>(key);</span><br><span class="line">        &#125;);</span><br><span class="line"></span><br><span class="line">        current = <span class="title class_">Object</span>.<span class="title function_">getPrototypeOf</span>(current);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="title class_">Array</span>.<span class="title function_">from</span>(visitedKeys);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>核心原理仍然是原型链遍历和属性遍历。</p>
+<p>可以这样说，上面我们讲到的所有遍历方法，无论是 <code>Object.keys/values/entries/getOwnPropertyNames/getOwnPropertySymbols/getOwnPropertyDescriptors</code>，还是 <code>Reflect.ownKeys</code>，亦或是 <code>for...in</code>，都是基于对象属性的，不可能遍历出属性之外的东西。如果我们想实现遍历数据的动态性，那就必须先把它写入到对象中才行。</p>
+<p>现在，我们有了更加强大的语法，<code>for...of</code>，它真正实现了突破对象属性圈子的能力。</p>
+<h2 id="完全自定义遍历数据"><a href="#完全自定义遍历数据" class="headerlink" title="完全自定义遍历数据"></a>完全自定义遍历数据</h2><p><code>for...of</code> 不绑定任何对象属性，每次遍历出什么数据，完全是自定义的。从这一点上来说，<code>for...in</code> 的功能是其子集。在如今的 ECMAScript 规范中，<code>for...in</code> 依赖的是内部的一种特殊迭代器。而 <strong><code>迭代器（iterator）</code>，正是 <code>for...of</code> 工作原理的本质所在</strong>。</p>
+<h3 id="什么是迭代器"><a href="#什么是迭代器" class="headerlink" title="什么是迭代器"></a>什么是迭代器</h3><p>可以认为迭代器就是一个接口（interface），实现了该接口的对象，就可以被 <code>for...of</code> 遍历。</p>
+<p>有多种方式可以实现迭代器。</p>
+<p>第一种是利用生成器函数。前面函数那一章我们讲过，生成器函数始终返回一个迭代器对象：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span>* <span class="title function_">range</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = start; i &lt;= end; ++i) &#123;</span><br><span class="line">        <span class="keyword">yield</span> i;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">const</span> i <span class="keyword">of</span> <span class="title function_">range</span>(<span class="number">3</span>, <span class="number">6</span>)) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(i); <span class="comment">// 3 4 5 6</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>简单理解的话，<code>yield</code> 指令的右侧值就是遍历时每次得到的值。显然这里返回的数据和对象的属性没有任何关系。</p>
+<p>迭代器也可以不通过 <code>for...of</code> 调用，它主要就包含一个 <code>next</code> 函数，返回格式是：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    value?: <span class="built_in">any</span>;</span><br><span class="line">    done?: <span class="built_in">boolean</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>所谓的遍历过程，本质上就是一直调用 <code>next</code> 函数，直到 <code>done</code> 为 true：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> it = <span class="title function_">range</span>(<span class="number">3</span>,<span class="number">6</span>), value, done;</span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span>(<span class="number">1</span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> ret = it.<span class="title function_">next</span>();</span><br><span class="line">    done = ret.<span class="property">done</span>;</span><br><span class="line">    value = ret.<span class="property">value</span>;</span><br><span class="line">    <span class="keyword">if</span> (done) <span class="keyword">break</span>;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(value); <span class="comment">// 3 4 5 6</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>第二种定义迭代器的方法是第一种的变种，需要使用到前面曾经提到过的 <code>Symbol</code> 常量： <code>Symbolt.iterator</code>，定义了这个键的对象，且值为一个生成器，那么该对象就可以被遍历：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Range</span> &#123;</span><br><span class="line">    <span class="title function_">constructor</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">start</span> = start;</span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">end</span> = end;</span><br><span class="line">    &#125;</span><br><span class="line">    *[<span class="title class_">Symbol</span>.<span class="property">iterator</span>]() &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="variable language_">this</span>.<span class="property">start</span>; i &lt;= <span class="variable language_">this</span>.<span class="property">end</span>; ++i) &#123;</span><br><span class="line">            <span class="keyword">yield</span> i;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">const</span> i <span class="keyword">of</span> <span class="keyword">new</span> <span class="title class_">Range</span>(<span class="number">3</span>, <span class="number">6</span>)) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(i); <span class="comment">// 3 4 5 6</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>💡 之所以字符串、数组、Map、Set 都可以在 <code>for...of</code> 中使用，就是因为它们在原型上都定义了 <code>[Symbol.iterator]</code> 属性。</p>
+</blockquote>
+<p>这个特性给了我们自定义遍历数据的很大灵活性，大家可以自己试一试，把前面我们写的那个 <code>getExtendedKeys</code> 函数改写为一个迭代器，进而能用 <code>for...of</code> 遍历。</p>
+<p>如果你不熟悉或者不喜欢生成器，那么第三种定义迭代器的方法就很适合你：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="title function_">createRanger</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> current = start;</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="title function_">next</span>(<span class="params"></span>) &#123;</span><br><span class="line">            <span class="keyword">const</span> nextValue = current++;</span><br><span class="line">            <span class="keyword">return</span> &#123;</span><br><span class="line">                <span class="attr">value</span>: nextValue,</span><br><span class="line">                <span class="attr">done</span>: nextValue &gt; end,</span><br><span class="line">            &#125;;</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="comment">// 返回自身</span></span><br><span class="line">        [<span class="title class_">Symbol</span>.<span class="property">iterator</span>]() &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="variable language_">this</span>;</span><br><span class="line">        &#125;,</span><br><span class="line">    &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">const</span> i <span class="keyword">of</span> <span class="title function_">createRanger</span>(<span class="number">3</span>,<span class="number">6</span>)) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(i); <span class="comment">// 3 4 5 6</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>本质上它在模拟迭代器的结构。<code>next</code> 函数遵照协议，必须返回一个 <code>&#123; value, done &#125;</code> 结构的对象，你自己来决定其中的字段值。但这还不够，<code>for...of</code> 会发现被遍历的对象依旧不是迭代器，这就需要靠 <code>[Symbol.iterator]()</code> 函数的返回值了。</p>
+<p>前面的例子中，生成器函数一定返回迭代器对象，那么在这里，我们就强行返回自身，这样就“骗过”了 <code>for...of</code>。</p>
+<p>以上就是三种迭代器的定义方法。比较来说，它们适合不同的场景：</p>
+<ol>
+<li>第一种，生成器函数，适合简单入参的、无额外数据字段的场景；</li>
+<li>第二种，对象，适合需要进一步封装额外数据、增加内聚性的场景；</li>
+<li>第三种，迭代器模拟，是第二种的变种，适合不想用生成器的场景。</li>
+</ol>
+<p>无论哪一种，当我们遍历的时候，数据都是立即输出的，也就是说它们都是<code>同步遍历</code>。</p>
+<p>假设有这么一个场景，我们需要遍历一个很大的数据库，不可能一次性把数据全都加载过来，因此需要一边遍历，一边读取，而读取是异步的，怎么办？</p>
+<p align=center><img src="https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/802ad0aef931406d899a14d0950ff025~tplv-k3u1fbpfcp-watermark.image" width="80%"></p>
+
+
+
+<h3 id="异步遍历"><a href="#异步遍历" class="headerlink" title="异步遍历"></a>异步遍历</h3><p>很多人对异步迭代有一定的误解，认为在 for 循环中调用异步过程，就算异步遍历了：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">const</span> item <span class="keyword">of</span> datas) &#123;</span><br><span class="line">    <span class="keyword">await</span> <span class="title class_">Promise</span>.<span class="title function_">resolve</span>(item).<span class="title function_">then</span>(...</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>但事实上这只是同步迭代、异步消费。我们所说的异步遍历，指的是从数据集合中取出的过程就是异步的，不关心消费过程是否异步。用 Promise 来描述异步的话， 大概是这样的：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">AsyncProducer</span> &#123;</span><br><span class="line">    <span class="title function_">constructor</span>(<span class="params">size</span>) &#123;</span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">current</span> = size;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">async</span> <span class="title function_">produce</span>(<span class="params"></span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">this</span>.<span class="property">current</span>--;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>我们过去怎么做的呢？<code>异步递归</code>，本质上还是 Promise 首尾相连：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> producer = <span class="keyword">new</span> <span class="title class_">AsyncProducer</span>(<span class="number">5</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">process</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">const</span> num = <span class="keyword">await</span> producer.<span class="title function_">produce</span>();</span><br><span class="line">    <span class="keyword">if</span> (<span class="number">0</span> === num) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(num); <span class="comment">// 5 4 3 2 1</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">await</span> <span class="title function_">process</span>();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="title function_">process</span>().<span class="title function_">finally</span>(<span class="function">() =&gt;</span> <span class="variable language_">console</span>.<span class="title function_">log</span>(<span class="string">&#x27;all done&#x27;</span>));</span><br></pre></td></tr></table></figure>
+
+<p>但这样的代码阅读起来稍微有一些吃力，现在我们有更好的办法，就是使用异步迭代语法：<code>for await...of</code>。</p>
+<p><code>await</code> 字样代表其必须在一个异步函数内部才能运行，而且还与 <code>Promise</code> 脱不开干系，是 <code>for...of</code> 的超集。<code>for...of</code> 能用的地方，<code>for await...of</code> 也能用，比如：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> <span class="keyword">await</span> (<span class="keyword">const</span> num <span class="keyword">of</span> [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]) &#123;</span><br><span class="line">    <span class="variable language_">console</span>.<span class="title function_">log</span>(num); <span class="comment">// 1 2 3</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>不过两者有一个很大的不同，<code>for await...of</code> 会把迭代器返回的值用 <code>Promise</code> 包裹进去，然后再 <code>resolve</code> 出来，因此上面代码中的三次打印动作之间并不是同步的，也正因为多了这两步操作，它要比 <code>for...of</code> 慢一点点。</p>
+<p>所以说，在同步迭代器上，虽然可以，但没有理由使用 <code>for await...of</code> 语法。它真正能体现价值的，是<code>异步迭代器</code>。</p>
+<p>同步迭代器的三种定义方法也适用于异步迭代器，只不过需要把同步的生成器函数改成异步生成器函数，<code>Symbol.iterator</code> 改成 <code>Symbol.asyntIterator</code>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 第一种，异步生成器函数</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">function</span>* <span class="title function_">range</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">let</span> i = start; i &lt;= end; ++i) &#123;</span><br><span class="line">        <span class="keyword">yield</span> i;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 第二种，Symbol.iterator =&gt; Symbol.asyncIterator，注意这里虽然同步和异步都能工作，但是只有异步才有实际意义</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Range</span> &#123;</span><br><span class="line">    <span class="title function_">constructor</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">start</span> = start;</span><br><span class="line">        <span class="variable language_">this</span>.<span class="property">end</span> = end;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">async</span> *[<span class="title class_">Symbol</span>.<span class="property">asyncIterator</span>]() &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="variable language_">this</span>.<span class="property">start</span>; i &lt;= <span class="variable language_">this</span>.<span class="property">end</span>; ++i) &#123;</span><br><span class="line">            <span class="keyword">yield</span> i;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 第三种，Symbol.iterator =&gt; Symbol.asyncIterator，注意，这里的函数必须是同步的</span></span><br><span class="line"><span class="comment">// 同时 next 返回的是 Promise 格式</span></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">createRanger</span>(<span class="params">start, end</span>) &#123;</span><br><span class="line">    <span class="keyword">let</span> current = start;</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="title function_">next</span>(<span class="params"></span>) &#123;</span><br><span class="line">            <span class="keyword">const</span> nextValue = current++;</span><br><span class="line">            <span class="keyword">return</span> <span class="title class_">Promise</span>.<span class="title function_">resolve</span>(&#123;</span><br><span class="line">                <span class="attr">value</span>: nextValue,</span><br><span class="line">                <span class="attr">done</span>: nextValue &gt; end,</span><br><span class="line">            &#125;);</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="comment">// 必须同步返回自身</span></span><br><span class="line">        [<span class="title class_">Symbol</span>.<span class="property">asyncIterator</span>]() &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="variable language_">this</span>;</span><br><span class="line">        &#125;,</span><br><span class="line">    &#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>现在我们改写一下上面那个<code>异步递归</code>：</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> producer = &#123;</span><br><span class="line">    <span class="attr">current</span>: <span class="number">5</span>,</span><br><span class="line">    <span class="comment">// 异步生成器函数</span></span><br><span class="line">    <span class="keyword">async</span> * [<span class="title class_">Symbol</span>.<span class="property">asyncIterator</span>]() &#123;</span><br><span class="line">        <span class="keyword">for</span>(<span class="keyword">let</span> i = <span class="variable language_">this</span>.<span class="property">current</span>; i &gt; <span class="number">0</span>;i--) &#123;</span><br><span class="line">            <span class="keyword">yield</span> <span class="keyword">await</span> <span class="title class_">Promise</span>.<span class="title function_">resolve</span>(i);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 必须在异步函数内部执行</span></span><br><span class="line">(<span class="title function_">async</span>() =&gt; &#123;</span><br><span class="line">    <span class="keyword">for</span> <span class="title function_">await</span>(<span class="params"><span class="keyword">const</span> num <span class="keyword">of</span> producer</span>) &#123;</span><br><span class="line">        <span class="variable language_">console</span>.<span class="title function_">log</span>(num); <span class="comment">// 5 4 3 2 1</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;)();</span><br></pre></td></tr></table></figure>
+
+<p>这么遍历是不是更容易阅读呢？大家用这么一句话理解就行了：**<code>异步迭代 = 同步迭代 + Promise</code>**。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>遍历是对象这样的属性集合的常见操作，除了大家耳熟能详的 <code>for...in</code> 之外，还有 <code>Object.keys/values/entries/getOwnPropertyNames/getOwnPropertySymbols/getOwnPropertyDescriptors</code>、<code>Reflect.ownKeys</code>、<code>for...of</code>、<code>for await...of</code> 这么多种，本章节一共“遍历”了这 10 种方式。肯定有些同学已经眼花缭乱了，感觉更加迷惑。</p>
+<p>我们可以分成两类来看待这 10 个方法，最独特的莫过于 <code>for...of</code> 和 <code>for await...of</code>，它们本质上和对象的属性无关，而剩下的 8 种则全部是在对象属性这个范围内工作的。我制作了下面这张表格，来体现它们的异同点：</p>
+<table>
+<thead>
+<tr>
+<th>遍历方法</th>
+<th>包括自身 <code>String</code> 属性</th>
+<th>包括自身 <code>Symbol</code> 属性</th>
+<th>包括<code>原型链</code>属性</th>
+<th>包括<code>不可枚举</code>属性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>for...in</code></td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>Object.keys/values/entries</code></td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>Object.getOwnPropertyNames</code></td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>Object.getOwnPropertySymbols</code></td>
+<td>❌</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>Object.getOwnPropertyDescriptors</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>Reflect.ownKeys</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p>有两条关键特征需要关注：</p>
+<ol>
+<li>只有 <code>for...in</code> 能遍历原型链；</li>
+<li>带 <code>own</code> 字样的都不关心是否可枚举。</li>
+</ol>
+<p>除了遍历范围之外，它们返回的信息量也有不同，比如 <code>Object.values/entries/getOwnPropertyDescriptors</code>，在有些场景可能必须要用到某些 API，特别是 <code>Object.getOwnPropertyDescriptors</code>，它提供的的信息量几乎是最完备的。再加上原型链的相关知识，我们可以实现任意逻辑的遍历操作，当上面这些现成的遍历方法不满足的时候，你就可以自己去实现了。</p>
+<p>到这里为止，我们在对象上的各种操作基本就都了解完毕了，三要素：<code>属性</code>、<code>原型</code>和<code>遍历</code>，大家要记牢。</p>
+<p>下一节，我们回过头来看 ES6 以后创建对象的新语法 <code>class</code>，看它到底是如何工作的，以作为对象操作的高级案例来巩固相关知识。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://bestarming.github.io">Hcm</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/">https://bestarming.github.io/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/11%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E5%AF%B9%E8%B1%A1%E9%81%8D%E5%8E%86%E7%9A%84%E4%B8%8D%E5%90%8C%E6%96%B9%E6%B3%95%E5%92%8C%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://bestarming.github.io" target="_blank">Hcm's Blog</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://avatars.githubusercontent.com/bestarMing" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/12%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E4%BB%8E%20class%20%E8%AF%AD%E6%B3%95%E8%A7%86%E8%A7%92%E7%9C%8B%E7%B1%BB%E7%9A%84%E7%BB%A7%E6%89%BF%E4%B8%8E%E5%AE%9E%E4%BE%8B%E5%88%9B%E5%BB%BA/" title="12 基础篇｜从 class 语法视角看类的继承与实例创建"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">12 基础篇｜从 class 语法视角看类的继承与实例创建</div></div><div class="info-2"><div class="info-item-1">class 是什么一句话概括，class 就是构造函数的语法糖，就像 async/await 是 Promise 的语法糖一样。 不信的话，我们可以这样证明： 123456789class Foo &#123;    baz = 1;    constructor(a, b) &#123;&#125;    bar() &#123;&#125;&#125;typeof Foo // &quot;function&quot;Foo.name // &quot;Foo&quot;Foo.length // 2  我们最需要关注的是函数的 prototype 属性，它关系到 instanceof 是否能正常工作，在 Chrome 下打印出来是这样的：   可以清晰地看到，除了本来就该有的 constructor 外，bar 函数也出现在了里面，但是非函数的 baz 却没有。这很容易理解，函数可以在不同的实例之间重用，但是数据却是实例独享的。 作为一种语法糖，class 能实现的所有能力，我们用普通函数几乎都能实现。虽然如此，class 支持的 super、static 块、static...</div></div></div></a><a class="pagination-related" href="/2026/01/14/notes/%E6%97%A5%E5%B8%B8%E6%94%B6%E9%9B%86/%E6%8E%98%E9%87%91%E5%B0%8F%E5%86%8C/JavaScript%20%E8%AF%AD%E8%A8%80%E7%BC%96%E7%A8%8B%E8%BF%9B%E9%98%B6/10%20%E5%9F%BA%E7%A1%80%E7%AF%87%EF%BD%9C%E6%9C%80%E5%B8%B8%E8%A7%81%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%93%8D%E4%BD%9C%E6%96%B9%E6%B3%95/" title="10 基础篇｜最常见的对象操作方法"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">10 基础篇｜最常见的对象操作方法</div></div><div class="info-2"><div class="info-item-1">前面我们已经了解了对象和属性的基本结构，以及原型链&#x2F;继承的原理。 基于这些基础知识，本章节我们来学习对象的各种常见操作，涉及对类型判断、对象锁定、对象合并、对象比较等等，是日常非常常用的。 类型判断我们判断一个对象 o 是否是类 C 的实例，通常会用到 instanceof 运算符： 1o instanceof C  它具体是怎么工作的呢？随着 ECMAScript 的版本迭代，instanceof 的逻辑也在逐渐趋于复杂，不过总体上来看还是分成了 Symbol.hasInstance 和原型链两个分支。 Symbol.hasInstance 是一个预定义的 Symbol 常量，我们之前提到过，但是没有讲它是怎么使用的。今天才轮到它上场。 第一步，判断 C 是否有 [Symbol.hasInstance] 这个函数，注意，它应该定义在构造函数本身上，而不是实例上： 1234567class MyString &#123;    static [Symbol.hasInstance](instance) &#123;      return &#x27;string&#x...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://avatars.githubusercontent.com/bestarMing" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Hcm</div><div class="author-info-description">前端开发 · 持续学习与记录</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">11</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/bestarMing"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/bestarMing" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #1e293b;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到 Hcm's Blog！这里自动同步我的日常收集与技术笔记。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%8D%E5%8E%86%E5%AF%B9%E8%B1%A1%E8%87%AA%E8%BA%AB%E7%9A%84%E5%8F%AF%E6%9E%9A%E4%B8%BE%E6%95%B0%E6%8D%AE"><span class="toc-number">1.</span> <span class="toc-text">遍历对象自身的可枚举数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%8D%E5%8E%86%E5%AF%B9%E8%B1%A1%E8%87%AA%E8%BA%AB%E7%9A%84%E6%89%80%E6%9C%89%E6%95%B0%E6%8D%AE"><span class="toc-number">2.</span> <span class="toc-text">遍历对象自身的所有数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%8D%E5%8E%86%E5%AF%B9%E8%B1%A1%E5%8F%8A%E5%8E%9F%E5%9E%8B%E9%93%BE%E7%9A%84%E6%89%80%E6%9C%89%E5%8F%AF%E6%9E%9A%E4%B8%BE%E6%95%B0%E6%8D%AE"><span class="toc-number">3.</span> <span class="toc-text">遍历对象及原型链的所有可枚举数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E5%85%A8%E8%87%AA%E5%AE%9A%E4%B9%89%E9%81%8D%E5%8E%86%E6%95%B0%E6%8D%AE"><span class="toc-number">4.</span> <span class="toc-text">完全自定义遍历数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%98%AF%E8%BF%AD%E4%BB%A3%E5%99%A8"><span class="toc-number">4.1.</span> <span class="toc-text">什么是迭代器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%82%E6%AD%A5%E9%81%8D%E5%8E%86"><span class="toc-number">4.2.</span> <span class="toc-text">异步遍历</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-number">5.</span> <span class="toc-text">小结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/dailyQuestions/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/test/" title="无标题">无标题</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/focus-trap-design-pattern/" title="focus-trap.vue 深度解析全记录">focus-trap.vue 深度解析全记录</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/31/elment-plus/%E5%9B%BE%E6%A0%87%E6%96%B9%E6%A1%88/" title="前端图标方案封装">前端图标方案封装</a><time datetime="2026-12-31T09:38:45.283Z" title="发表于 2026-12-31 17:38:45">2026-12-31</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Hcm</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
